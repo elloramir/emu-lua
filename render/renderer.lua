@@ -13,6 +13,7 @@
 Renderer = Object:extend()
 
 local HALF_STROKE = 0.5 -- pixels: a stroke is one wide at the least, as in Flash
+local KEPT_FRAMES = 120 -- a batch not drawn for this long is thrown away
 local COPY_MARGIN = 4 -- pixels around a shape that its antialiasing and its strokes can reach
 -- Pixels out of the canvas where a node still counts as on it: a stroke can be a little out of the
 -- bounds, and what moves is ahead of them.
@@ -46,7 +47,7 @@ local maskDrawable -- what drawMask draws: love.graphics.stencil gives its callb
 -- the size, in pixels, of the canvas or window being drawn to
 local targetWidth, targetHeight = 0, 0
 
-local measureTarget, isPrepared, listShapes, prepareNested
+local measureTarget, isPrepared, listShapes, prepareNested, dropOldBatches
 local begin, useShader, useState, bindBatch, sendColor, runCommands
 local drawNested, drawFiltered, drawComposite, drawPicture, applyPlace, isOutside, screenBox
 local drawShapes, copyUnder, setLevel, setMask, drawMask
@@ -69,11 +70,11 @@ function Renderer:new()
     self.prepared = {} -- what the last prepareBatch of a whole stage was for: see isPrepared
     self.isBehind = false -- something that is not prepared came in sight
     self.stageScale = 1 -- pixels to one of the stage: the sizes of the filters grow with it
-    -- node -> its batch.
-    -- FIXME: the keys are weak, and still a node drawn once is never collected: its batch points
-    -- back at it (`head` of a block and `node` of a command, or their `parent`), and in LuaJIT a
-    -- value that reaches its own weak key keeps both alive. Nothing takes them out by hand.
-    self.batches = setmetatable({}, { __mode = "k" })
+    self.frame = 0 -- draws done, see dropOldBatches
+    -- node -> its batch. A batch points back at its node (`head` of a block and `node` of a
+    -- command, or their `parent`), and in LuaJIT a value that reaches its own weak key keeps both
+    -- alive: they are taken out by hand, once they are not drawn for a while.
+    self.batches = {}
 end
 
 -- Draws what is in `node` with the current transform of love.graphics, without the node's own. `t`
@@ -96,6 +97,7 @@ function Renderer:draw(node, t)
         self:prepareBatch(self:batchFor(node), nil, self.stageScale)
     end
     local batch = self.batches[node]
+    batch.seen = self.frame -- nothing asks for it while what it has stands still
 
     if isOnScene then
         Backdrop.beginScene(unpack(node.color or { 0, 0, 0 }))
@@ -104,6 +106,7 @@ function Renderer:draw(node, t)
     if isOnScene then
         Backdrop.endScene()
     end
+    dropOldBatches(self)
 end
 
 -- The same right now, with every shape in it: for a picture a script waits for. `color` is a color
@@ -164,6 +167,7 @@ function Renderer:batchFor(node)
         batch = Batch()
         self.batches[node] = batch
     end
+    batch.seen = self.frame
     batch:update(node, self.geometry)
     return batch
 end
@@ -205,6 +209,21 @@ function prepareNested(renderer, command, color, scale)
         end
     end
     love.graphics.pop()
+end
+
+-- Once a draw, at its end: frees the batches of what went away or has been out of sight. One that
+-- is wanted again is made again.
+function dropOldBatches(renderer)
+    renderer.frame = renderer.frame + 1
+    if renderer.frame % KEPT_FRAMES ~= 0 then
+        return
+    end
+    for node, batch in pairs(renderer.batches) do
+        if renderer.frame - batch.seen > KEPT_FRAMES then
+            batch:release()
+            renderer.batches[node] = nil
+        end
+    end
 end
 
 -- Whether the last preparation serves for this frame: nothing changed, and nothing came in

@@ -22,13 +22,16 @@
 --   filtered the picture of `node` with its filters, over what is there with its `blend`
 Batch = Object:extend()
 
+-- of all the batches: one made again for a node never has the version the one before had
+local lastVersion = 0
+
 function Batch:new()
     self.blocks = {} -- the first `blockCount` are in use, the rest are kept for later
     self.blockCount = 0
     self.instances = InstanceBuffer()
     self.commands = {}
     self.spareCommands = {} -- tables of old commands, to use again
-    self.version = 0 -- goes up each time it is compiled
+    self.version = 0 -- a new one each time it is compiled
 
     -- what it was compiled from
     self.isCompiled = false
@@ -57,7 +60,8 @@ function Batch:update(node, geometry, isWhole)
         self.blocks[i].head = nil
     end
     self.isCompiled = true
-    self.version = self.version + 1
+    lastVersion = lastVersion + 1
+    self.version = lastVersion
 end
 
 function Batch:isUpToDate(node, geometry)

@@ -173,7 +173,11 @@ end
 -- Keeps memory that nothing reads any more. `data` can be nil.
 function give(data)
     local bytes = data and data:getSize()
-    if not bytes or pooled + bytes > POOL_LIMIT then
+    if not bytes then
+        return
+    end
+    if pooled + bytes > POOL_LIMIT then
+        data:release() -- the collector does not count its size, and can leave it for long
         return
     end
     local list = pool[bytes] or {}
