@@ -12,10 +12,12 @@ local CACHE_AGE = 30 * 24 * 60 * 60 -- seconds: an older file is asked for again
 local KEPT = { swf = true, jpg = true, jpeg = true, png = true, gif = true }
 local USER_AGENT = "emu-lua/0.1"
 local OK, NOT_FOUND = 200, 404 -- of HTTP, for the local files too
+local NO_ANSWER = 0
 
 Http.base = nil -- the address of the root SWF
 
-local resolve, readLocal, cachePathOf, isFresh, readCached, onLocalAnswer, onResponse, answer
+local resolve, askMods, readLocal, cachePathOf, isFresh, readCached
+local onLocalAnswer, onResponse, answer
 
 -- Whether an address is http or https. It can be nil.
 function Http.isRemote(address)
@@ -29,7 +31,22 @@ function Http.request(url, options, callback, context)
     url = resolve(url)
     options = options or {}
     -- `path` is the file of the cache it goes to, nil for what is not kept
-    local request = { callback = callback, context = context, isCancelled = false, path = nil }
+    local request = {
+        callback = callback,
+        context = context,
+        isCancelled = false,
+        path = nil,
+        url = nil, -- what was asked for in the end
+    }
+
+    -- a mod can answer it, or change what is asked for
+    local found
+    url, options, found = askMods(url, options)
+    request.url = url
+    if found then
+        Player.later(onLocalAnswer, { request = request, response = found })
+        return request
+    end
 
     -- a movie from the net can not read the files of this machine
     if not Http.isRemote(url) then
@@ -93,6 +110,16 @@ function resolve(address)
     return (base:match("^(.*/)") or "") .. address
 end
 
+-- The address and the options after the mods saw them, and the answer when there is one already.
+function askMods(url, options)
+    local asked = { url = url, options = options, body = nil }
+    if not Hooks.fire("request", asked) then
+        return url, options, { code = NO_ANSWER, body = "" }
+    end
+    local found = asked.body and { code = OK, body = asked.body } or nil
+    return asked.url, asked.options, found
+end
+
 -- The bytes of a file of the disk, nil when it can not be read.
 function readLocal(path)
     local file = io.open((path:gsub("^file://", "")), "rb")
@@ -139,6 +166,8 @@ end
 
 function answer(response, request)
     if not request.isCancelled then
+        response.url = request.url
+        Hooks.fire("response", response)
         request.callback(response, request.context)
     end
 end

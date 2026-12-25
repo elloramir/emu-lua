@@ -45,4 +45,5 @@ require("player.input.input")
 -- the menu of the window
 require("player.launcher")
 require("player.ui.gui")
+require("player.ui.modmenu")
 require("player.ui.appmenu")

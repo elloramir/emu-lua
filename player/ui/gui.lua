@@ -15,6 +15,8 @@ Gui.BAR_HEIGHT = 22
 local PADDING = 8 -- between the sides of a window and what is in it
 local GAP     = 5 -- between two widgets
 local ROW     = 21 -- height of a widget
+local LINE    = 17 -- of a line of a list
+local NOTCH   = 3 -- lines that a notch of the wheel is
 local INDENT  = 6 -- from the side of a widget to its text
 local BLINK   = 0.5 -- seconds the caret takes to go away, and to come back
 
@@ -38,6 +40,7 @@ local SELECTION   = { 0.26, 0.59, 0.98, 0.35 }
 local mouse = { x = 0, y = 0, isDown = false, isPressed = false, isReleased = false }
 local keys = {} -- pressed since the last frame
 local typed = "" -- text since the last frame
+local wheel = 0 -- notches since the last frame, up is more
 
 local font
 local areas = {} -- { id, x, y, width, height } of this frame, the ones in front last
@@ -49,11 +52,13 @@ local isAllSelected = false -- the next key replaces the text of it
 local openMenu = nil -- name of the one that is open
 local windows = {} -- title -> { x, y, height }
 local dragged = nil -- { window, dx, dy }
+local scrolls = {} -- id of a list -> lines above the first that is seen, nil at the end
 
 -- Where widgets go now: { id, x, y, width, isRow }
 local place
 
-local areaAt, fill, frame, write, fit, isOver, takeRow, press, isShortcut, editText, menuSize
+local areaAt, fill, frame, write, fit, isOver, takeRow, press, isShortcut, editText
+local scrollList, listLine, menuSize
 
 function Gui.beginFrame()
     font = font or love.graphics.newFont(13)
@@ -76,7 +81,7 @@ function Gui.endFrame()
         active, dragged = nil, nil
     end
     mouse.isPressed, mouse.isReleased = false, false
-    keys, typed = {}, ""
+    keys, typed, wheel = {}, "", 0
     love.graphics.pop()
 end
 
@@ -100,8 +105,12 @@ function Gui.mouseReleased(x, y)
     return active ~= nil or areaAt(x, y) ~= nil
 end
 
-function Gui.wheelMoved()
-    return areaAt(mouse.x, mouse.y) ~= nil
+function Gui.wheelMoved(notches)
+    local isMine = areaAt(mouse.x, mouse.y) ~= nil
+    if isMine then
+        wheel = wheel + notches
+    end
+    return isMine
 end
 
 function Gui.keyPressed(key)
@@ -332,6 +341,31 @@ function Gui.textInputLine(id, text, hint)
     return text, isEntered
 end
 
+-- `rows` lines of a list of texts, that the wheel goes through. While the last one is seen, it goes
+-- on being seen when others come. Answers the number of the one that was pressed, nil for none.
+function Gui.list(id, texts, rows, selected)
+    local x, y, width = place.x, place.y, place.width
+    local height = rows * LINE
+    place.y = y + height + GAP
+    local top = scrollList(id, #texts - rows, isOver(place.id, x, y, width, height))
+
+    local pressed = nil
+    fill(FRAME, x, y, width, height)
+    for i = top + 1, math.min(top + rows, #texts) do
+        local lineY = y + (i - top - 1) * LINE
+        if listLine(texts[i], x, lineY, width, i == selected) then
+            pressed = i
+        end
+    end
+
+    -- where it is in the whole
+    if #texts > rows then
+        local size = math.max(LINE, height * rows / #texts)
+        fill(BORDER, x + width - 3, y + (height - size) * top / (#texts - rows), 3, size)
+    end
+    return pressed
+end
+
 -- Gives the keys to a text input, with all of it selected.
 function Gui.focus(id)
     focused = id
@@ -458,6 +492,29 @@ function editText(text)
         isAllSelected = false
     end
     return text, isEntered
+end
+
+-- How many lines of a list are above the first that is seen, of the `last` there can be.
+function scrollList(id, last, isHere)
+    last = math.max(0, last)
+    local top = math.min(scrolls[id] or last, last)
+    if isHere then
+        top = math.max(0, math.min(top - wheel * NOTCH, last))
+    end
+    scrolls[id] = top < last and top or nil
+    return top
+end
+
+-- Draws a line of a list. Answers whether it was pressed.
+function listLine(text, x, y, width, isSelected)
+    local isHere = isOver(place.id, x, y, width, LINE)
+    if isSelected then
+        fill(SELECTION, x, y, width, LINE)
+    elseif isHere then
+        fill(FRAME_OVER, x, y, width, LINE)
+    end
+    write(TEXT, fit(text, width - 2 * INDENT), x + INDENT, y, LINE)
+    return isHere and mouse.isPressed
 end
 
 function menuSize(items)

@@ -75,6 +75,7 @@ function Player.tick()
         Player.isRendering = false
         Events.broadcast("render")
     end
+    Hooks.fire("tick")
     DisplayObject.settle()
 end
 

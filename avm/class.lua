@@ -93,6 +93,11 @@ local DEFAULTS = {
 -- has to be the same function before and after, or a listener could not be removed
 AVMClass.lazyOf = setmetatable({}, { __mode = "k" })
 
+-- For api/patches.lua, that changes methods: the traits of the classes of files, as keys, and
+-- what to call with each new one before anything uses it.
+AVMClass.made = setmetatable({}, { __mode = "k" })
+AVMClass.onMade = nil
+
 local newTraits, copyInto, addMembers, addSlots, addStatics, addInterface
 local addTrait, addSlotTrait, slotDefault, lazyMethod
 local newClassObject, callable, newPrototype, finish, indexOf, newIndexOf
@@ -180,6 +185,10 @@ function AVMClass.fromBytecode(domain, data, index, superClass, scope)
     end
     finish(traits)
     finish(static)
+    AVMClass.made[traits] = true
+    if AVMClass.onMade then
+        AVMClass.onMade(traits)
+    end
     return class
 end
 

@@ -31,6 +31,7 @@ require("render.init")
 require("avm.init")
 require("player.init")
 require("flash.init")
+require("api.init")
 
 local stage
 local isPlaying = false -- the movie is on the stage
@@ -46,6 +47,7 @@ function love.load(args)
 
     local address = Launcher.first(args and args[1])
     AppMenu.start(address)
+    Mods.load()
     if not address then
         return
     end
@@ -60,6 +62,7 @@ function love.load(args)
 end
 
 function love.update(dt)
+    Mods.update(dt)
     if not stage then
         return
     end
@@ -77,6 +80,7 @@ function love.draw()
     love.graphics.clear(0, 0, 0, 1)
     if isPlaying then
         stage:draw(Player.lateness)
+        Game.draw()
     else
         love.graphics.print(message, 10, AppMenu.height() + 10)
     end
@@ -86,6 +90,7 @@ end
 
 function love.quit()
     SharedObject.flushAll()
+    Mods.unload()
     JobPool.shutdownAll()
 end
 
@@ -93,27 +98,47 @@ function love.filedropped(file)
     Launcher.open(file:getFilename())
 end
 
--- What happens goes to the menu first, and to the movie only when it is not for the menu.
+-- What happens goes to the menu first, then to the mods, and to the movie when none of them took
+-- it. What was let go is always told to the movie: it knows that it was pressed.
 
 function love.mousemoved(x, y)
-    if not Gui.mouseMoved(x, y) and isPlaying then
+    if Gui.mouseMoved(x, y) or not isPlaying then
+        return
+    end
+    if Hooks.fire("mouseMove", stage:fromWindow(x, y)) then
         Input.mouseMoved(stage, x, y)
     end
 end
 
 function love.wheelmoved(_, y)
-    if not Gui.wheelMoved() and isPlaying and y ~= 0 then
+    if Gui.wheelMoved(y) or not isPlaying or y == 0 then
+        return
+    end
+    if Hooks.fire("mouseWheel", y) then
         Input.wheel(stage, y > 0 and 1 or -1)
     end
 end
 
 function love.mousepressed(x, y, button)
-    if button == 1 and not Gui.mousePressed(x, y) and isPlaying then
+    -- the menu and the movie have only one button, and the mods all of them
+    local isOfMenu = Gui.mouseMoved(x, y)
+    if button == 1 then
+        isOfMenu = Gui.mousePressed(x, y)
+    end
+    if isOfMenu or not isPlaying then
+        return
+    end
+    local stageX, stageY = stage:fromWindow(x, y)
+    if Hooks.fire("mouseDown", stageX, stageY, button) and button == 1 then
         Input.mousePressed(stage, x, y)
     end
 end
 
 function love.mousereleased(x, y, button, _, presses)
+    if isPlaying then
+        local stageX, stageY = stage:fromWindow(x, y)
+        Hooks.fire("mouseUp", stageX, stageY, button)
+    end
     if button ~= 1 then
         return
     end
@@ -132,19 +157,20 @@ function love.keypressed(key)
     if AppMenu.keyPressed(key) or Gui.keyPressed(key) then
         return
     end
-    if isPlaying then
+    if isPlaying and Hooks.fire("keyDown", key) then
         Input.key(stage, "keyDown", key)
     end
 end
 
 function love.keyreleased(key)
     if isPlaying then
+        Hooks.fire("keyUp", key)
         Input.key(stage, "keyUp", key)
     end
 end
 
 function love.textinput(text)
-    if not Gui.textInput(text) and isPlaying then
+    if not Gui.textInput(text) and isPlaying and Hooks.fire("text", text) then
         Input.text(text)
     end
 end
@@ -190,6 +216,7 @@ function onMovie(result, address)
     Player.show(root, stage)
     print("playing " .. address)
     Settings.remember(address)
+    Hooks.fire("movie", root.script, address)
 end
 
 -- The query of the address is what a movie finds in loaderInfo.parameters, as it was written: %20
