@@ -8,6 +8,7 @@ GeometryCache = Object:extend()
 
 local PENDING = {} -- in the place of a shape a worker is making
 local WHITE = { 1, 1, 1, 1 }
+local WAIT = 0.0005 -- seconds between looks at what the workers made
 
 local requestShape, onShape, geometryOf, globalPaints, setPaints
 
@@ -40,6 +41,23 @@ function GeometryCache:get(file, id)
         return requestShape(self, shapes, file, id)
     end
     return found
+end
+
+-- Makes the shapes of a list of { file, id } and only then comes back, with all the workers on it:
+-- for a picture a script waits for, before it asks for them one by one.
+function GeometryCache:makeAll(list)
+    local missing = {}
+    for _, shape in ipairs(list) do
+        if self:get(shape.file, shape.id) == nil then
+            missing[#missing + 1] = shape
+        end
+    end
+    for _, shape in ipairs(missing) do
+        while self.byFile[shape.file][shape.id] == PENDING do
+            love.timer.sleep(WAIT)
+            ComputePool:deliver()
+        end
+    end
 end
 
 -- The geometry of triangles made by the Tessellator here and now, for what is of no file. They can

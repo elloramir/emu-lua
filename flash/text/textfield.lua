@@ -21,6 +21,8 @@ local rawget, rawset = rawget, rawset
 local NULL = AVMValues.NULL
 local toText = AVMValues.text
 
+local package = AVMNatives.package("flash.text")
+
 local GUTTER = TextLayout.GUTTER
 local ASTERISK = 42 -- the character a password shows
 local DEFAULT_SIZE = 100 -- pixels, both sides
@@ -370,7 +372,7 @@ end
 
 local methods, getters, setters = {}, {}, {}
 
-local newNode, readField, writeField, setBoxColor
+local newNode, hasCharacter, lineAt, readField, writeField, setBoxColor
 
 -- What it says.
 
@@ -529,6 +531,48 @@ function getters.bottomScrollV(this)
     return rawget(this, "__node"):bottomLine()
 end
 
+-- Lines and characters are counted from 0 by the scripts. One that is not there is an error for a
+-- line, and -1 or null for a character.
+
+function methods.getLineIndexOfChar(this, index)
+    local node = rawget(this, "__node")
+    if not hasCharacter(node, index) then
+        return -1
+    end
+    return TextLayout.lineOf(node:lines(), index + 1) - 1
+end
+
+function methods.getLineOffset(this, number)
+    return lineAt(this, number).first - 1
+end
+
+function methods.getLineLength(this, number)
+    local line = lineAt(this, number)
+    return line.last - line.first + 1
+end
+
+function methods.getLineText(this, number)
+    local line = lineAt(this, number)
+    return HtmlText.textOf(rawget(this, "__node").codes, line.first, line.last)
+end
+
+function methods.getLineMetrics(this, number)
+    local line = lineAt(this, number)
+    return AVMClass.construct(package.TextLineMetrics, GUTTER + line.x, line.width, line.height,
+        line.ascent, line.descent, line.leading)
+end
+
+function methods.getCharBoundaries(this, index)
+    local node = rawget(this, "__node")
+    if not hasCharacter(node, index) then
+        return NULL
+    end
+    local x, y, line = TextLayout.placeOf(node:lines(), index + 1)
+    local width = TextLayout.advanceOf(node.codes[index + 1], node.formats[index + 1])
+    x, y = GUTTER + x, GUTTER + y
+    return Rectangle.of(x, y, x + width, y + line.height)
+end
+
 -- In pixels.
 function getters.scrollH(this)
     return readField(this, "scrollX")
@@ -600,12 +644,39 @@ function setters.restrict(this, value)
     writeField(this, "restrict", value)
 end
 
+function getters.selectionBeginIndex(this)
+    local node = rawget(this, "__node")
+    return math.min(node.selectionFrom, node.selectionTo) - 1
+end
+
+function getters.selectionEndIndex(this)
+    local node = rawget(this, "__node")
+    return math.max(node.selectionFrom, node.selectionTo) - 1
+end
+
+function getters.caretIndex(this)
+    return rawget(this, "__node").selectionTo - 1
+end
+
 function methods.setSelection(this, first, last)
     rawget(this, "__node"):select(first + 1, last + 1)
 end
 
 function newNode()
     return TextField()
+end
+
+function hasCharacter(node, index)
+    return index >= 0 and index < #node.codes
+end
+
+-- Line `number` of the layout, from 0.
+function lineAt(field, number)
+    local line = rawget(field, "__node"):lines().lines[number + 1]
+    if not line then
+        AVMRuntime.throw("RangeError", 2006, "The supplied index is out of bounds.")
+    end
+    return line
 end
 
 -- A field of the node, null when it has none.

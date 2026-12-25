@@ -7,10 +7,13 @@
 
 -- The compiled methods of a movie are many and long, and the defaults of LuaJIT are for programs
 -- much smaller: past them it throws away all the machine code it made and starts again.
--- maxmcode is in KB. Reference: https://luajit.org/running.html
+-- maxmcode is in KB. And it would compile what has run only 56 times, or a way out of that taken 10
+-- times: most of what runs while a movie starts never runs again, and making machine code of it
+-- took more time than running it.
+-- Reference: https://luajit.org/running.html
 if jit then
     jit.opt.start("maxtrace=8000", "maxmcode=262144", "maxrecord=20000", "maxside=2000",
-        "maxsnap=2000")
+        "maxsnap=2000", "hotloop=200", "hotexit=200")
 end
 
 require("libs.classic")
@@ -162,6 +165,8 @@ require("flash.text.font")
 require("flash.text.textformat")
 require("flash.text.stylesheet")
 require("flash.text.textfield")
+require("flash.text.statictext")
+require("flash.text.textlinemetrics")
 
 -- flash.media
 require("flash.media.soundtransform")

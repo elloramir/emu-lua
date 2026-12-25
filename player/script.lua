@@ -24,9 +24,12 @@ local BASES = {
     stage     = "Stage",
 }
 
+-- kind of character -> the same, for what a file places as a shape and is more than that
+local BASES_OF_SHAPES = { text = "StaticText" }
+
 local adopted = nil -- the node whose object is being made
 
-local make, baseOf, fireOnStage, dropWritten
+local make, baseOf, classNameOf, fireOnStage, dropWritten
 
 -- The object of a node, null for no node.
 function Script.of(node)
@@ -143,8 +146,13 @@ function make(node)
 end
 
 function baseOf(node)
-    local name = BASES[node.kind]
+    local name = classNameOf(node)
     return AVMNatives.package("flash.display")[name] or AVMNatives.package("flash.text")[name]
+end
+
+function classNameOf(node)
+    local char = node.kind == "shape" and node.file.chars[node.character]
+    return char and BASES_OF_SHAPES[char.kind] or BASES[node.kind]
 end
 
 -- To every object that listens, from the top down.

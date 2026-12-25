@@ -131,6 +131,8 @@ function Bridge.connect()
     class("flash.text", "TextFormat")
     class("flash.text", "StyleSheet", "EventDispatcher")
     class("flash.text", "TextField", "InteractiveObject")
+    class("flash.text", "StaticText", "DisplayObject")
+    class("flash.text", "TextLineMetrics")
     constants("flash.text", "AntiAliasType", "FontStyle", "FontType", "GridFitType",
         "TextFieldAutoSize", "TextFieldType", "TextFormatAlign")
 

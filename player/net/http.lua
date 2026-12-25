@@ -2,16 +2,20 @@
 -- All rights reserved.
 
 -- Every request a script makes. An address can be http(s), a local file, or relative to the SWF
--- that was opened (Http.base). SWFs fetched with a plain GET are kept in the save directory.
+-- that was opened (Http.base). The SWFs and the pictures fetched with a plain GET are kept in the
+-- save directory.
 Http = {}
 
 local CACHE = "cache/" -- in the save directory
+local CACHE_AGE = 30 * 24 * 60 * 60 -- seconds: an older file is asked for again
+-- what is kept, by how the address ends
+local KEPT = { swf = true, jpg = true, jpeg = true, png = true, gif = true }
 local USER_AGENT = "emu-lua/0.1"
 local OK, NOT_FOUND = 200, 404 -- of HTTP, for the local files too
 
 Http.base = nil -- the address of the root SWF
 
-local resolve, readLocal, cachePathOf, onLocalAnswer, onResponse
+local resolve, readLocal, cachePathOf, isFresh, readCached, onLocalAnswer, onResponse, answer
 
 -- Whether an address is http or https. It can be nil.
 function Http.isRemote(address)
@@ -39,10 +43,8 @@ function Http.request(url, options, callback, context)
     local isPlainGet = (options.method or "GET"):upper() == "GET" and (options.data or "") == ""
     if isPlainGet then
         request.path = cachePathOf(url)
-        local bytes = request.path and love.filesystem.read(request.path)
-        if bytes then
-            local response = { code = OK, body = bytes }
-            Player.later(onLocalAnswer, { request = request, response = response })
+        if request.path and isFresh(request.path) then
+            Jobs.run(readCached, answer, request)
             return request
         end
     end
@@ -88,14 +90,26 @@ end
 
 -- Nil for what is not kept. The name is a hash: nothing of the address can leave the folder.
 function cachePathOf(url)
-    if not url:gsub("[?#].*$", ""):lower():find("%.swf$") then
+    local extension = url:gsub("[?#].*$", ""):lower():match("%.(%w+)$")
+    if not KEPT[extension] then
         return nil
     end
-    return CACHE .. love.data.encode("string", "hex", love.data.hash("md5", url)) .. ".swf"
+    local name = love.data.encode("string", "hex", love.data.hash("md5", url))
+    return CACHE .. name .. "." .. extension
 end
 
-function onLocalAnswer(answer)
-    onResponse(answer.response, answer.request)
+function isFresh(path)
+    local info = love.filesystem.getInfo(path, "file")
+    return info ~= nil and os.time() - (info.modtime or 0) < CACHE_AGE
+end
+
+-- A job: the answer comes in the next update, and does not wait for a frame of the movie.
+function readCached(request)
+    return { code = OK, body = love.filesystem.read(request.path) or "" }
+end
+
+function onLocalAnswer(found)
+    answer(found.response, found.request)
 end
 
 function onResponse(response, request)
@@ -104,6 +118,10 @@ function onResponse(response, request)
         love.filesystem.createDirectory(CACHE)
         love.filesystem.write(request.path, response.body)
     end
+    answer(response, request)
+end
+
+function answer(response, request)
     if not request.isCancelled then
         request.callback(response, request.context)
     end

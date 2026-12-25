@@ -18,7 +18,7 @@ local HAS_FONT  = 0x08
 
 local band = bit.band
 
-local open, readStyle, fontOf, drawGlyphs, readGlyph, fillOf, addGlyph
+local open, readStyle, fontOf, drawGlyphs, readLetters, readGlyph, fillOf, addGlyph
 
 -- The shape of the text tag `bytes`. `fonts` are those of its file:
 -- font id -> { bytes, type }.
@@ -41,6 +41,19 @@ function SwfText.parse(bytes, tagType, fonts)
         end
     end
     return shape
+end
+
+-- What the text says, in the order it was written: "" when its fonts do not have the characters.
+function SwfText.read(bytes, tagType, fonts)
+    local text = open(bytes, tagType, fonts)
+    local letters = {}
+    local flags = text.reader:u8()
+    while flags ~= 0 do
+        readStyle(text, flags)
+        readLetters(text, letters)
+        flags = text.reader:u8()
+    end
+    return table.concat(letters)
 end
 
 -- The head of the tag: the state the records are read with.
@@ -115,6 +128,17 @@ function drawGlyphs(text)
             addGlyph(text, outline, edges)
         end
         text.x = text.x + advance
+    end
+end
+
+-- Adds the characters of a record to `letters`.
+function readLetters(text, letters)
+    local characters = text.font and SwfFont.characters(text.font) or {}
+    for _ = 1, text.reader:u8() do
+        local code = characters[readGlyph(text) + 1]
+        if code then
+            letters[#letters + 1] = utf8.char(code)
+        end
     end
 end
 

@@ -10,15 +10,18 @@
 -- Reference: https://github.com/ruffle-rs/ruffle/blob/master/core/src/bitmap/bitmap_data.rs
 BitmapPixels = Object:extend()
 
-local MAX_SAMPLED = 1024 -- a bigger canvas has no antialiasing of its own
+local MAX_SAMPLED = 2048 -- a bigger canvas has no antialiasing of its own
+local MAX_SIDE = 4096 -- of a canvas with more pixels than the script asked for
+local MAX_SPARE = 2 -- the density kept for a window that can still grow
 
-local paint, fillAll, drawImage, setTarget, leaveTarget, colorOf, codeOf
+local windowDensity, paint, fillAll, drawImage, setTarget, leaveTarget, colorOf, codeOf
 
 function BitmapPixels:new(width, height, isTransparent, color)
     self.width = math.max(1, math.floor(width))
     self.height = math.max(1, math.floor(height))
     self.isTransparent = isTransparent
     self.canvas = nil -- made at the first use
+    self.density = 1 -- pixels of the canvas to one of the script, on each side: see `drawSharp`
     self.image = nil -- of a file, instead of the canvas
     self.data = nil -- a copy of the pixels in memory, while nothing changes them
     self.isDataNewer = false -- pixels were set in the copy and not in the canvas yet
@@ -41,15 +44,55 @@ function BitmapPixels.ofFile(file, id)
     return pixels or nil
 end
 
--- What to draw, with premultiplied colors. Nil after `dispose`.
+-- What to draw, with premultiplied colors, one pixel for each one of the script. Nil after
+-- `dispose`.
 function BitmapPixels:texture()
+    self:flatten()
+    return (self:sharpTexture())
+end
+
+-- The same with all the pixels there are, and the density. For who only shows the picture.
+function BitmapPixels:sharpTexture()
     if self.isDisposed then
         return nil
     end
     if not self.canvas or self.isDataNewer then
         self:upload()
     end
-    return self.canvas
+    return self.canvas, self.density
+end
+
+-- Runs fn(context, density) with a canvas that can have more pixels, `density` to one of the
+-- script: for objects of the screen. In a window bigger than the stage, a movie that keeps its
+-- background as a picture would show it blurred, as the stage never tells that it was stretched.
+-- So a new canvas gets the pixels that the window has, until somebody asks for the pixels
+-- themselves.
+function BitmapPixels:drawSharp(fn, context)
+    if not self.canvas and not self.image and not self.data then
+        local density = windowDensity()
+        if math.max(self.width, self.height) * density <= MAX_SIDE then
+            self.density = density
+        end
+    end
+    self:upload()
+    paint(self, fn, context, self.density)
+    self:touch()
+end
+
+-- Goes back to one pixel for each one of the script.
+function BitmapPixels:flatten()
+    if self.density == 1 then
+        return
+    end
+    local sharp, density = self.canvas, self.density
+    self.canvas, self.density = nil, 1
+    if sharp then
+        self:upload()
+        setTarget(self.canvas)
+        love.graphics.draw(sharp, 0, 0, 0, 1 / density)
+        leaveTarget()
+        sharp:release()
+    end
 end
 
 -- Brings the canvas up to date: makes it if there is none, and puts in it the pixels that were only
@@ -59,8 +102,10 @@ function BitmapPixels:upload()
         return
     end
     if not self.canvas then
-        local isSmall = self.width <= MAX_SAMPLED and self.height <= MAX_SAMPLED
-        self.canvas = love.graphics.newCanvas(self.width, self.height,
+        local width = math.ceil(self.width * self.density)
+        local height = math.ceil(self.height * self.density)
+        local isSmall = width <= MAX_SAMPLED and height <= MAX_SAMPLED
+        self.canvas = love.graphics.newCanvas(width, height,
             { msaa = isSmall and Backdrop.samples() or 0, dpiscale = 1 })
         paint(self, fillAll, self)
         if self.image then
@@ -77,6 +122,7 @@ end
 
 -- Runs fn(context) with the canvas to draw in.
 function BitmapPixels:draw(fn, context)
+    self:flatten()
     -- what was set in memory goes first, and not over the drawing later
     self:upload()
     paint(self, fn, context)
@@ -95,6 +141,7 @@ function BitmapPixels.replaceWith(texture)
 end
 
 function BitmapPixels:fill(x, y, width, height, color)
+    self:flatten()
     self:upload()
     setTarget(self.canvas)
     local r, g, b, a = colorOf(color, self.isTransparent)
@@ -139,6 +186,7 @@ function BitmapPixels:filter(source, x, y, width, height, toX, toY, filter)
     picture = FilterPass.apply(picture, { filter }, 1)
 
     -- in its place
+    self:flatten()
     self:upload()
     setTarget(self.canvas)
     love.graphics.draw(picture, toX - padX, toY - padY)
@@ -191,11 +239,20 @@ function BitmapPixels:dispose()
     self.isDisposed = true
 end
 
-function paint(pixels, fn, context)
+-- How many pixels one of the stage is, in the window as it is or as it can be: it can grow after
+-- the picture was made.
+function windowDensity()
+    local stage = Player.stage
+    local width, height = love.window.getDesktopDimensions()
+    local spare = math.min(width / stage.stageWidth, height / stage.stageHeight, MAX_SPARE)
+    return math.max(1, spare, (stage:fit()))
+end
+
+function paint(pixels, fn, context, density)
     love.graphics.push("all")
     love.graphics.reset()
     love.graphics.setCanvas({ pixels.canvas, stencil = true })
-    fn(context)
+    fn(context, density)
     love.graphics.flushBatch()
     leaveTarget()
 end

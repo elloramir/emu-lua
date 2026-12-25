@@ -133,6 +133,12 @@ function File:shapeTag(id)
     return nil
 end
 
+-- What static text `id` says.
+function File:staticText(id)
+    local char = self.chars[id]
+    return SwfText.read(tagBytes(self, char), char.type, self:fonts())
+end
+
 -- The box { x0, y0, x1, y1 } of shape or text `id`, read from the head of its tag: it does not
 -- need the outline.
 function File:shapeBounds(id)

@@ -38,6 +38,14 @@ function SwfFont.name(bytes, tagType)
     return (bytes:sub(reader.pos, reader.pos + length - 1):gsub("%z", ""))
 end
 
+-- Glyph index (from 1) -> character code. Nil for a font without them.
+function SwfFont.characters(font)
+    if not font.codesAt then
+        return nil
+    end
+    return readCodes(font, Reader(font.bytes, font.codesAt))
+end
+
 -- { codes, advances, ascent, descent } of a font that SwfFont.read gave: character code -> glyph
 -- index (0-based), and the measures in units of `em`. Nil for a font without them.
 function SwfFont.layout(font)

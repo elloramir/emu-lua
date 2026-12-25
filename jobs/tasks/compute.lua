@@ -5,6 +5,7 @@
 bit = require("bit")
 ffi = require("ffi")
 
+require("love.image")
 require("libs.classic")
 require("swf.inflate")
 require("swf.reader")
@@ -24,6 +25,11 @@ require("render.geometrybuilder")
 -- { bytes, type, morph, fonts } -> see GeometryBuilder.build
 function Tasks.shape(task)
     return GeometryBuilder.build(task)
+end
+
+-- { bytes } of a file of a picture -> { image }: its pixels, a love ImageData
+function Tasks.decode(task)
+    return { image = love.image.newImageData(love.data.newByteData(task.bytes)) }
 end
 
 -- { bytes } of a SWF -> { body, key }: its uncompressed body, and a key that identifies the file

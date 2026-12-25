@@ -40,7 +40,7 @@ local columns, offsets = { {}, {}, {}, {} }, {}
 
 local maskDrawable -- what drawMask draws: love.graphics.stencil gives its callback nothing
 
-local prepareNested
+local listShapes, prepareNested
 local begin, bindBatch, sendColor, runCommands
 local drawNested, drawFiltered, drawPicture, applyPlace, isOutside, screenBox
 local drawShapes, copyUnder, setLevel, setMask, drawMask
@@ -89,13 +89,14 @@ function Renderer:draw(node, t)
 end
 
 -- The same right now, with every shape in it: for a picture a script waits for. `color` is a color
--- matrix for all of it, or nil.
-function Renderer:drawWhole(node, color)
+-- matrix for all of it, or nil, and `scale` how many pixels of the picture one of the stage is.
+function Renderer:drawWhole(node, color, scale)
+    self.geometry:makeAll(listShapes(node, {}))
     local batch, t = Batch(), self.t
     self.geometry.isHurried = true
     self.t = 1
     batch:update(node, self.geometry, true)
-    self:prepareBatch(batch, color, 1)
+    self:prepareBatch(batch, color, scale)
     self.geometry.isHurried = false
 
     self:drawPrepared(batch, color)
@@ -151,6 +152,19 @@ end
 -- Sets the color matrix of the shader of the pictures (nil for none).
 function Renderer:sendColor(color)
     sendColor(self.pictureShader, color)
+end
+
+-- Adds to `list` the shapes of files that are in `node`, where they show.
+function listShapes(node, list)
+    if node.kind == "shape" then
+        list[#list + 1] = { file = node.file, id = node.id }
+    end
+    for _, child in ipairs(node.children or {}) do
+        if child.visible then
+            listShapes(child, list)
+        end
+    end
+    return list
 end
 
 function prepareNested(renderer, command, color, scale)
@@ -290,7 +304,7 @@ function drawFiltered(renderer, command, base)
 end
 
 function drawPicture(renderer, command, color, base)
-    local texture = command.node:texture()
+    local texture, density = command.node:sharpTexture()
     if not texture then
         return
     end
@@ -304,7 +318,7 @@ function drawPicture(renderer, command, color, base)
     applyPlace(command.place, renderer.t)
     love.graphics.setShader(renderer.pictureShader)
     sendColor(renderer.pictureShader, Color.compose(command.color, color))
-    love.graphics.draw(texture)
+    love.graphics.draw(texture, 0, 0, 0, 1 / density)
     love.graphics.setShader(renderer.shader)
     love.graphics.pop()
 end

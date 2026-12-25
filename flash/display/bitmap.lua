@@ -24,8 +24,12 @@ function Bitmap:setPixels(pixels)
     self:changed()
 end
 
-function Bitmap:texture()
-    return self.pixels and self.pixels:texture()
+-- What to draw, and how many of its pixels are one of the picture. Nil when there is nothing.
+function Bitmap:sharpTexture()
+    if not self.pixels then
+        return nil
+    end
+    return self.pixels:sharpTexture()
 end
 
 function Bitmap:contentBounds()

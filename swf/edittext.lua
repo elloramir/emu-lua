@@ -90,6 +90,6 @@ function readLayout(edit, reader)
     edit.align = ALIGNS[reader:u8()] or "left"
     edit.leftMargin = reader:u16() / Reader.TWIPS
     edit.rightMargin = reader:u16() / Reader.TWIPS
-    edit.indent = reader:u16() / Reader.TWIPS
+    edit.indent = reader:s16() / Reader.TWIPS -- the specification says UI16, but -10 is common
     edit.leading = reader:s16() / Reader.TWIPS
 end

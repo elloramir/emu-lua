@@ -93,12 +93,19 @@ end
 -- and the smoothing that comes after `clip` are ignored: it is always drawn over what is there,
 -- smooth.
 function methods.draw(this, source, matrix, colorTransform, _, clip)
-    rawget(this, "__pixels"):draw(drawSource, {
+    local request = {
         source = source,
+        node = Script.node(source),
         matrix = Matrix.plain(matrix),
         color = ColorTransform.plain(colorTransform),
         clip = clip ~= NULL and clip or nil,
-    })
+    }
+    local pixels = rawget(this, "__pixels")
+    if request.node then
+        pixels:drawSharp(drawSource, request)
+    else
+        pixels:draw(drawSource, request)
+    end
 end
 
 function methods.fillRect(this, rect, color)
@@ -200,14 +207,17 @@ function throwInvalid()
     AVMRuntime.throw("ArgumentError", 2015, "Invalid BitmapData.")
 end
 
--- For BitmapPixels:draw, which sets the canvas: { source, matrix, color, clip }, all but the first
--- can be nil.
-function drawSource(request)
+-- For BitmapPixels:draw and drawSharp, which set the canvas: { source, node, matrix, color, clip },
+-- all but the first can be nil. The node is of a display object, and the density comes with it.
+function drawSource(request, density)
     local matrix, source, clip = request.matrix, request.source, request.clip
+    density = density or 1
     -- the scissor is of the canvas: the matrix does not move it
     if clip then
-        love.graphics.setScissor(clip.x, clip.y, max(0, clip.width), max(0, clip.height))
+        love.graphics.setScissor(clip.x * density, clip.y * density,
+            max(0, clip.width) * density, max(0, clip.height) * density)
     end
+    love.graphics.scale(density)
     if matrix then
         love.graphics.applyTransform(love.math.newTransform():setMatrix(
             matrix.a, matrix.c, 0, matrix.tx, matrix.b, matrix.d, 0, matrix.ty,
@@ -215,10 +225,9 @@ function drawSource(request)
     end
 
     -- a display object
-    local node = Script.node(source)
-    if node then
+    if request.node then
         local color = request.color and Color.ofTransform(request.color)
-        Renderer.shared():drawWhole(node, color)
+        Renderer.shared():drawWhole(request.node, color, density)
         return
     end
 

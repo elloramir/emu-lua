@@ -13,7 +13,7 @@ local MAX_KEPT = 200 -- files kept read, for when they are asked for again
 local files = {} -- key -> File
 local order = {} -- keys, the oldest first
 
-local read, keep, readPicture, decodePicture, onRead
+local read, keep, readPicture, onRead
 
 -- Calls done(result, context), with { node, movie, error }: what to show, whose Movie it is.
 -- `domain` is where the classes go; the one of the Movie can be another (see Movie.load).
@@ -60,20 +60,16 @@ function keep(file)
 end
 
 function readPicture(bytes)
-    local ok, image = pcall(decodePicture, bytes)
-    if not ok then
+    local answer = Jobs.await(ComputePool, "decode", { bytes = bytes })
+    if answer.error then
         return { error = "Loaded file is an unknown type." }
     end
+    local image = love.graphics.newImage(answer.image)
     local pixels = BitmapPixels(image:getWidth(), image:getHeight(), true, 0)
     pixels.image = image
     local node = Bitmap()
     node:setPixels(pixels)
     return { node = node }
-end
-
--- Fails when the bytes are not of a picture.
-function decodePicture(bytes)
-    return love.graphics.newImage(love.image.newImageData(love.data.newByteData(bytes)))
 end
 
 -- Only for a `read` that got to its end: one that failed is just printed (see Jobs.run), and

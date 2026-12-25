@@ -10,6 +10,12 @@ Pointer = {
     cursor = nil, -- the one a script chose, a name of flash.ui.MouseCursor; nil for the usual
 }
 
+-- The kinds of nodes that are an InteractiveObject.
+local INTERACTIVE = {
+    container = true, clip = true, button = true, text = true, loader = true, stage = true,
+}
+local THROUGH = {} -- see `pick`
+
 local over = nil -- the node under the pointer
 local rolled = {} -- the nodes the pointer is in: `over` and all above it, as a list and as a set
 local dragged = nil -- { node, dx, dy, bounds }
@@ -17,7 +23,7 @@ local dragged = nil -- { node, dx, dy, bounds }
 local cursors = {} -- name of LÖVE -> Cursor
 local shownCursor = nil -- its name
 
-local hitIn, hitChild, roll, buttonStateOver, mouseFields, cursorOver, isClickable
+local pick, pickChild, isReached, roll, buttonStateOver, mouseFields, cursorOver, isClickable
 
 -- Goes to a point of the stage, and takes what is being dragged along.
 function Pointer.moveTo(x, y)
@@ -51,7 +57,8 @@ end
 
 -- What the pointer is on; the stage when it is on nothing.
 function Pointer.target(stage)
-    return hitIn(stage, Pointer.x, Pointer.y) or stage
+    local found = pick(stage, Pointer.x, Pointer.y)
+    return found and found ~= THROUGH and found or stage
 end
 
 -- Says that the pointer is on `node`, for the buttons and the scripts to know when it changes.
@@ -91,42 +98,91 @@ function Pointer.showCursor(node)
     end
 end
 
--- What is at a point of the stage in `node`, by the rules of the player: from the front; a shape
--- counts for what holds it, and who has mouseEnabled off lets the mouse through to what is behind.
--- Nil for nothing.
-function hitIn(node, x, y)
-    local isEnabled = node.mouseEnabled ~= false
-    -- a container that keeps its children to itself answers for them, or lets through
-    if node.mouseChildren == false then
-        return isEnabled and node:hitTestPoint(x, y, true) and node or nil
+-- What is at x, y of the coordinates of `node`, by the rules of the player. Nil when there is
+-- nothing, and THROUGH when what is there does not want the mouse: the first one above it that does
+-- answers, but only after everything that is behind had its chance.
+-- Reference: mouse_pick_avm2 of
+-- https://github.com/ruffle-rs/ruffle/blob/master/core/src/display_object/movie_clip.rs
+function pick(node, x, y)
+    local rect = node.scrollRect
+    if rect then
+        if x < 0 or y < 0 or x > rect.width or y > rect.height then
+            return nil
+        end
+        x, y = x + rect.x, y + rect.y
     end
 
+    local isEnabled = node.mouseEnabled ~= false
+    if not node.children or node.kind == "button" then
+        if not node:contains(x, y) then
+            return nil
+        end
+        return isEnabled and node or THROUGH
+    end
+
+    local found = pickChild(node, x, y)
+    if not found and node.graphics and node.graphics:contains(x, y) then
+        found = THROUGH
+    end
+    if not found then
+        return nil
+    end
+    -- one that keeps its children to itself answers for them, and the root of a file never answers
+    if found == THROUGH or node.mouseChildren == false or found.isRoot then
+        return isEnabled and node or THROUGH
+    end
+    return found
+end
+
+-- The children that can take the mouse come first, and only then the shapes and pictures, even
+-- those in front: a picture over a whole map does not keep the clicks from it.
+function pickChild(node, x, y)
     local children = node.children
+    local found = nil
     for i = #children, 1, -1 do
         local child = children[i]
-        if child.visible and not child.clipDepth and child:hitTestPoint(x, y, true) then
-            local found = hitChild(node, isEnabled, child, x, y)
-            if found then
-                return found
+        if INTERACTIVE[child.kind] and isReached(child, children) then
+            local childX, childY = child:fromParent(x, y)
+            local hit = childX and pick(child, childX, childY) or nil
+            if hit and hit ~= THROUGH then
+                return hit
             end
+            found = found or hit
         end
     end
+    if found then
+        return found
+    end
 
-    -- what the scripts drew in it is behind the children
-    if isEnabled and node.graphics and node.graphics:contains(node:globalToLocal(x, y)) then
-        return node
+    for i = #children, 1, -1 do
+        local child = children[i]
+        if not INTERACTIVE[child.kind] and isReached(child, children) then
+            local childX, childY = child:fromParent(x, y)
+            if childX and child:contains(childX, childY) then
+                return THROUGH
+            end
+        end
     end
     return nil
 end
 
--- Who answers for a child of `node` that is at the point, nil when it lets the mouse through.
-function hitChild(node, isEnabled, child, x, y)
-    if child.kind == "button" or child.kind == "text" then
-        return child.mouseEnabled ~= false and child or nil
-    elseif child.children then
-        return hitIn(child, x, y)
+-- Whether the pointer can touch `child`: it shows, it is no mask, and no mask hides it there.
+function isReached(child, siblings)
+    if not child.visible or child.clipDepth or child.maskee then
+        return false
     end
-    return isEnabled and node or nil
+    if child.mask and not child.mask:hitTestPoint(Pointer.x, Pointer.y, true) then
+        return false
+    end
+    -- the masks of the timeline
+    for i = 1, #siblings do
+        local mask = siblings[i]
+        if mask.clipDepth and child.depth > mask.depth and child.depth <= mask.clipDepth
+            and not mask:hitTestPoint(Pointer.x, Pointer.y, true) then
+            return false
+        end
+    end
+    return true
 end
 
 -- `rollOver` and `rollOut` go to each node the pointer came in or left, and do not bubble.

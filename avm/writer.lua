@@ -41,6 +41,8 @@ function AVMWriter:new(hasRegisterTable, hasSlotTable)
     self.stored = {} -- register -> the one kind it is always given; false for more than one
     self.storedNotes = {} -- the same with the notes
     self.assumed, self.assumedNotes = {}, {} -- both, from a pass before this one
+    -- the registers whose kind, or note, the code asked for when nothing was known of it
+    self.unknown, self.unknownNotes = {}, {}
 
     -- of the method, filled by avm/compiler.lua
     self.registerCount, self.slotCount = 0, 0
@@ -199,11 +201,35 @@ function AVMWriter:forget(height)
 end
 
 function AVMWriter:registerKind(n)
-    return self.registerKinds[n] or self.assumed[n] or nil
+    local kind = self.registerKinds[n] or self.assumed[n] or nil
+    if not kind then
+        self.unknown[n] = true
+    end
+    return kind
 end
 
 function AVMWriter:registerNote(n)
-    return self.registerNotes[n] or self.assumedNotes[n] or nil
+    local note = self.registerNotes[n] or self.assumedNotes[n] or nil
+    if not note then
+        self.unknownNotes[n] = true
+    end
+    return note
+end
+
+-- Whether another pass, assuming what this one found, would write something else: only when the
+-- code asked for what was not known yet.
+function AVMWriter:isDraft()
+    for n in pairs(self.unknown) do
+        if self.stored[n] then
+            return true
+        end
+    end
+    for n in pairs(self.unknownNotes) do
+        if self.storedNotes[n] then
+            return true
+        end
+    end
+    return false
 end
 
 -- The note of the value just put in register `n`.

@@ -17,7 +17,8 @@
 -- flash/display/displayobject.lua.
 Player = {}
 
-local MAX_TICKS = 3 -- frames made in one update at the most: a slow machine plays slower
+-- Of a frame, how much a late one can take from the wait for the next: a slow machine plays slower.
+local MAX_OWED = 0.5
 local MAX_NESTING = 64 -- a goto in the script of a goto in...
 local LAST_WITHOUT_NESTING = 9 -- version of the files whose gotos do not run the frame on the spot
 
@@ -46,20 +47,12 @@ function Player.update(dt)
     Clock.update()
     local length = 1 / Player.stage.frameRate -- seconds of a frame
     timeLeft = timeLeft + dt
-    local count, began = 0, love.timer.getTime()
-    while timeLeft >= length do
-        -- catching up must not make the next frame later still: what is owed is forgotten
-        if count > 0 and love.timer.getTime() - began >= length then
-            timeLeft = timeLeft % length
-            break
-        end
-        timeLeft = timeLeft - length
-        count = count + 1
-        if count > MAX_TICKS then
-            timeLeft = 0
-            break
-        end
+    if timeLeft >= length then
         Player.tick()
+        -- what is still owed is forgotten: there is never a second frame right after the first.
+        -- Scripts move things by the time since the last one, and with none gone by they take
+        -- what they move for something that stopped
+        timeLeft = math.min(timeLeft - length, length * MAX_OWED)
     end
     Player.lateness = math.min(1, timeLeft / length)
 end

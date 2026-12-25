@@ -14,8 +14,9 @@
 -- A method with try blocks has its registers in a table instead, R[n] (see TRY_FOOTER). One with
 -- more registers and slots than a function can have as locals has both in tables: R[n] and P[n].
 --
--- The code is written twice. The first time finds out which registers only ever hold numbers, or
--- texts; the second one, knowing it, leaves out the conversions and checks they do not need.
+-- The code can be written twice. The first time finds out which registers only ever hold numbers,
+-- or texts; the second one, knowing it, leaves out the conversions and checks they do not need.
+-- When that would change nothing, the first is the last.
 AVMCompiler = {}
 
 -- registers and stack slots held as locals: Lua takes 200 a function, and the function has others
@@ -105,7 +106,7 @@ local CHUNK_NAME_SIZE = 59 -- characters of it that debug.getinfo gives
 
 local domainsByName = {} -- name of a chunk -> the domain its code is in
 
-local writeMethod, slotCountOf, writeTryHeader, regionsOf, writeCode
+local compile, writeMethod, slotCountOf, writeTryHeader, regionsOf, writeCode
 local fillRegisters, fillParameter, takesArguments, takesRest
 local prologue, declareHelpers, declareOuter, declareStorage, slotStorage, numberedNames
 
@@ -129,16 +130,30 @@ end
 -- `owner` are the traits of `this`, nil for a closure, `outer` the scope chain it is made with, and
 -- `label` a name for messages. Every scope chain a method gets has the same shape, so the one given
 -- here serves to look up names while compiling. An error when its code can not be made sense of.
-function AVMCompiler.compile(domain, data, method, owner, outer, label)
+function AVMCompiler.compile(...)
+    -- LuaJIT would take as long to compile this compiler as it takes to run: no two methods go
+    -- through it the same way. What was already compiled still runs as such.
+    jit.off()
+    local ok, factory = pcall(compile, ...)
+    jit.on()
+    if not ok then
+        error(factory, 0)
+    end
+    return factory
+end
+
+function compile(domain, data, method, owner, outer, label)
     local decoded, problem = AVMDecoder.decode(data, method.body)
     if not decoded then
         error("unsupported code in " .. label .. ": " .. problem, 0)
     end
 
-    -- the first pass is only for the kinds of the registers
+    -- the second pass is only for the kinds of the registers: most methods do well without it
     local unit = AVMUnit(domain, data, method, owner, outer, decoded)
-    local draft = writeMethod(unit)
-    local writer = writeMethod(unit, draft)
+    local writer = writeMethod(unit)
+    if writer:isDraft() then
+        writer = writeMethod(unit, writer)
+    end
     local source = prologue(unit, writer) .. "\n" .. writer:source() .. "\nend"
 
     -- the name of the chunk also says whose code it is, for AVMCompiler.callingDomain
