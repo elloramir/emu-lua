@@ -51,6 +51,8 @@ attribute vec2 aPaintCoord;
 attribute vec2 aRef; // instance, paint
 
 uniform Image instances;
+uniform vec4 fewInstances[FEW * 9]; // the same, for a batch that has only a few
+uniform bool isFew;
 uniform Image paints;
 uniform float firstInstance; // instance of the batch that the block counts as 0
 uniform float minHalfStroke; // pixels: no stroke is thinner than twice this
@@ -63,6 +65,10 @@ const int PAINT_TEXELS = 2;
 // The width of the textures is 1024 (FloatImage.WIDTH).
 vec4 fetchTexel(Image source, int index) {
     return texelFetch(source, ivec2(index & 1023, index >> 10), 0);
+}
+
+vec4 fetchInstance(int index) {
+    return isFew ? fewInstances[index] : fetchTexel(instances, index);
 }
 
 // The short way around from an angle to another.
@@ -87,11 +93,11 @@ vec4 mixMatrix(vec4 before, vec4 now) {
 
 void readColorMatrix(int base, bool hasMatrix) {
     if (hasMatrix) {
-        vRed = fetchTexel(instances, base + 3);
-        vGreen = fetchTexel(instances, base + 4);
-        vBlue = fetchTexel(instances, base + 5);
-        vAlpha = fetchTexel(instances, base + 6);
-        vOffset = fetchTexel(instances, base + 7);
+        vRed = fetchInstance(base + 3);
+        vGreen = fetchInstance(base + 4);
+        vBlue = fetchInstance(base + 5);
+        vAlpha = fetchInstance(base + 6);
+        vOffset = fetchInstance(base + 7);
     } else {
         vRed = vec4(1.0, 0.0, 0.0, 0.0);
         vGreen = vec4(0.0, 1.0, 0.0, 0.0);
@@ -103,8 +109,8 @@ void readColorMatrix(int base, bool hasMatrix) {
 
 vec4 position(mat4 transform_projection, vec4 vertex_position) {
     int instance = int(aRef.x + firstInstance + 0.5) * INSTANCE_TEXELS;
-    vec4 moves = fetchTexel(instances, instance + 1);
-    vec4 flags = fetchTexel(instances, instance + 8);
+    vec4 moves = fetchInstance(instance + 1);
+    vec4 flags = fetchInstance(instance + 8);
     vAdded = flags.x;
     readColorMatrix(instance, flags.y > 0.5);
 
@@ -114,7 +120,7 @@ vec4 position(mat4 transform_projection, vec4 vertex_position) {
     vPaintCoord = aPaintCoord;
     vColor = VertexColor;
 
-    vec4 m = mixMatrix(fetchTexel(instances, instance), fetchTexel(instances, instance + 2));
+    vec4 m = mixMatrix(fetchInstance(instance), fetchInstance(instance + 2));
     vec2 move = mix(moves.xy, moves.zw, mixT);
     vec2 place = vec2(m.x * vertex_position.x + m.z * vertex_position.y + move.x,
                       m.y * vertex_position.x + m.w * vertex_position.y + move.y);
@@ -211,7 +217,9 @@ vec4 effect(vec4 unusedColor, Image picture, vec2 place, vec2 unusedScreen) {
 ]]
 
 function Shader.new()
-    return love.graphics.newShader(LANGUAGE .. SHARED_CODE .. VERTEX_CODE .. PIXEL_CODE)
+    local few = "#define FEW " .. InstanceBuffer.FEW .. "\n"
+    return love.graphics.newShader(
+        LANGUAGE .. few .. SHARED_CODE .. VERTEX_CODE .. PIXEL_CODE)
 end
 
 function Shader.newPicture()

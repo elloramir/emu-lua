@@ -69,6 +69,22 @@ function MatrixStack.setChild(level, child)
     m[q + 11] = b * now.tx + d * now.ty + m[p + 11]
 end
 
+-- Writes in the C array `out` the matrices of `level` times those in the array `inner`, from `q`
+-- on.
+function MatrixStack.multiply(level, inner, q, out)
+    local m, p = MatrixStack.values, level * DOUBLES
+    for i = 0, 6, 6 do -- of the tick before, and of now
+        local a, b, c, d = m[p + i], m[p + i + 1], m[p + i + 2], m[p + i + 3]
+        local o = q + i
+        out[i]     = a * inner[o] + c * inner[o + 1]
+        out[i + 1] = b * inner[o] + d * inner[o + 1]
+        out[i + 2] = a * inner[o + 2] + c * inner[o + 3]
+        out[i + 3] = b * inner[o + 2] + d * inner[o + 3]
+        out[i + 4] = a * inner[o + 4] + c * inner[o + 5] + m[p + i + 4]
+        out[i + 5] = b * inner[o + 4] + d * inner[o + 5] + m[p + i + 5]
+    end
+end
+
 -- Writes in `level` the matrices of a node that is anywhere in the tree of `root`: a mask is not
 -- always near what it masks. It stands still between the ticks.
 function MatrixStack.setNode(level, node, root)

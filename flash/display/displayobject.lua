@@ -24,6 +24,9 @@ DisplayObject.kind = "object"
 --   info         the LoaderInfo of the file it is the content of, an object of a script
 --   isNameless   its name was made up here: see the getter
 --   colorKept    its last color matrix and what it was made of. Written by BatchCompiler
+--   rimColorKept the same, in an outline
+--   plainRevision, kept, rimKept   whether there is nothing but shapes in it, and its Fragment,
+--                also in an outline. Written by BatchCompiler
 --   sliced       a shape cut for the scale9Grid of its parent. Written by ScaleGrid
 --   projection   the PerspectiveProjection of its Transform, as a table. Written by Transform
 --   doubleClickEnabled   see InteractiveObject. Read by Input
@@ -33,11 +36,12 @@ DisplayObject.kind = "object"
 --                it that Batch. Written by BatchCompiler
 -- and marks that go up the tree, so that a walk skips the branches without them (see markUp):
 --   hasClips     something here plays
+--   hasButton    there is a button here, which takes the pointer out of its box too
 --   hasNew       something here has a class whose object is not made yet
 --   hasScripts   something here has a frame script to run
 --   wantsStage   something here listens to entering or leaving the stage
 
-local MARKS = { "hasClips", "hasNew", "hasScripts", "wantsStage" }
+local MARKS = { "hasButton", "hasClips", "hasNew", "hasScripts", "wantsStage" }
 
 local IDENTITY = { a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0 }
 local NO_CHANGE = { 1, 1, 1, 1, 0, 0, 0, 0 } -- a color transform

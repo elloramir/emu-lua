@@ -127,6 +127,9 @@ end
 -- Whether the point x, y is on what it or its children draw. (The `contains` of the scripts is
 -- another thing: there it is `holds`.)
 function DisplayObjectContainer:contains(x, y)
+    if not self:canContain(x, y) then
+        return false
+    end
     if self.graphics and self.graphics:contains(x, y) then
         return true
     end
@@ -141,6 +144,11 @@ function DisplayObjectContainer:contains(x, y)
         end
     end
     return false
+end
+
+-- Whether there can be anything at x, y: a look at its box, to not go over all that is in it.
+function DisplayObjectContainer:canContain(x, y)
+    return self.hasButton or DisplayObject.contains(self, x, y)
 end
 
 function setChildren(container, list)

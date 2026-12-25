@@ -11,7 +11,8 @@
 -- that changes size would shift all that follows from one block to the next.
 --
 -- An object with a hard glow (see render/filterpass.lua) is drawn first in the color of the glow,
--- moved to eight sides, and then as it is: its outline.
+-- moved to eight sides, and then as it is: its outline. The tree is walked for the first side, and
+-- the others are the same shapes moved (render/fragment.lua).
 --
 -- It runs for every body that moves, on every tick, so it makes no garbage: the walk is a loop with
 -- its own stack, kept between compiles, and not functions that call themselves.
@@ -30,6 +31,11 @@ local HOT_COMPILES = 3
 local OWN_INSTANCES = 40
 local BIG_BATCH = 300
 
+-- A branch is kept in a Fragment after it was the same in so many compiles.
+local KEPT_HITS = 2
+
+local MATRIX_BYTES = MatrixStack.DOUBLES * ffi.sizeof("double") -- of a level
+
 -- the sides an outline is made of
 local RIM_SIDES = {}
 for i = 0, 7 do
@@ -47,6 +53,7 @@ local colorAt = {} -- level -> color matrix of what is above, nil for none
 local blendAt = {} -- level -> blend of what is above, nil for none
 local ownerAt = {} -- level -> the node whose children they are
 local startAt = {} -- level -> how many instances there were before it
+local oddAt = {} -- level -> what `oddCount` was before it
 
 -- The compile that is running: there is only one at a time.
 local batch, geometryCache
@@ -57,11 +64,20 @@ local block -- the one being filled
 local command -- the one that takes the next triangles, nil to start another
 local maskLevel -- masks around what is being drawn
 local isMasking -- drawing a mask, not a picture
+local isRim = false -- drawing an outline
+
+local recorder = nil -- the Fragment that takes note of the shapes, nil for none
+local isKeeping = false -- the shapes go to it and not to the batch
+local oddCount -- how many things were found that a fragment can not have
+local sides = Fragment() -- the first side of an outline
+local placed = ffi.new("double[?]", MatrixStack.DOUBLES) -- the matrices of a shape of a fragment
+local outerMatrices = ffi.new("double[?]", MatrixStack.DOUBLES)
 
 local walk, finishLevel, visit, visitClipped, visitMasked, colorOf, ownColor, rimOf, drawRim
-local drawObject, wantsBatch, pushChildren
+local drawSide, repeatSide, drawKept, keep, addKept
+local drawObject, wantsBatch, canKeep, pushChildren
 local beginMask, closeMask, endMask, drawMaskNode
-local addPlaced, addPicture, geometryOf, addGeometry, blockFor, openDraw
+local addPlaced, addPicture, geometryOf, addGeometry, addShape, addInstance, blockFor, openDraw
 local countChanges
 
 -- Fills `target`, which has to be empty, with what is in `node`: not its own matrix, colors or
@@ -78,6 +94,9 @@ function BatchCompiler.compile(target, node, geometry, isAll)
     command = nil
     maskLevel = 0
     isMasking = false
+    isRim = false
+    recorder, isKeeping = nil, false
+    oddCount = 0
 
     top = 0
     MatrixStack.setIdentity(1)
@@ -115,7 +134,14 @@ end
 
 -- All the children of a level are drawn: back to the one below.
 function finishLevel(level)
-    ownerAt[level].instanceCount = instanceCount - startAt[level]
+    local owner = ownerAt[level]
+    if not isKeeping then
+        owner.instanceCount = instanceCount - startAt[level]
+    end
+    -- a mask takes only the shapes of what is in it, so it does not tell
+    if not isKeeping and not isMasking then
+        owner.plainRevision = oddCount == oddAt[level] and owner.revision or nil
+    end
     childrenAt[level] = nil
     ownerAt[level] = nil
     colorAt[level] = nil
@@ -221,10 +247,12 @@ end
 -- The last result is kept on the child: colors seldom change, and a table that stays the same lets
 -- its own children keep theirs.
 function colorOf(child, parent)
-    local kept = child.colorKept
+    -- an outline has colors of its own, and the object is drawn again right after it
+    local field = isRim and "rimColorKept" or "colorKept"
+    local kept = child[field]
     if not kept then
         kept = {}
-        child.colorKept = kept
+        child[field] = kept
     elseif kept.colorTransform == child.colorTransform
         and kept.filters == child.filters and kept.parent == parent then
         return kept.result
@@ -274,11 +302,104 @@ function drawRim(child, level, rim, blend)
         rim.parent, rim.result = parent, Color.compose(rim.color, parent)
     end
 
-    for _, side in ipairs(RIM_SIDES) do
-        MatrixStack.setChild(level, child)
-        MatrixStack.move(level + 1, side.x * rim.radius, side.y * rim.radius)
-        drawObject(child, level, rim.result, blend)
-        walk(level)
+    -- its radius is in the coordinates of the batch, and those of a fragment are not
+    oddCount = oddCount + 1
+
+    -- an outline inside another is only walked: it is recorded as part of that one
+    local wasRim = isRim
+    isRim = true
+    local isRecorder = recorder == nil
+    local oddBefore = oddCount
+    if isRecorder then
+        sides:clear()
+        recorder = sides
+    end
+    drawSide(child, level, rim, blend, RIM_SIDES[1])
+    if isRecorder then
+        recorder = nil
+    end
+    local canRepeat = isRecorder and oddCount == oddBefore
+
+    for i = 2, #RIM_SIDES do
+        local side = RIM_SIDES[i]
+        if canRepeat then
+            repeatSide(sides, (side.x - RIM_SIDES[1].x) * rim.radius,
+                (side.y - RIM_SIDES[1].y) * rim.radius)
+        else
+            drawSide(child, level, rim, blend, side)
+        end
+    end
+    isRim = wasRim
+end
+
+function drawSide(child, level, rim, blend, side)
+    MatrixStack.setChild(level, child)
+    MatrixStack.move(level + 1, side.x * rim.radius, side.y * rim.radius)
+    drawObject(child, level, rim.result, blend)
+    walk(level)
+end
+
+-- Adds the shapes of an outline again, x, y farther each time.
+function repeatSide(fragment, x, y)
+    local m = fragment.matrices
+    for i = 1, fragment.count do
+        local q = (i - 1) * MatrixStack.DOUBLES
+        ffi.copy(placed, m + q, MATRIX_BYTES)
+        placed[4], placed[5] = placed[4] + x, placed[5] + y
+        placed[10], placed[11] = placed[10] + x, placed[11] + y
+        addInstance(fragment.shapes[i], fragment.geometries[i], placed, 0,
+            fragment.colors[i] or nil, fragment.blends[i] or nil)
+    end
+end
+
+-- Draws what is in `child` from the fragment of an earlier compile, when nothing in it changed:
+-- most of a body that moves are parts that stand still inside. Answers false when it has to be
+-- walked. A fragment is only made for what stood still a few times, and has nothing but shapes.
+function drawKept(child, level, color)
+    local field = isRim and "rimKept" or "kept"
+    local kept = child[field]
+    if not kept then
+        kept = { hits = 0 }
+        child[field] = kept
+    end
+    if kept.revision ~= child.revision or kept.color ~= color then
+        kept.revision, kept.color, kept.hits = child.revision, color, 0
+        kept.fragment = nil
+        return false
+    end
+
+    if not kept.fragment then
+        kept.hits = kept.hits + 1
+        if kept.hits < KEPT_HITS or isKeeping then
+            return false
+        end
+        kept.fragment = keep(child, level, color)
+    end
+    addKept(kept.fragment, level + 1)
+    child.instanceCount = kept.fragment.count
+    return true
+end
+
+-- The fragment of what is in `child`, in its own coordinates. The batch gets nothing.
+function keep(child, level, color)
+    local outerRecord = recorder
+    local fragment = Fragment()
+    recorder, isKeeping = fragment, true
+    ffi.copy(outerMatrices, MatrixStack.values + (level + 1) * MatrixStack.DOUBLES, MATRIX_BYTES)
+    MatrixStack.setIdentity(level + 1)
+    drawObject(child, level, color, nil)
+    walk(level)
+    ffi.copy(MatrixStack.values + (level + 1) * MatrixStack.DOUBLES, outerMatrices, MATRIX_BYTES)
+    recorder, isKeeping = outerRecord, false
+    return fragment
+end
+
+-- Adds the shapes of a fragment, whose coordinates are those of `level`.
+function addKept(fragment, level)
+    for i = 1, fragment.count do
+        MatrixStack.multiply(level, fragment.matrices, (i - 1) * MatrixStack.DOUBLES, placed)
+        addShape(fragment.shapes[i], fragment.geometries[i], placed, 0,
+            fragment.colors[i] or nil, fragment.blends[i] or nil)
     end
 end
 
@@ -304,6 +425,9 @@ function drawObject(child, level, color, blend)
     if not isWhole then
         child.isBatch = child == root
     end
+    if child.children and canKeep(child, blend) and drawKept(child, level, color) then
+        return
+    end
 
     local geometry = geometryOf(child)
     if geometry then
@@ -317,8 +441,14 @@ end
 -- Whether `child` is drawn from a batch of its own. Not in a mask, whose triangles go in one
 -- command, nor under a blend, that is of each shape.
 function wantsBatch(child, blend)
-    return child.isHot and not isMasking and not isWhole and child ~= root
+    return child.isHot and not isMasking and not isWhole and not isKeeping and child ~= root
         and blend == nil and child.children ~= nil
+end
+
+-- Whether what was in `child` the last time could be in a fragment, and is there still.
+function canKeep(child, blend)
+    return child.plainRevision == child.revision and blend == nil and child ~= root
+        and not isMasking and not isWhole
 end
 
 -- Puts the children of a node on the stack, as `level`. The matrices of the node are already there.
@@ -327,6 +457,7 @@ function pushChildren(node, level, color, blend)
     childrenAt[level] = node.children
     ownerAt[level] = node
     startAt[level] = instanceCount
+    oddAt[level] = oddCount
     nextAt[level] = 1
     colorAt[level] = color
     blendAt[level] = blend
@@ -335,6 +466,7 @@ end
 -- Starts a mask: the shapes that are drawn until closeMask, however deep, go in the one command it
 -- answers. What is drawn from there until endMask is only seen inside them.
 function beginMask()
+    oddCount = oddCount + 1
     maskLevel = maskLevel + 1
     isMasking = true
     command = batch:addCommand("push", block, block.indexCount, 0, maskLevel, nil)
@@ -365,6 +497,7 @@ end
 
 -- Adds a command that draws something that is not triangles of this batch. Returns it.
 function addPlaced(op, node, level, color)
+    oddCount = oddCount + 1
     local placed = batch:addCommand(op, nil, 0, 1, maskLevel, nil)
     placed.node = node
     placed.color = color
@@ -401,7 +534,9 @@ function geometryOf(node)
     local geometry = geometryCache:get(node.file, node.id)
     if geometry == nil then
         missingCount = missingCount + 1
+        oddCount = oddCount + 1
     elseif geometry and node.parent and node.parent.scale9Grid then
+        oddCount = oddCount + 1 -- it changes with the size of its parent
         return ScaleGrid.geometry(node, geometry)
     end
     return geometry
@@ -409,6 +544,29 @@ end
 
 -- Adds the triangles of `shape`, whose matrices are in `level`.
 function addGeometry(shape, geometry, level, color, blend)
+    addShape(shape, geometry, MatrixStack.values, level * MatrixStack.DOUBLES, color, blend)
+
+    -- a blend that reads what is under needs a copy of it as big as the shape
+    if not isMasking and not isKeeping and command.passes[1].needsBackdrop then
+        oddCount = oddCount + 1
+        local x0, y0, x1, y1 = shape:bounds()
+        if x0 then
+            MatrixStack.widen(command.box, level, x0, y0, x1, y1)
+        end
+    end
+end
+
+-- The same, but for the box of the command. The matrices are in the C array `m`, from `q` on.
+function addShape(shape, geometry, m, q, color, blend)
+    if recorder then
+        recorder:add(shape, geometry, m, q, color, blend)
+    end
+    if not isKeeping then
+        addInstance(shape, geometry, m, q, color, blend)
+    end
+end
+
+function addInstance(shape, geometry, m, q, color, blend)
     -- a mask stays in one block: its "push" and "pop" draw one range
     if not isMasking then
         block = blockFor(shape, geometry.count)
@@ -420,18 +578,9 @@ function addGeometry(shape, geometry, level, color, blend)
     instanceCount = instance + 1
     local added = blend == "add" and 1 or 0
     batch.instances:reserve(instanceCount)
-    batch.instances:writeAt(
-        instance, MatrixStack.values, level * MatrixStack.DOUBLES, color, added)
+    batch.instances:writeAt(instance, m, q, color, added)
     block:add(geometry)
     command.count = command.count + geometry.indexCount
-
-    -- a blend that reads what is under needs a copy of it as big as the shape
-    if not isMasking and command.passes[1].needsBackdrop then
-        local x0, y0, x1, y1 = shape:bounds()
-        if x0 then
-            MatrixStack.widen(command.box, level, x0, y0, x1, y1)
-        end
-    end
 end
 
 -- The block for the `count` vertices of `shape`: the one being filled, or the next.

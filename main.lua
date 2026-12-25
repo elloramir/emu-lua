@@ -82,6 +82,7 @@ require("render.framebuffer")
 require("render.backdrop")
 require("render.filtercache")
 require("render.matrixstack")
+require("render.fragment")
 require("render.batchcompiler")
 require("render.batch")
 require("render.renderer")
@@ -245,10 +246,10 @@ function love.update(dt)
     Jobs.update()
     SocketLink.update()
     Media.update()
-    Player.update(dt)
     if isPlaying then
         Input.update(dt)
     end
+    Player.update(dt)
 end
 
 function love.draw()

@@ -119,6 +119,9 @@ function pick(node, x, y)
         end
         return isEnabled and node or THROUGH
     end
+    if not node:canContain(x, y) then
+        return nil
+    end
 
     local found = pickChild(node, x, y)
     if not found and node.graphics and node.graphics:contains(x, y) then

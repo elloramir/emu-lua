@@ -40,7 +40,10 @@ local columns, offsets = { {}, {}, {}, {} }, {}
 
 local maskDrawable -- what drawMask draws: love.graphics.stencil gives its callback nothing
 
-local listShapes, prepareNested
+-- the size, in pixels, of the canvas or window being drawn to
+local targetWidth, targetHeight = 0, 0
+
+local measureTarget, listShapes, prepareNested
 local begin, bindBatch, sendColor, runCommands
 local drawNested, drawFiltered, drawPicture, applyPlace, isOutside, screenBox
 local drawShapes, copyUnder, setLevel, setMask, drawMask
@@ -72,6 +75,7 @@ end
 -- is how far it is from the last tick to this one (0 to 1).
 function Renderer:draw(node, t)
     self.t = t or 1
+    measureTarget()
     local batch = self:batchFor(node)
     FilterCache.newFrame()
     self.needsBackdrop = false
@@ -96,10 +100,12 @@ function Renderer:drawWhole(node, color, scale)
     self.geometry.isHurried = true
     self.t = 1
     batch:update(node, self.geometry, true)
+    local width, height = measureTarget()
     self:prepareBatch(batch, color, scale)
     self.geometry.isHurried = false
 
     self:drawPrepared(batch, color)
+    targetWidth, targetHeight = width, height
     love.graphics.flushBatch() -- before its textures go away
     batch:release()
     self.t = t
@@ -108,9 +114,11 @@ end
 -- Draws a batch that prepareBatch went over, on the canvas or the window that is set, from a clean
 -- state.
 function Renderer:drawPrepared(batch, color)
+    local width, height = measureTarget()
     begin(self)
     self:drawBatch(batch, color, 0)
     love.graphics.pop()
+    targetWidth, targetHeight = width, height
 end
 
 -- Draws a batch in the state that `begin` and the commands left. `level` is how many masks it is
@@ -219,7 +227,7 @@ function bindBatch(renderer, batch, color)
         shader:send("paints", paints)
         bound.paints = paints
     end
-    shader:send("instances", batch.instances.texture)
+    batch.instances:bind(shader)
     if bound.t ~= renderer.t then
         shader:send("mixT", renderer.t)
         bound.t = renderer.t
@@ -351,15 +359,20 @@ function isOutside(node)
         return true
     end
     local left, top, right, bottom = screenBox(x0, y0, x1, y1)
-    local width, height
+    return right < -OUTSIDE_MARGIN or left > targetWidth + OUTSIDE_MARGIN
+        or bottom < -OUTSIDE_MARGIN or top > targetHeight + OUTSIDE_MARGIN
+end
+
+-- Reads the size of what is being drawn to, and answers the one it had.
+function measureTarget()
+    local width, height = targetWidth, targetHeight
     local canvas = Backdrop.currentCanvas()
     if canvas then
-        width, height = canvas:getDimensions()
+        targetWidth, targetHeight = canvas:getDimensions()
     else
-        width, height = love.graphics.getDimensions()
+        targetWidth, targetHeight = love.graphics.getDimensions()
     end
-    return right < -OUTSIDE_MARGIN or left > width + OUTSIDE_MARGIN
-        or bottom < -OUTSIDE_MARGIN or top > height + OUTSIDE_MARGIN
+    return width, height
 end
 
 -- A rectangle of the current coordinates -> the box around it in pixels of what is drawn to.

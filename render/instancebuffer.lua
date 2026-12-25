@@ -1,7 +1,9 @@
 -- Copyright 2026 Elloramir.
 -- All rights reserved.
 
--- What the shader knows of each shape of a Batch, in a texture. Nine texels an instance:
+-- What the shader knows of each shape of a Batch: in a texture, or in a uniform for a batch of a
+-- few shapes. To change a texture between two draws makes the driver wait, and most of the batches
+-- that change all the time are small. Nine texels an instance:
 --   0      matrix before: a, b, c, d
 --   1      move: tx, ty before, tx, ty now
 --   2      matrix now: a, b, c, d
@@ -12,6 +14,10 @@ InstanceBuffer = Object:extend()
 
 local TEXELS = 9 -- INSTANCE_TEXELS of render/shader.lua
 local FLOATS = TEXELS * 4
+local BYTES = FLOATS * 4
+
+-- The most that go in the uniform: an OpenGL 3 card may have no room for more than 256 vectors.
+InstanceBuffer.FEW = 24
 
 -- With the last number (the flag) at 0 the shader does not read the rest.
 local NO_COLOR = {
@@ -30,10 +36,12 @@ function InstanceBuffer:new()
     self.turn = 1
     self.texture = nil -- the one to draw with
     self.isDirty = false
+    self.count = 0 -- instances in it
     self:reserve(1)
 end
 
 function InstanceBuffer:reserve(count)
+    self.count = count
     local hasGrown = self.image:reserve(count * TEXELS)
     if hasGrown then
         self.textures = {} -- the old ones are too small
@@ -62,8 +70,11 @@ function InstanceBuffer:writeAt(index, m, q, color, added)
     self.isDirty = true
 end
 
--- Sends what was written to the GPU.
+-- Sends what was written to the GPU. The few wait for `bind`.
 function InstanceBuffer:upload()
+    if self.count <= InstanceBuffer.FEW then
+        return
+    end
     -- a batch with nothing but other batches has no instance, and the shader still wants a texture
     if not self.isDirty and self.texture then
         return
@@ -78,6 +89,17 @@ function InstanceBuffer:upload()
         self.textures[self.turn] = texture
     end
     self.texture = texture
+end
+
+-- Gives the instances to `shader`, for the next draws.
+function InstanceBuffer:bind(shader)
+    local isFew = self.count <= InstanceBuffer.FEW
+    shader:send("isFew", isFew)
+    if isFew then
+        shader:send("fewInstances", self.image.data, 0, self.count * BYTES)
+    else
+        shader:send("instances", self.texture)
+    end
 end
 
 function InstanceBuffer:release()

@@ -25,6 +25,7 @@ function SimpleButton:new(movie, id)
     self.state = SwfButton.UP
     self.enabled = true
     self.useHandCursor = true
+    self.hasButton = true
 end
 
 -- Makes the states that the file has for it.

@@ -8,10 +8,15 @@ Input = {}
 
 local WHEEL_DELTA = 3 -- lines that a notch of the wheel is, as the player says them
 
-local tellKey, focusNextField
+-- Where the mouse went since the last frame, nil when it stood still. A mouse can move many times
+-- in a frame, and to find what is under it takes time: only the last place counts.
+local moved = nil -- { stage, x, y }
 
--- Once a frame.
+local applyMove, tellKey, focusNextField
+
+-- Once a frame, before the movie plays.
 function Input.update(dt)
+    applyMove()
     local node = Focus.current
     if TextEditing.isInput(node) then
         TextEditing.blink(node, dt)
@@ -19,7 +24,18 @@ function Input.update(dt)
 end
 
 function Input.mouseMoved(stage, x, y)
-    Pointer.moveTo(stage:fromWindow(x, y))
+    moved = { stage = stage, x = x, y = y }
+end
+
+-- Tells the movie that the mouse moved, if it did. Before a button or the wheel too: what is under
+-- it has to know that the mouse came before it is pressed.
+function applyMove()
+    if not moved then
+        return
+    end
+    local stage = moved.stage
+    Pointer.moveTo(stage:fromWindow(moved.x, moved.y))
+    moved = nil
     local pressed = Pointer.pressed
     if TextEditing.isField(pressed) and pressed.isSelectable then
         TextEditing.dragTo(pressed, Pointer.x, Pointer.y)
@@ -32,6 +48,7 @@ function Input.mouseMoved(stage, x, y)
 end
 
 function Input.mousePressed(stage, x, y)
+    applyMove()
     Pointer.x, Pointer.y = stage:fromWindow(x, y)
     local node = Pointer.target(stage)
     Pointer.pressed = node
@@ -45,6 +62,7 @@ end
 
 -- `presses` is how many times in a row the button was clicked.
 function Input.mouseReleased(stage, x, y, presses)
+    applyMove()
     Pointer.x, Pointer.y = stage:fromWindow(x, y)
     local pressed = Pointer.pressed
     Pointer.pressed = nil -- the events say that the button is up
@@ -63,6 +81,7 @@ end
 
 -- `amount` is 1 for a notch up and -1 for one down.
 function Input.wheel(stage, amount)
+    applyMove()
     local node = Pointer.target(stage)
     if node.kind == "text" and node.isMultiline then
         node:setScroll(node.scrollLine - amount)
