@@ -14,14 +14,18 @@ local packets = {} -- { text, line }, the last one last
 local lines = {} -- of the ones that pass the filter
 local shown = {} -- and their packets
 local selected = nil -- the number of one of those
-local isOpen, isPaused = false, false
+local isPaused = false
 local filter, written = "", ""
 
 local onMenu, onPacketIn, onPacketOut, onGui
 local filterLine, packetList, sendLines, note, refill, passes, hidePassword
 
+if mod.data.isOpen == nil then
+    mod.data.isOpen = true
+end
+
 function onMenu()
-    isOpen = not isOpen
+    mod.data.isOpen = not mod.data.isOpen
 end
 
 function onPacketIn(packet)
@@ -33,10 +37,10 @@ function onPacketOut(packet)
 end
 
 function onGui()
-    if not isOpen then
+    if not mod.data.isOpen then
         return
     end
-    isOpen = Gui.beginWindow("Packets", WIDTH)
+    mod.data.isOpen = Gui.beginWindow("Packets", WIDTH)
     local link = Net.current()
     local status = link and "Connected to " .. link.host .. ":" .. link.port
     Gui.label(status or "Not connected", true)

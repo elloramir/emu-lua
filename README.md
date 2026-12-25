@@ -20,7 +20,7 @@ text: that includes a password, if you ask the movie to remember it.
 
 ## Mods
 
-A mod is a folder with an `init.lua` in `shared/mod/`, in the save directory. The Mods menu turns
+A mod is a folder with an `init.lua` in `plugins/`, in the save directory. The Mods menu turns
 them on and off, and F6 reloads them.
 
 ```lua
@@ -41,7 +41,7 @@ end)
 
 `mod:patch` replaces a method of the movie, `mod:every` is a timer, and the `gui` event is where to
 use `Gui`. The events are listed in [api/hooks.lua](api/hooks.lua), and the rest is in
-[mod.lua](api/mod.lua), [net.lua](api/net.lua) and [game.lua](api/game.lua). `shared/mod/` in this
+[mod.lua](api/mod.lua), [net.lua](api/net.lua) and [game.lua](api/game.lua). `plugins/` in this
 repository has two examples, off by default: a packet viewer and an inspector.
 
 Mods are not sandboxed. They can read your files and see your password go by.

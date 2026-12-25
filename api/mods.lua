@@ -1,7 +1,7 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- The mods there are: every folder of shared/mod/ with an init.lua, in the save directory of the
+-- The mods there are: every folder of plugins/ with an init.lua, in the save directory of the
 -- user or in this one, that brings some. With the same name, the one of the user counts.
 -- Settings.mods has the ones that are on and off; a new one is on.
 --
@@ -9,7 +9,7 @@
 -- Reference: https://love2d.org/wiki/love.filesystem
 Mods = {}
 
-Mods.FOLDER = "shared/mod/"
+Mods.FOLDER = "plugins/"
 Mods.lines = {} -- what they wrote, the last line last
 
 local MAX_LINES = 500
