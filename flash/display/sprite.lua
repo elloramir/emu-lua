@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.Sprite: a container that can be drawn in, dragged and used as a button. It has no
 -- node of its own: a DisplayObjectContainer does, and gets the fields `buttonMode`, `useHandCursor`

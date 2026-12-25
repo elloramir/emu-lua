@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.BitmapData: a picture that a script reads and changes. Its pixels are a
 -- BitmapPixels (player/display/bitmappixels.lua) in `__pixels`, and colors are 0xAARRGGBB.

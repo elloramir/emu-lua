@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.media.SoundTransform: a volume (0 to 1) and a pan (-1 is left, 1 is right). Only the volume
 -- is used, see player/media.lua.

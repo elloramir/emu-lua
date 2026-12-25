@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Error of ActionScript and the classes that extend it. The ones the machine throws are made by
 -- AVMRuntime.throw, by the name of the class.

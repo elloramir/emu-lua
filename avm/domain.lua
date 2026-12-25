@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.ApplicationDomain, as the machine sees it: what the scripts of the files loaded in
 -- it define, by qualified name. A domain has a parent, whose definitions come first; the ones of

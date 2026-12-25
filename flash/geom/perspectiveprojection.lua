@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.geom.PerspectiveProjection: how far things look by their z. Nothing is drawn with it, but
 -- scripts do their own perspective from its numbers. `__projection` is { angle, x, y, width },

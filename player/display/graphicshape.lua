@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A node that draws a shape, a morph shape or a static text of a file.
 -- Reference: https://github.com/ruffle-rs/ruffle/blob/master/core/src/display_object/graphic.rs

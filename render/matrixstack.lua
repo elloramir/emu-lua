@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The matrices of the walk of BatchCompiler: at each level, the way from the node drawn there to
 -- the root of the batch. There are two of them, a, b, c, d, tx, ty each: in the tick before, and

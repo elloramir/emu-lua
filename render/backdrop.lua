@@ -1,19 +1,18 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What is under the shape being drawn, for the blends of Flash that the blend state cannot do
 -- (overlay, difference, invert): a copy of the canvas that is set, that their shaders read.
--- A frame that has one of them is drawn on the canvases of the scene, as the window cannot be read.
+-- A frame is drawn on the canvases of the scene, as the window cannot be read.
 -- Reference: https://love2d.org/wiki/love.graphics.setCanvas
 Backdrop = {}
-
-local SAMPLES = 4 -- antialiasing of what is drawn on a canvas
 
 local copies = {} -- "width x height" -> { canvas, framebuffer }
 -- canvas -> the framebuffer love.graphics made to draw on it
 local framebuffers = setmetatable({}, { __mode = "k" })
 
 local scene, stencil -- canvases, as big as the window
+local sceneSamples -- what the user had chosen when they were made
 local sceneSetup -- both, as love.graphics.setCanvas takes them
 
 local copyOf, framebufferOf, makeScene
@@ -40,15 +39,15 @@ function Backdrop.copy(x0, y0, x1, y1)
     return copy.canvas
 end
 
--- Samples of a canvas that shapes are drawn on: SAMPLES, or what the GPU can.
+-- Samples of a canvas that shapes are drawn on: what the user chose, or what the GPU can.
 function Backdrop.samples()
-    return math.min(SAMPLES, love.graphics.getSystemLimits().canvasmsaa)
+    return math.min(Settings.samples, love.graphics.getSystemLimits().canvasmsaa)
 end
 
 -- Sets the canvases of the scene, painted with the color of the stage, until Backdrop.endScene.
 function Backdrop.beginScene(r, g, b)
     local width, height = love.graphics.getDimensions()
-    if not scene or scene:getWidth() ~= width or scene:getHeight() ~= height then
+    if not Backdrop.hasScene() then
         makeScene(width, height)
     end
     love.graphics.push("all")
@@ -70,7 +69,18 @@ function Backdrop.endScene()
     love.graphics.setScissor()
     love.graphics.setCanvas()
     love.graphics.pop()
+    Backdrop.showScene()
+end
 
+-- Whether there is a scene that serves for the window as it is.
+function Backdrop.hasScene()
+    local width, height = love.graphics.getDimensions()
+    return scene ~= nil and scene:getWidth() == width and scene:getHeight() == height
+        and sceneSamples == Settings.samples
+end
+
+-- Puts the last scene on the window.
+function Backdrop.showScene()
     love.graphics.push("all")
     love.graphics.origin()
     love.graphics.setScissor()
@@ -123,6 +133,7 @@ function makeScene(width, height)
         stencil:release()
     end
     local msaa = Backdrop.samples()
+    sceneSamples = Settings.samples
     scene = love.graphics.newCanvas(width, height, { msaa = msaa, dpiscale = 1 })
     stencil = love.graphics.newCanvas(width, height,
         { format = "stencil8", msaa = msaa, dpiscale = 1 })

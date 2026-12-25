@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Properties of any object by a name that is only known when the code runs, or when nothing told
 -- the compiler what the object is. Part of AVMRuntime (avm/runtime.lua).

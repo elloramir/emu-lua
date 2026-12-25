@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.text.Font: only its names. The fonts are those of the files (player/text/fontbook.lua), and
 -- a script can not list them.

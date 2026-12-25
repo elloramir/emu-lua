@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The triangles of every SWF shape, made once by the workers (GeometryBuilder) and kept while their
 -- file is alive. Asking for a shape that is not made yet starts it and gives nil: whoever drew
@@ -10,7 +10,7 @@ local PENDING = {} -- in the place of a shape a worker is making
 local WHITE = { 1, 1, 1, 1 }
 local WAIT = 0.0005 -- seconds between looks at what the workers made
 
-local requestShape, onShape, geometryOf, globalPaints, setPaints
+local requestShape, onShape, arrived, geometryOf, globalPaints, setPaints
 
 -- `atlas` is the PaintAtlas the gradients and bitmaps of the shapes go to.
 function GeometryCache:new(atlas)
@@ -19,6 +19,7 @@ function GeometryCache:new(atlas)
     self.byFile = setmetatable({}, { __mode = "k" })
     self.rectangles = {} -- corners -> geometry
     self.version = 0 -- goes up each time a shape is made
+    self.waits = setmetatable({}, { __mode = "k" }) -- file -> { left, done }, see preload
     self.isHurried = false -- shapes are made here and now: for a picture a script waits for
 end
 
@@ -58,6 +59,19 @@ function GeometryCache:makeAll(list)
             ComputePool:deliver()
         end
     end
+end
+
+-- Makes every shape of `file`, on the workers, and then calls done().
+function GeometryCache:preload(file, done)
+    local wait = { left = 1, done = done }
+    self.waits[file] = wait
+    for id, character in pairs(file.chars) do
+        local isDrawn = character.kind == "shape" or character.kind == "text"
+        if isDrawn and self:get(file, id) == nil then
+            wait.left = wait.left + 1
+        end
+    end
+    arrived(self, file)
 end
 
 -- The geometry of triangles made by the Tessellator here and now, for what is of no file. They can
@@ -108,6 +122,20 @@ function onShape(answer, request)
     local cache, file, id = request.cache, request.file, request.id
     cache.byFile[file][id] = geometryOf(cache, file, id, answer)
     cache.version = cache.version + 1
+    arrived(cache, file)
+end
+
+-- One less to wait for in the preload of `file`, if there is one.
+function arrived(cache, file)
+    local wait = cache.waits[file]
+    if not wait then
+        return
+    end
+    wait.left = wait.left - 1
+    if wait.left <= 0 then
+        cache.waits[file] = nil
+        wait.done()
+    end
 end
 
 -- What the renderer uses of the answer of a worker about the shape `id` of `file` (both nil for

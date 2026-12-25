@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.Security. This player keeps no site away from another: what scripts ask to be
 -- allowed is allowed already. What a movie of the net can not do is read the files of the computer,

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The text of an XML: from a text to its nodes and back. What a node has is in avm/classes/xml.lua.
 -- Namespaces are left out: `a:b` is an element called "a:b".

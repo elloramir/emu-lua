@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The pictures of the objects with soft filters: what is in the node is drawn on a canvas, the
 -- filters run on it, and the screen gets one quad. A picture is made again only when the object
@@ -23,18 +23,18 @@ local COLOR_SIZE = 20     -- numbers of a color matrix that say what it does
 --   isEmpty         the node has nothing in it
 --   seen            the last frame it was asked for
 --   tx, ty          where the origin was in that frame
+--   lateSince       the tick it should have been made again in, nil when it was
 -- and what it was drawn from: revision, version (of the Batch), filters, scale, the matrix a, b, c,
 -- d and the color matrix `color`, an empty list for none.
 local entries = setmetatable({}, { __mode = "k" })
 local frame = 0
-local compositeShader
 
-local isSame, isInPlace, keepColor, render, drawContent, currentTransform
+local isMade, isSame, isInPlace, keepColor, render, drawContent, currentTransform
 
 -- Whether any filter of the node needs a picture of it.
 function FilterCache.wants(node)
     local filters = node.filters
-    if filters then
+    if filters and Settings.softFilters then
         for i = 1, #filters do
             if filters[i].soft then
                 return true
@@ -58,6 +58,7 @@ function FilterCache.newFrame()
             entries[node] = nil
         end
     end
+    FilterPass.trim()
 end
 
 -- Makes the picture of `node` if the one it has does not serve, with the transform of the node as
@@ -78,9 +79,20 @@ function FilterCache.prepare(renderer, node, color, scale)
     entry.seen = frame
     entry.isEmpty = false
 
-    -- the pictures inside it come first
+    -- the one of the tick before is shown for a little longer when there is no time for another
+    local budget = renderer.budget
+    if entry.canvas and not isMade(entry, node, renderer) then
+        entry.lateSince = budget:postpone(entry.lateSince)
+        if entry.lateSince then
+            return
+        end
+    end
+
+    -- the pictures inside it come first, and none of them can be late: this one would keep it
+    budget:beginWhole()
     local batch = renderer:batchFor(node)
     renderer:prepareBatch(batch, color, scale)
+    budget:endWhole()
 
     -- what stands still has its picture made for the part of a pixel it is at; what moves keeps
     -- the one it has, or it would be made again every frame
@@ -98,42 +110,31 @@ function FilterCache.prepare(renderer, node, color, scale)
     entry.filters, entry.scale = node.filters, scale
     entry.a, entry.b, entry.c, entry.d = a, b, c, d
     keepColor(entry, color)
+    budget:beginWork()
     render(renderer, entry, node, batch, color)
+    budget:endWork()
 end
 
--- Puts the picture made by `prepare` on what is being drawn to, with the transform of the node as
--- the current one and the stencil test already set.
-function FilterCache.draw(node, blend)
+-- The picture made by `prepare`, and where it goes with the transform of the node as the current
+-- one: canvas, x, y and scale, in pixels of what is drawn to. Nil when there is nothing to see.
+function FilterCache.pictureOf(node)
     local entry = entries[node]
     if not entry or entry.isEmpty or not entry.canvas then
-        return
+        return nil
     end
 
     -- on whole pixels, as it was drawn
-    local _, _, _, _, tx, ty = currentTransform()
+    local tx, ty = love.graphics.transformPoint(0, 0)
     local x = math.floor(tx - entry.fx + 0.5) + entry.left
     local y = math.floor(ty - entry.fy + 0.5) + entry.top
-    local grow = 1 / entry.shrink
+    return entry.canvas, x, y, 1 / entry.shrink
+end
 
-    love.graphics.push("all")
-    love.graphics.origin()
-    love.graphics.setColor(1, 1, 1, 1)
-    compositeShader = compositeShader or Shader.newComposite()
-    local passes = Blend.passesOfPicture(blend)
-    if passes[1].needsBackdrop then
-        local width, height = entry.canvas:getDimensions()
-        local copy = Backdrop.copy(x, y, x + width * grow, y + height * grow)
-        if copy then
-            compositeShader:send("backdrop", copy)
-        end
-    end
-    love.graphics.setShader(compositeShader)
-    for _, pass in ipairs(passes) do
-        love.graphics.setBlendMode(pass.state, "premultiplied")
-        compositeShader:send("mode", pass.mode)
-        love.graphics.draw(entry.canvas, x, y, 0, grow, grow)
-    end
-    love.graphics.pop()
+-- Whether it was made after the last change of the node.
+function isMade(entry, node, renderer)
+    local batch = renderer.batches[node]
+    return entry.revision == node.revision and batch and entry.version == batch.version
+        and batch:isUpToDate(node, renderer.geometry)
 end
 
 -- Whether the picture shows what it would if made again, wherever it is.

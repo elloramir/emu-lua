@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- for..in and for each..in, as avm/emit/iterate.lua writes them. Part of AVMRuntime
 -- (avm/runtime.lua).

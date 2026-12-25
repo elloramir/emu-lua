@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- String of ActionScript over Lua strings. Its methods go into the `string` table of Lua, where
 -- the strings already look for theirs: compiled code writes `s:charAt(0)`. Only `match` is in both

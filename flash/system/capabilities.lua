@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.Capabilities: what the player says it is and can do. Movies look at the version to
 -- choose what they use, so it is the one of the last player of Adobe for Linux.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A SWF put to run: its File, the domain its classes are in, and which class each of its characters
 -- has. The same file can run in many domains, but one that is loaded again and again on its own

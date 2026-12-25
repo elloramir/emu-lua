@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Links the nodes of the display list (flash/display/) to the objects that a script knows them by.
 -- An object has its node in `__node`, and a node its object in `script`, made when its class or a

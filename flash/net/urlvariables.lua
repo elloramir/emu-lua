@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.net.URLVariables: an object written as "name=ellora&level=3", the way the forms of a page
 -- are sent.

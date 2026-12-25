@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.Shape: something to draw in and nothing else. For the scripts, the shapes that a
 -- file places are of this class too (see BASES in player/script.lua), but their node is a

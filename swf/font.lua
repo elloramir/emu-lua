@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The embedded fonts of a file (DefineFont, DefineFont2 and 3): where each glyph is, its outline
 -- when it is asked for, and, to write any text with it, its name and layout.

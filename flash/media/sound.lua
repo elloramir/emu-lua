@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.media.Sound: a sound of a SWF, for a class that is linked to one, or an mp3 that a script
 -- loads. What it plays is a SoundData of LÖVE (https://love2d.org/wiki/SoundData): `__data` for

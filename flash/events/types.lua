@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The classes that extend Event, class -> { parameters, constants, bubbles, methods }:
 --   parameters  what its constructor takes after the three of Event, in order, with those of the

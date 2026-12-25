@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A TCP connection that never waits. The name of the host is resolved on a worker; the rest is
 -- looked at once a frame.

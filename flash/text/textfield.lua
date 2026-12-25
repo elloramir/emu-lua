@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.text.TextField: a text, how each letter of it looks, and what of it shows. First the node,
 -- which player/input/textediting.lua writes in, and then what a script does with it. Scripts count

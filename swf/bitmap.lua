@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The images stored in a swf: JPEG ones (DefineBitsJPEG2, 3 and 4, the last two with an alpha
 -- channel apart) and lossless ones (DefineBitsLossless and 2: a zlib-compressed palette or true

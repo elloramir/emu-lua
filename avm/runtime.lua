@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What compiled code calls while it runs, by name: the code that avm/compiler.lua and the files of
 -- avm/emit/ write calls it `rt`. Here are functions and classes made from bytecode, calls,

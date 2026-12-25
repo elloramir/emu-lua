@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Array of ActionScript: items from [0] on, and `length`, a plain field, as an array can have
 -- holes. LuaJIT keeps item 0 next to the others.

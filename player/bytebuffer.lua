@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Bytes that grow, with a place where the next ones are read and written: what a ByteArray and the
 -- two ends of a Socket are made of.

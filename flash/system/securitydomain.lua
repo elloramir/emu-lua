@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.SecurityDomain: the site a movie is of. There is only one for all of them, see
 -- flash/system/security.lua.

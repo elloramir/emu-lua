@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- for..in and for each..in. The position of a loop is a number for an array, and for anything else
 -- an object with the names it had when the loop started (avm/runtime/loops.lua).

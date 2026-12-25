@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A list of the shapes that BatchCompiler found in a branch of the tree, with their matrices, to be
 -- added again without a walk: the sides of an outline, and what is in a branch that did not change.

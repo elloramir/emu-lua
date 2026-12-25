@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Conversions to a type, and questions about the type of a value. avm/emit/types.lua has the code
 -- of each conversion.

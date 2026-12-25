@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.text.TextFormat: how letters look. A script has it as an object, and a letter as a plain
 -- table with the same fields, which many letters share (see player/text/textlayout.lua). In the

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Namespace and QName of ActionScript. The two are only ever compared or printed: the names in the
 -- bytecode were already resolved when it was compiled.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.LoaderInfo: what is known of a file that was loaded, and who tells that it came.
 -- There is one for each Loader, in its `__info`, and one for the movie that the program opened.

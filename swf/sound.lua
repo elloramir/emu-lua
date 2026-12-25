@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The sounds of a SWF (DefineSound): mp3, raw PCM and ADPCM. Nellymoser and Speex are not read.
 -- Reference: SWF File Format Specification 19, chapter 11, "DefineSound" and "ADPCM compression"

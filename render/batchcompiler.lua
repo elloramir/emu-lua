@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Walks the tree of a node from back to front and fills a Batch: an instance and the triangles of
 -- each shape, and the commands that draw them. Only Batch uses it.

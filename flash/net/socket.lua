@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.net.Socket, over player/net/socketlink.lua (in `__socket`, nil when it is closed). It reads
 -- and writes with the methods it shares with ByteArray (ByteMethods): the bytes that arrive are in

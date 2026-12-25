@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A branch of the display list ready to draw: its triangles, its instances (matrices and colors)
 -- and the list of commands the Renderer runs. All of it is made again (by BatchCompiler) when the
@@ -29,6 +29,7 @@ function Batch:new()
     self.commands = {}
     self.spareCommands = {} -- tables of old commands, to use again
     self.version = 0 -- goes up each time it is compiled
+    self.lateSince = nil -- the tick it should have been compiled in, nil when it is up to date
 
     -- what it was compiled from
     self.isCompiled = false
@@ -40,14 +41,12 @@ end
 -- Compiles `node` again if it, or a shape in `geometry` that it waits for, changed. See
 -- BatchCompiler.compile for `isWhole`.
 function Batch:update(node, geometry, isWhole)
-    local revision = node.revision
-    local isSameNode = self.revision == revision
-    local isSameGeometry = self.missing == 0 or self.geometryVersion == geometry.version
-    if self.isCompiled and isSameNode and isSameGeometry then
+    self.lateSince = nil
+    if self:isUpToDate(node, geometry) then
         return
     end
 
-    self.revision = revision
+    self.revision = node.revision
     self.geometryVersion = geometry.version
     self:clear()
     self.missing = BatchCompiler.compile(self, node, geometry, isWhole)
@@ -61,6 +60,11 @@ function Batch:update(node, geometry, isWhole)
     end
     self.isCompiled = true
     self.version = self.version + 1
+end
+
+function Batch:isUpToDate(node, geometry)
+    local isSameGeometry = self.missing == 0 or self.geometryVersion == geometry.version
+    return self.isCompiled and self.revision == node.revision and isSameGeometry
 end
 
 -- Puts the next block in use and returns it. It starts at the instance `firstInstance`.

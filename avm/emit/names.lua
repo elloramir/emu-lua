@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- How the names in the code of a method become Lua: which object of the scope chain has a name, and
 -- how a property of an object is read and written. What the classes already tell is settled while

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What is being heard now, over love.audio (https://love2d.org/wiki/Source). Each sound that plays
 -- is a SoundChannel, which keeps here:

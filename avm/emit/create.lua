@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What makes new values: constructors, and the literals of objects, arrays, functions and classes.
 local emit = AVMEmitter.opcodes

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Calls. A method is a Lua function(this, ...) and `this` comes before the arguments, so
 -- object.name(a) is `object:name(a)`.

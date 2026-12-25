@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The ActionScript 3 virtual machine. The way of a method from bytes to a result:
 --   swf/abc.lua       reads the structure of the DoABC tag: constants, classes, where code is

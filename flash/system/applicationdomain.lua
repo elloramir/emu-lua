@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.ApplicationDomain, the object a script knows an AVMDomain by. The domain is in
 -- `__domain`, and the object in the `object` of the domain.

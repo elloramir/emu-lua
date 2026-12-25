@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.events.Event. The classes that extend it are in flash/events/types.lua.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/events/Event.html

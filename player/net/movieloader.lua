@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Turns what a Loader asked for into something that shows: the bytes of a SWF become a File (read
 -- on a worker), a Movie and the clip of its main timeline; those of a picture, a Bitmap.
@@ -40,6 +40,10 @@ function read(request)
         keep(file)
     end
     FontBook.addFile(file)
+    if not Settings.lazyShapes then
+        Renderer.shared().geometry:preload(file, Jobs.resumer())
+        Jobs.suspend()
+    end
 
     -- the clip of the whole file is character 0
     local movie = Movie.load(file, request.domain)

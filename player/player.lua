@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The clock of the player: what a frame of the stage does, and in which order.
 --   enter      every clip that plays goes one frame on, the deepest first, and `enterFrame`

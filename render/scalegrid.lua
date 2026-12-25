@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The scaling grid of Flash (scale9Grid): a sprite that has one keeps its corners at their size
 -- when it is stretched, its edges grow along themselves and only the middle grows both ways. It is

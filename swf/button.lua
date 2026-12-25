@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Buttons (DefineButton2): what each of its four states shows. The actions are not read: files with
 -- ActionScript 3 have none.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The mouse on the stage: where it is, what is under it, what it drags, and the cursor. Scripts
 -- read it as mouseX, startDrag and Mouse.cursor. player/input/input.lua says when it moves.

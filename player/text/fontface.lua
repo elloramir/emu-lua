@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- One font, in one style: its measures as parts of an em, and the triangles of its glyphs, made
 -- when a text first has them. FontBook gives them by name.

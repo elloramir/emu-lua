@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Minimal JSON: Json.decode(text) -> value, Json.encode(value) -> text.
 -- The decoder trusts the server. It raises an error when it can not go on, but does not validate:

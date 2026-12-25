@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Pieces of Lua source: constants, names and lists, as the files of avm/emit/ write them. Nothing
 -- here knows the AVM2: text goes in and text comes out.

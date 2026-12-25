@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- First step of running a method: its bytes as a list of instructions, and the height of the
 -- operand stack before each one. avm/opcodes.lua says how each opcode is read and what it does to

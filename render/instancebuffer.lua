@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the shader knows of each shape of a Batch: in a texture, or in a uniform for a batch of a
 -- few shapes. To change a texture between two draws makes the driver wait, and most of the batches

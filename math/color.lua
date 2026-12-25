@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The color changes of an object (its color transform and its ColorMatrix filters) as one matrix,
 -- and the colors that code gives as 0xRRGGBB.

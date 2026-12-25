@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The classes of ActionScript. What the objects of a class have is a table of traits, and that
 -- table is the metatable of every object of the class:

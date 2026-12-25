@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Decompression of a SWF file. It is apart from swf/file.lua because the worker threads run it too.
 -- Reference: SWF File Format Specification 19, chapter 2, "The SWF header"

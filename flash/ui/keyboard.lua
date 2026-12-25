@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.ui.Keyboard: the keys by their codes, the ones KeyboardEvent.keyCode has. From a key of
 -- LÖVE to its code, see player/input/keycodes.lua.

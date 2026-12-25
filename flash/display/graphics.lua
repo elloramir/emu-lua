@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.Graphics: what a script draws with, and GraphicsPathCommand, the numbers that its
 -- drawPath takes.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A picture: of a file, or a canvas that a script draws in (flash.display.BitmapData). It is only
 -- read back from the GPU when a script asks for a pixel.

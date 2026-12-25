@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.geom.Vector3D: only its numbers.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/geom/Vector3D.html

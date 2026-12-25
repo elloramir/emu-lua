@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- 2D affine matrices, given as their numbers:
 --   x' = a*x + c*y + tx

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Every request a script makes. An address can be http(s), a local file, or relative to the SWF
 -- that was opened (Http.base). The SWFs and the pictures fetched with a plain GET are kept in the
@@ -43,7 +43,7 @@ function Http.request(url, options, callback, context)
     local isPlainGet = (options.method or "GET"):upper() == "GET" and (options.data or "") == ""
     if isPlainGet then
         request.path = cachePathOf(url)
-        if request.path and isFresh(request.path) then
+        if request.path and Settings.cache and isFresh(request.path) then
             Jobs.run(readCached, answer, request)
             return request
         end
@@ -59,6 +59,22 @@ end
 -- The callback of `request` is not called any more.
 function Http.cancel(request)
     request.isCancelled = true
+end
+
+-- How many bytes are kept.
+function Http.cacheSize()
+    local size = 0
+    for _, name in ipairs(love.filesystem.getDirectoryItems(CACHE)) do
+        local info = love.filesystem.getInfo(CACHE .. name, "file")
+        size = size + (info and info.size or 0)
+    end
+    return size
+end
+
+function Http.clearCache()
+    for _, name in ipairs(love.filesystem.getDirectoryItems(CACHE)) do
+        love.filesystem.remove(CACHE .. name)
+    end
 end
 
 -- `address` as seen from Http.base: "gear/sword.swf" -> "https://example.com/gear/sword.swf".
@@ -114,7 +130,7 @@ end
 
 function onResponse(response, request)
     response.code = response.code or 0
-    if response.code == OK and request.path and response.body then
+    if response.code == OK and request.path and response.body and Settings.cache then
         love.filesystem.createDirectory(CACHE)
         love.filesystem.write(request.path, response.body)
     end

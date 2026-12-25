@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Second step of running a method: from its instructions (avm/decoder.lua) to a Lua function, once,
 -- the first time it is called. This file writes the function around the code: what it declares,

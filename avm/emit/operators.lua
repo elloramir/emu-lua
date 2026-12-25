@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Arithmetic, bits, comparisons and logic. Opcodes that only differ in an expression share a
 -- function, and the expressions are in the tables below: { template, kind of the result }.

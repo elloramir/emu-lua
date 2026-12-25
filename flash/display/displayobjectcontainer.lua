@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.DisplayObjectContainer: what has children. First the node, and then what a script
 -- does with it. Indexes count from 0, as in Flash; `children` is a Lua list from 1.

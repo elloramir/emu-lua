@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The method being compiled, as the files of avm/emit/ see it: where it is from, the scope chain at
 -- the instruction being written, and the lists that the compiled code reads from when it runs

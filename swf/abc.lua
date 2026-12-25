@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Reads the ActionScript 3 bytecode (a DoABC tag) into its parts: the constant pool, the methods,
 -- the classes with their traits, the scripts that define them, and where the code of each method

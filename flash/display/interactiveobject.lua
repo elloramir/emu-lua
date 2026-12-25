@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.InteractiveObject: what takes the mouse and the keyboard. The marks of the mouse
 -- are fields of the node, where player/input/ looks for them.

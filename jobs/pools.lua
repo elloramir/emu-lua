@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The groups of threads of the program. They are apart because they wait for different things: one
 -- is limited by the processor, the others spend their lives waiting for a server.

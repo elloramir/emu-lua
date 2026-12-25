@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The records that draw an outline (a SHAPE of the format): style changes, straight edges and
 -- curves, read one at a time. The reader starts at the size of the style indices.

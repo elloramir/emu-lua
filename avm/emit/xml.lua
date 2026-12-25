@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What only XML has (E4X): xml..name, and the values put into a literal, <a b={c}>{d}</a>. The
 -- compiler of ActionScript writes a literal as texts added together, with these two escapes.

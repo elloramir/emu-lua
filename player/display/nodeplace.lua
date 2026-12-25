@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Where a node is and how big: more methods of DisplayObject (flash/display/displayobject.lua), for
 -- its position, rotation, scale and size, for its boxes, and for the ways between its coordinates

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What runs after a time: the timers of a script (Timer, setTimeout, setInterval). They run
 -- between frames, in the order they are due.

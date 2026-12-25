@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.ui.Mouse. The cursor that a script asks for is in Pointer.cursor, and
 -- player/input/pointer.lua shows it.

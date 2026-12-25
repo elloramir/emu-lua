@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The API of Flash in one page: the classes and functions of the packages flash.*, and what each
 -- class extends. The code of a class is in the file of the same name (flash.display.Sprite is

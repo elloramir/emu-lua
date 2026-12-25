@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The triangles that draw a TextField: its background and border, the letters of the lines that
 -- show, what is selected and the caret. In the form the Tessellator gives them, for

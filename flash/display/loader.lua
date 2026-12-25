@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.Loader: loads SWFs and pictures from an address or from bytes. Its node is a
 -- container of one thing, what it loaded. It tells how it goes through its LoaderInfo

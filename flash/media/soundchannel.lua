@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.media.SoundChannel: one sound being heard, what Sound.play answers. What it keeps is told
 -- in player/media.lua, which plays it.

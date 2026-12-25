@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.DisplayObject: everything that can be on the stage. First the node, which the
 -- player and the renderer see, and then the object that a script has of it.
@@ -56,6 +56,7 @@ local geom = AVMNatives.package("flash.geom")
 -- The tick of the stage being played, and what moved in it and in the one before: what the renderer
 -- draws on its way from one place to the other.
 local tick = 0
+local changes = 0 -- goes up when anything in any tree changes, and in each tick
 local moving, moved = {}, {}
 
 local serial = 0 -- for the names of the nodes without one
@@ -98,10 +99,16 @@ end
 -- Called by the player at the start of each tick: what did not move again stands still.
 function DisplayObject.nextTick()
     tick = tick + 1
+    changes = changes + 1
     moving, moved = moved, moving
     for i = #moving, 1, -1 do
         moving[i] = nil
     end
+end
+
+-- How many ticks there were, and a number that is the same while nothing changes.
+function DisplayObject.time()
+    return tick, changes
 end
 
 -- Called at the end of it.
@@ -159,6 +166,7 @@ end
 
 -- The same when the bounds did not change.
 function DisplayObject:redraw()
+    changes = changes + 1
     local node = self
     while node do
         node.revision = node.revision + 1
@@ -166,6 +174,15 @@ function DisplayObject:redraw()
             return
         end
         node = node.parent
+    end
+end
+
+-- All that is here looks like another thing now, though no object changed.
+function DisplayObject:redrawTree()
+    changes = changes + 1
+    self.revision = self.revision + 1
+    for _, child in ipairs(self.children or {}) do
+        child:redrawTree()
     end
 end
 

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- DefineEditText: the text fields of a file, that a script fills and a player can write in.
 -- Reference: SWF File Format Specification 19, chapter 10, tag "DefineEditText"

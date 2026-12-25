@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Makes the far jumps of a long method in steps. A jump of LuaJIT spans 32768 of its instructions,
 -- and a line of compiled code is up to a dozen of them, so loadstring refuses a goto that is too

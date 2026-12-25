@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.SimpleButton: three looks and the area that takes the pointer, each a display
 -- object. In the node only one look is its child at a time, so the renderer and the pointer need to

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The Lua source of a method while avm/compiler.lua and the files of avm/emit/ write it: its lines,
 -- the helpers it uses, and what is known of every slot of the operand stack.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The fill and line styles of a shape, and the parts of them that a morph shape has as well
 -- (swf/morph.lua). What each tag has depends on its type.

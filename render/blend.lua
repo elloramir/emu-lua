@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- How each blend mode of Flash is drawn: a list of passes, each one draw with a blend state of
 -- love.graphics and a `mode` of the shaders, which says what color they give to that state.

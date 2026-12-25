@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Boolean of ActionScript: true and false of Lua.
 -- Reference: https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/Boolean.html

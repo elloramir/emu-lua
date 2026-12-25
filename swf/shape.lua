@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- DefineShape, DefineShape2, 3 and 4 -> the shape that math/tessellator.lua makes
 -- triangles of (its fields are in ShapeBuilder:finish). The morph shapes are

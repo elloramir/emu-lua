@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.FrameLabel: a name in a timeline and its frame, from 1. MovieClip.currentLabels has
 -- a list of them.

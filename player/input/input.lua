@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- From the mouse and keys of the window to the events of the movie. main.lua calls it with what
 -- LÖVE says, in the pixels of the window; it asks the others of player/input/ what each thing

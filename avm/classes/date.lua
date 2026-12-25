@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Date of ActionScript: milliseconds since 1970 in `__time`, and its parts in the time of the
 -- computer or in UTC. NaN is a date that could not be read.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- DefineMorphShape and DefineMorphShape2: a shape that goes from one outline to another as the
 -- `ratio` of its placement goes from 0 to 1. Both outlines are read once, and the shape is made of

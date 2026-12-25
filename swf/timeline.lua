@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A SWF timeline: frames made of place, move and remove operations over depths (swf/ops.lua).
 -- It has no playhead (MovieClip owns it): it answers what stands at each depth in a given frame.

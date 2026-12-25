@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Turns a parsed SWF shape (swf/shape.lua) into indexed triangles. Pure Lua, runs in the workers.
 -- Fills: Rings makes polygons of the edges and Earcut cuts them in triangles.

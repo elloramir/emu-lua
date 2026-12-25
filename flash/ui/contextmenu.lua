@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.ui.ContextMenu: the menu of the right button. Scripts can fill one with ContextMenuItems,
 -- but it is never shown: the right button does nothing in this player.

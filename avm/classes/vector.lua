@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Vector.<T> of ActionScript: an Array (avm/classes/array.lua) whose items are all converted to T.
 -- There is a class for each T, made the first time it is named.

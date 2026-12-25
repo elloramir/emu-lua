@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Cuts a polygon with holes in triangles, by ear clipping: an ear is a corner whose triangle has no
 -- other vertex inside, so it can be cut off and the rest is still a polygon.

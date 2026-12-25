@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.MovieClip: what plays a timeline. First the node, which keeps the children that a
 -- Timeline (swf/timeline.lua) places, and then what a script does with it. What happens in a frame,

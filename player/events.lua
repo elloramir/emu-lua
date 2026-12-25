@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Who listens to what, and how an event gets there. The scripts see it as the class
 -- EventDispatcher (flash/events/eventdispatcher.lua). The player uses:

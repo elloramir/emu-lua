@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- XML and XMLList of ActionScript (E4X), the common part of them: going through elements and
 -- attributes, and adding children. Their text is read and written in avm/classes/xmltext.lua.

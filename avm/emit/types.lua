@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the compiler knows of the type of a value, and the code that converts or compares it, with
 -- no more checks than that type needs: a number plus a number is a plain +, and only what could be

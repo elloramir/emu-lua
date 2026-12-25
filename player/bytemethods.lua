@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The reads and writes that flash.utils.ByteArray and flash.net.Socket have in common, which
 -- ByteMethods.addTo puts in the tables of each. The bytes are in a ByteBuffer

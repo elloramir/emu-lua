@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- JSON of ActionScript: texts to its objects and arrays and back. AVMJson is the same for the rest
 -- of the program.

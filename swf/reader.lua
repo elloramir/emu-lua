@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Sequential reader for the SWF binary format: little-endian numbers, and bit fields that start
 -- at the most significant bit. Reading a byte drops what is left of the current bit field, as the

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Sequential reader for the ActionScript bytecode, whose numbers have a variable length: 7 bits a
 -- byte, the lowest ones first, and the high bit tells that another byte follows. The rest of the

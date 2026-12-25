@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The display list operations of a timeline: place, move and remove an object at a depth.
 -- swf/timeline.lua applies them.

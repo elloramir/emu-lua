@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- From the loose edges of a fill to polygons with holes, which is what Earcut takes.
 -- A SWF fill is a bag of edges (x0, y0, x1, y1, ...), all with the painted side on their right, so

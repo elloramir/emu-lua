@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.LoaderContext: how a Loader is to load. Only its applicationDomain is used, by
 -- flash/display/loader.lua: the classes of the file go into that domain.

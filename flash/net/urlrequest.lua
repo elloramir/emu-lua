@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.net.URLRequest: what to ask for, and nothing else. Loader, URLLoader and Sound do the
 -- asking, with player/net/http.lua. Only URLLoader sends all that a request has, with

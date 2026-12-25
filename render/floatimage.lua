@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A growing array of floats that the shader reads as a texture, four to a texel: it is how tables
 -- of numbers (InstanceBuffer, PaintTable) reach the GPU. `floats` is a C array over the pixels.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The node that the keys go to: Stage.focus of the scripts. The tab key takes it from one input
 -- field to the next.

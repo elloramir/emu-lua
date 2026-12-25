@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the thread of HostPool does: finds the address of a host, which
 -- blocks (see jobs/worker.lua).

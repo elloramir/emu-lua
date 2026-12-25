@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The classes that extend BitmapFilter. They only hold what a script writes: nothing changes on the
 -- screen until it gives a list of them to an object, see player/filters.lua.

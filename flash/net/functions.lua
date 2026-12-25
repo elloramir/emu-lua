@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The functions of the package flash.net.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/net/package.html

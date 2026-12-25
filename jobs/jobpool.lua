@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A group of worker threads and the tasks they are given. Each pool has its own threads and
 -- channels, so one that waits for the network never holds back one that makes shapes. The pools of

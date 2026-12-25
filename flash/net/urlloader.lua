@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.net.URLLoader: asks for an address and keeps the answer as text, bytes or variables. The
 -- request on its way is in `__request`.

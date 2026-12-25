@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The scope chain: the objects where a name with nothing before it is looked for. Its length at
 -- every instruction is known (avm/decoder.lua), so scope n of a method is the local c<n>, and

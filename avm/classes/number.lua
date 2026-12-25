@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Number, int and uint of ActionScript. All three are Lua numbers, so they share their methods, and
 -- the class of a value depends only on the value: 3 is a Number, an int and a uint.

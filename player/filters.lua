@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- From the filters of a script (flash/filters/types.lua) to what the renderer draws, the list in
 -- render/filterpass.lua: color matrices, blurs, glows and shadows. Bevels are not drawn.

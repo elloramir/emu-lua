@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The fonts a text can be written with: the embedded ones of every file that was loaded, found by
 -- name and style. There are no fonts of the system here: a name that no file has, or a letter that

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.geom.Transform: what displayObject.transform gives. It reads and writes the node of the
 -- object it is of, which it has in its own `__node`.

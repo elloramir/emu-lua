@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The small HTML of the text fields: from it to characters with formats (see
 -- player/text/textlayout.lua) and back.

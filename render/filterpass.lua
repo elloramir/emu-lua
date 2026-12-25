@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- How each filter of Flash is drawn, and the pixel work of the soft ones, on canvases with
 -- premultiplied colors: a blur is a box blur done `quality` times, a glow is the blur of the alpha
@@ -21,7 +21,7 @@
 FilterPass = {}
 
 local MAX_TAPS = 32 -- on each side: a wider blur samples farther apart
-local MAX_IDLE = 24 -- canvases kept to be used again
+local MAX_SIDE = 65536 -- more than the side of any canvas
 local GRAIN = 32    -- sizes are rounded up to it, so a canvas serves more than one object
 
 local MAX_QUALITY  = 3 -- times a blur is repeated
@@ -87,9 +87,12 @@ vec4 effect(vec4 unused, Image picture, vec2 place, vec2 unusedScreen) {
 ]]
 
 local blurShader, glowShader
-local idle = {} -- canvases nobody uses
 
-local drawnOf, softOf, glowing, blurred, blurredAlong, drawnWith
+-- Canvases nobody uses, by their size: see shelfOf. `least` is how few there were in one of them
+-- since the last trim.
+local shelves = {}
+
+local shelfOf, drawnOf, softOf, glowing, blurred, blurredAlong, drawnWith
 
 -- The `filters` of a node for those of a file (see SwfFilters.read), nil for nil. The answer is
 -- kept on the list, and is the same table each time: a timeline places the same filters again and
@@ -146,24 +149,47 @@ end
 -- A canvas of that size, empty or not. Give it back with FilterPass.give.
 function FilterPass.take(width, height, msaa)
     msaa = msaa or 0
-    for i = #idle, 1, -1 do
-        local canvas = idle[i]
-        if canvas:getWidth() == width and canvas:getHeight() == height
-            and canvas:getMSAA() == msaa then
-            table.remove(idle, i)
-            return canvas
-        end
+    local shelf = shelfOf(width, height, msaa)
+    local count = #shelf
+    if count > 0 then
+        local canvas = shelf[count]
+        shelf[count] = nil
+        shelf.least = math.min(shelf.least, count - 1)
+        return canvas
     end
+    shelf.least = 0
     local canvas = love.graphics.newCanvas(width, height, { msaa = msaa, dpiscale = 1 })
     canvas:setFilter("linear", "linear")
     return canvas
 end
 
 function FilterPass.give(canvas)
-    idle[#idle + 1] = canvas
-    if #idle > MAX_IDLE then
-        table.remove(idle, 1):release()
+    local width, height = canvas:getDimensions()
+    local shelf = shelfOf(width, height, canvas:getMSAA())
+    shelf[#shelf + 1] = canvas
+end
+
+-- Lets go of the canvases that nobody took since the last call.
+function FilterPass.trim()
+    for key, shelf in pairs(shelves) do
+        for _ = 1, shelf.least do
+            table.remove(shelf):release()
+        end
+        shelf.least = #shelf
+        if #shelf == 0 then
+            shelves[key] = nil
+        end
     end
+end
+
+function shelfOf(width, height, msaa)
+    local key = (width * MAX_SIDE + height) * MAX_SIDE + msaa
+    local shelf = shelves[key]
+    if not shelf then
+        shelf = { least = 0 }
+        shelves[key] = shelf
+    end
+    return shelf
 end
 
 -- How far from the object its filters can paint, in pixels, with `scale` pixels to one of the

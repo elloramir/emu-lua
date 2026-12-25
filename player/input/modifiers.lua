@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The keys that are held to change what the others and the mouse do: shift, control and alt. The
 -- one on the left and the one on the right are the same for the scripts.

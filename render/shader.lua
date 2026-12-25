@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The shaders that draw to the screen: the one of the scene, for all that is made of triangles, and
 -- two small ones for what has a texture of its own.
@@ -208,11 +208,7 @@ vec4 effect(vec4 unusedColor, Image picture, vec2 place, vec2 unusedScreen) {
 -- The picture of an object with its filters, over what is there with its blend.
 local COMPOSITE_CODE = [[
 vec4 effect(vec4 unusedColor, Image picture, vec2 place, vec2 unusedScreen) {
-    vec4 c = Texel(picture, place);
-    if (mode == OVER) {
-        return c; // as it is: taking its alpha out and putting it back rounds it
-    }
-    return blended(straight(c));
+    return blended(straight(Texel(picture, place)));
 }
 ]]
 

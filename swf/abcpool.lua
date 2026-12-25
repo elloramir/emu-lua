@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The constant pool of a bytecode file: the numbers, strings and names that its code and its
 -- classes refer to by index.

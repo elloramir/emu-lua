@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.system.System: the memory, the clipboard and the way out of the program.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/system/System.html

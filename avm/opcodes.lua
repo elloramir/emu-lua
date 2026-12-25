@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The instruction set of the AVM2: AVMOpcodes[byte] is the entry of an opcode, nil for a byte that
 -- is none we know. Everything the decoder has to know about an instruction is here; what it does is

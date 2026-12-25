@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.utils.Timer, over player/clock.lua. A timer keeps its fields in `__delay` (in
 -- milliseconds), `__repeat` (0 for without end) and `__count`, and while it runs its number in the

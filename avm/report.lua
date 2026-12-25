@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What went wrong while scripts ran: what the player does not have yet, and the errors no script
 -- caught. Each different one is printed once and counted, as a script fails the same way in every

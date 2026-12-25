@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Function of ActionScript: { __fn, __this }, made by AVMRuntime.functionOf. `__fn` is the Lua
 -- function(this, ...), and `__this` is there when the function was taken from an object.

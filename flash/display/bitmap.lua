@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.Bitmap: shows a picture, of a file or of a script. Its node only knows the pixels
 -- (player/display/bitmappixels.lua); the object of a script has the BitmapData in `__data`.

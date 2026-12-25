@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Axis-aligned boxes as four numbers x0, y0, x1, y1 (left, top, right, bottom).
 -- An empty box is nil: a clip that shows nothing has no bounds.

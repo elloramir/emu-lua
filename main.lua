@@ -1,7 +1,7 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
--- Entry point: `love . <url or path of a swf>`. Loads the modules of the main thread in order (all
+-- Entry point: `love . [url or path of a swf]`. Loads the modules of the main thread in order (all
 -- of them are globals), opens the movie and plays it. The worker threads have their own lists, in
 -- jobs/tasks/.
 
@@ -22,6 +22,9 @@ ffi = require("ffi")
 utf8 = require("utf8")
 socket = require("socket")
 require("libs.json")
+
+-- what the user chose
+require("player.settings")
 
 -- shapes, matrices and colors
 require("math.bounds")
@@ -84,6 +87,7 @@ require("render.filtercache")
 require("render.matrixstack")
 require("render.fragment")
 require("render.batchcompiler")
+require("render.workbudget")
 require("render.batch")
 require("render.renderer")
 
@@ -210,27 +214,30 @@ require("player.input.focus")
 require("player.input.textediting")
 require("player.input.input")
 
+-- the menu of the window
+require("player.launcher")
+require("player.ui.gui")
+require("player.ui.appmenu")
+
 -- now that every file left its class there, make them
 Bridge.connect()
-
-local USAGE = "usage: love . <url or path of a swf>"
 
 local stage
 local isPlaying = false -- the movie is on the stage
 local message = "" -- what the window says until then
+local nextFrame = 0 -- when the next frame can start, for the limit of frames
 
-local onBytes, onMovie, parametersOf
+local waitForFrame, onBytes, onMovie, parametersOf
 
 function love.load(args)
     love.keyboard.setKeyRepeat(true)
-    local address = args and args[1]
+    Settings.load()
+    love.window.setVSync(Settings.vsync and 1 or 0)
+
+    local address = Launcher.first(args and args[1])
+    AppMenu.start(address)
     if not address then
-        print(USAGE)
-        love.event.quit(1)
         return
-    end
-    if not Http.isRemote(address) and address:sub(1, 1) ~= "/" then
-        address = love.filesystem.getWorkingDirectory() .. "/" .. address
     end
     Http.base = address
     Player.systemDomain = AVMDomain()
@@ -243,6 +250,10 @@ function love.load(args)
 end
 
 function love.update(dt)
+    if not stage then
+        return
+    end
+    Stage.marginTop = AppMenu.height()
     Jobs.update()
     SocketLink.update()
     Media.update()
@@ -254,11 +265,13 @@ end
 
 function love.draw()
     love.graphics.clear(0, 0, 0, 1)
-    if not isPlaying then
-        love.graphics.print(message, 10, 10)
-        return
+    if isPlaying then
+        stage:draw(Player.lateness)
+    else
+        love.graphics.print(message, 10, AppMenu.height() + 10)
     end
-    stage:draw(Player.lateness)
+    AppMenu.draw()
+    waitForFrame()
 end
 
 function love.quit()
@@ -266,26 +279,37 @@ function love.quit()
     JobPool.shutdownAll()
 end
 
+function love.filedropped(file)
+    Launcher.open(file:getFilename())
+end
+
+-- What happens goes to the menu first, and to the movie only when it is not for the menu.
+
 function love.mousemoved(x, y)
-    if isPlaying then
+    if not Gui.mouseMoved(x, y) and isPlaying then
         Input.mouseMoved(stage, x, y)
     end
 end
 
 function love.wheelmoved(_, y)
-    if isPlaying and y ~= 0 then
+    if not Gui.wheelMoved() and isPlaying and y ~= 0 then
         Input.wheel(stage, y > 0 and 1 or -1)
     end
 end
 
 function love.mousepressed(x, y, button)
-    if isPlaying and button == 1 then
+    if button == 1 and not Gui.mousePressed(x, y) and isPlaying then
         Input.mousePressed(stage, x, y)
     end
 end
 
 function love.mousereleased(x, y, button, _, presses)
-    if isPlaying and button == 1 then
+    if button ~= 1 then
+        return
+    end
+    -- one that was pressed on the movie ends there, wherever it is
+    local isOfMenu = Gui.mouseReleased(x, y)
+    if isPlaying and (Pointer.pressed or not isOfMenu) then
         Input.mouseReleased(stage, x, y, presses)
     end
 end
@@ -294,6 +318,9 @@ function love.keypressed(key)
     -- as in the player, escape always leaves the full screen
     if key == "escape" and love.window.getFullscreen() then
         love.window.setFullscreen(false)
+    end
+    if AppMenu.keyPressed(key) or Gui.keyPressed(key) then
+        return
     end
     if isPlaying then
         Input.key(stage, "keyDown", key)
@@ -307,8 +334,21 @@ function love.keyreleased(key)
 end
 
 function love.textinput(text)
-    if isPlaying then
+    if not Gui.textInput(text) and isPlaying then
         Input.text(text)
+    end
+end
+
+-- Keeps the frames at the limit of the options, by when each should start: one that was late does
+-- not delay the ones after it.
+function waitForFrame()
+    if Settings.maxFps <= 0 then
+        return
+    end
+    local now = love.timer.getTime()
+    nextFrame = math.max(nextFrame + 1 / Settings.maxFps, now - 1 / Settings.maxFps)
+    if nextFrame > now then
+        love.timer.sleep(nextFrame - now)
     end
 end
 
@@ -316,6 +356,7 @@ function onBytes(response, address)
     if response.code ~= 200 then
         message = "could not open " .. address .. " (" .. response.code .. ")"
         print(message)
+        AppMenu.fail(message)
         return
     end
     MovieLoader.load(response.body, Player.domain, onMovie, address)
@@ -325,6 +366,7 @@ function onMovie(result, address)
     if result.error or not result.movie then
         message = "could not read " .. address .. ": " .. tostring(result.error)
         print(message)
+        AppMenu.fail(message)
         return
     end
     local movie, root = result.movie, result.node
@@ -337,6 +379,7 @@ function onMovie(result, address)
     isPlaying = true
     Player.show(root, stage)
     print("playing " .. address)
+    Settings.remember(address)
 end
 
 -- The query of the address is what a movie finds in loaderInfo.parameters, as it was written: %20

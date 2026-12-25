@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.text.StaticText: a text that the author of the file wrote and no script can change. Its
 -- node is a GraphicShape, as it is drawn like any shape (see classNameOf in player/script.lua).

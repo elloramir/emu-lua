@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The table that translates the AVM2 into Lua: AVMEmitter.opcodes has a function(writer, ins, unit)
 -- for each opcode, by name (avm/opcodes.lua). It writes, to an AVMWriter, the lines that do to the

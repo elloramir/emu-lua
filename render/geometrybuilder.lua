@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- From the bytes of a shape tag to the vertex and index buffers of its triangles. Runs in the
 -- worker threads; GeometryCache asks for it and gets the answer.

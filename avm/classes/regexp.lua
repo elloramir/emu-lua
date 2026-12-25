@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- RegExp of ActionScript. AVMRegExpParser compiles the pattern to Lua functions (matchers, see
 -- avm/classes/regexpmatchers.lua), once for each pattern and flags; what is here runs them.

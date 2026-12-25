@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The filter list of a PlaceObject3, as it is in the file: how each one is drawn is decided in
 -- render/filterpass.lua. Bevels, gradient filters and convolutions are stepped over.

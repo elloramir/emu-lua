@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The pictures of the paints (gradients and bitmaps) in the layers of one texture array, so the
 -- whole scene is drawn with the same texture. What each paint is and where it is goes in a

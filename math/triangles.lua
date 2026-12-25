@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Questions about the triangles of a shape (what GeometryCache:get gives).
 Triangles = {}

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Object of ActionScript: a Lua table with the properties as fields, and also the class above all
 -- the others.

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Places rectangles on a square page in shelves: a rectangle goes on the first shelf that fits it
 -- without being much taller, or opens a new shelf under the last one. Good for what PaintAtlas

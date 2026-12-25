@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.geom.Matrix. A point x, y goes to a * x + c * y + tx, b * x + d * y + ty.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/geom/Matrix.html

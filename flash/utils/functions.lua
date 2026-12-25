@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The functions of the package flash.utils: the time, text, and the ones that look at classes:
 -- from a name to the class, from a value to the name of its class, and describeType, which tells

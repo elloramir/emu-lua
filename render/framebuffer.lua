@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Copies a part of the canvas that is set to another one. love.graphics can not do it without
 -- leaving the canvas, so OpenGL is asked to, and what it has bound is put back as love.graphics

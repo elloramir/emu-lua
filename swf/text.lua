@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- DefineText and DefineText2 -> a shape like the ones of swf/shape.lua: the glyphs of the embedded
 -- fonts, placed and sized as the text says, in one solid fill for each color. A static text then

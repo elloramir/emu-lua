@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the threads of HttpPool do: one request at a time each (see jobs/worker.lua).
 bit = require("bit")

@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A block of the triangles of a Batch: vertices and indices are gathered in memory that grows as
 -- needed, then uploaded to a LÖVE Mesh (`drawable`, nil while there was nothing to upload).

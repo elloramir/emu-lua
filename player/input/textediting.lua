@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the mouse and the keys do to a text field: the caret, the selection, typing and erasing.
 --

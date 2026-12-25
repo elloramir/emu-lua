@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A loaded SWF: its header, the characters it defines (shapes, sprites, bitmaps...) and its main
 -- timeline. Loading only finds where each character is: they are read when first needed, and kept.

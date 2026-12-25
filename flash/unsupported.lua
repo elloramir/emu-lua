@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the machine, the page or Flash would have and this player does not. The classes are here
 -- for the scripts that ask first, or that only name them: what they say is that there is nothing.

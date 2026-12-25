@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- The script of every worker thread (started by jobs/jobpool.lua). Takes one task at a time from
 -- the requests and pushes back its answer: what the function of its kind returned, with the id of

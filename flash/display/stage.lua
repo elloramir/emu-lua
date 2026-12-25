@@ -1,5 +1,5 @@
 -- Copyright 2026 Elloramir.
--- All rights reserved.
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.display.Stage: the top of the display list, and what a script asks of the window. The node
 -- is as big as the movie asks for, and is always drawn whole in the middle of the window: the
@@ -17,6 +17,8 @@ local NULL = AVMValues.NULL
 -- that Flash gives to a new file.
 local WIDTH, HEIGHT, FRAME_RATE = 960, 550, 24
 
+Stage.marginTop = 0 -- pixels on top of the window that are not for the movie
+
 local MIN_RATE, MAX_RATE = 0.01, 1000 -- frames a second that Flash takes
 
 function Stage:new(width, height, frameRate)
@@ -31,9 +33,10 @@ end
 -- Scale, left and top that make it as big as fits in the window, centered.
 function Stage:fit()
     local width, height = love.graphics.getDimensions()
+    height = math.max(1, height - Stage.marginTop)
     local scale = math.min(width / self.stageWidth, height / self.stageHeight)
     local left = math.floor((width - self.stageWidth * scale) / 2)
-    local top = math.floor((height - self.stageHeight * scale) / 2)
+    local top = Stage.marginTop + math.floor((height - self.stageHeight * scale) / 2)
     return scale, left, top
 end
 
