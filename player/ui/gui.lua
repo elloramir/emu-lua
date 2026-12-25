@@ -342,12 +342,14 @@ function Gui.textInputLine(id, text, hint)
 end
 
 -- `rows` lines of a list of texts, that the wheel goes through. While the last one is seen, it goes
--- on being seen when others come. Answers the number of the one that was pressed, nil for none.
-function Gui.list(id, texts, rows, selected)
+-- on being seen when others come. With `isFromTop` it starts on the first, and stays where it is.
+-- Answers the number of the one that was pressed, nil for none.
+function Gui.list(id, texts, rows, selected, isFromTop)
     local x, y, width = place.x, place.y, place.width
     local height = rows * LINE
     place.y = y + height + GAP
-    local top = scrollList(id, #texts - rows, isOver(place.id, x, y, width, height))
+    local isHere = isOver(place.id, x, y, width, height)
+    local top = scrollList(id, #texts - rows, isHere, isFromTop)
 
     local pressed = nil
     fill(FRAME, x, y, width, height)
@@ -495,13 +497,13 @@ function editText(text)
 end
 
 -- How many lines of a list are above the first that is seen, of the `last` there can be.
-function scrollList(id, last, isHere)
+function scrollList(id, last, isHere, isFromTop)
     last = math.max(0, last)
-    local top = math.min(scrolls[id] or last, last)
+    local top = math.min(scrolls[id] or (isFromTop and 0 or last), last)
     if isHere then
         top = math.max(0, math.min(top - wheel * NOTCH, last))
     end
-    scrolls[id] = top < last and top or nil
+    scrolls[id] = (isFromTop or top < last) and top or nil
     return top
 end
 

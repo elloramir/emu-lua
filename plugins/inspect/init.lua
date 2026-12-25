@@ -12,6 +12,7 @@ local PERIOD = 0.25 -- seconds between two looks at the lists
 local COLOR = { 0.3, 1, 0.5 }
 
 local picked = nil -- the object that was chosen, nil to follow the mouse
+local isOpen = false -- the window
 local isPicking = false -- the next click chooses one, and the movie does not get it
 local showsBox = true
 
@@ -22,16 +23,12 @@ local children, childLines = {}, {}
 local onMenu, onMouseDown, onDraw, onGui, refresh
 local current, pick, choices, details, lists, describe
 
-if plugin.data.isOpen == nil then
-    plugin.data.isOpen = true
-end
-
 function onMenu()
-    plugin.data.isOpen = not plugin.data.isOpen
+    isOpen = not isOpen
 end
 
 function onMouseDown(_, _, button)
-    if not isPicking or not plugin.data.isOpen or button ~= 1 then
+    if not isPicking or not isOpen or button ~= 1 then
         return true
     end
     pick(Game.underMouse())
@@ -41,7 +38,7 @@ end
 
 function onDraw()
     local object = current()
-    if not object or not showsBox or not plugin.data.isOpen then
+    if not object or not showsBox or not isOpen then
         return
     end
     local box = object:getBounds(Game.stage())
@@ -51,10 +48,10 @@ function onDraw()
 end
 
 function onGui()
-    if not plugin.data.isOpen then
+    if not isOpen then
         return
     end
-    plugin.data.isOpen = Gui.beginWindow("Inspect", WIDTH)
+    isOpen = Gui.beginWindow("Inspect", WIDTH)
     choices()
     local object = current()
     if object then
@@ -71,7 +68,7 @@ function refresh()
     parents, parentLines = {}, {}
     children, childLines = {}, {}
     local object = current()
-    if not object or not plugin.data.isOpen then
+    if not object or not isOpen then
         return
     end
 
