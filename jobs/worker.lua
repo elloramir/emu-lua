@@ -9,8 +9,7 @@
 -- Reference: https://love2d.org/wiki/Thread:start
 local tasksModule, requests, responses = ...
 
-require("love.filesystem")
-require("love.data")
+-- love.filesystem and love.data are already there
 require("love.system")
 
 -- kind of task -> function(task) that returns the answer; filled by the module of the pool

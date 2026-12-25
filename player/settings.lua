@@ -9,7 +9,6 @@ Settings = {
     vsync = false, -- never more frames than the monitor shows
     maxFps = 144, -- frames in a second, 0 for no limit
     smoothMotion = true, -- what moves is drawn on its way between two frames of the movie
-    spreadsWork = true, -- see render/workbudget.lua
     softFilters = true, -- blurs, glows and shadows
     samples = 4, -- of the antialiasing, 0 for none
 

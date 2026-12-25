@@ -197,9 +197,6 @@ function optionsWindow()
     Settings.smoothMotion, isNew = Gui.checkbox("Smooth motion between frames of the movie",
         Settings.smoothMotion)
     hasChanged = hasChanged or isNew
-    Settings.spreadsWork, isNew = Gui.checkbox("Spread the work of a tick over some frames",
-        Settings.spreadsWork)
-    hasChanged = hasChanged or isNew
     Settings.softFilters, isNew = Gui.checkbox("Glows, blurs and shadows", Settings.softFilters)
     if isNew then
         redrawAll()

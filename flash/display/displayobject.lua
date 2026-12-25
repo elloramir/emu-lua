@@ -106,9 +106,9 @@ function DisplayObject.nextTick()
     end
 end
 
--- How many ticks there were, and a number that is the same while nothing changes.
-function DisplayObject.time()
-    return tick, changes
+-- A number that is the same while nothing changes.
+function DisplayObject.changes()
+    return changes
 end
 
 -- Called at the end of it.

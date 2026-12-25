@@ -16,7 +16,7 @@
 -- interfaces, which are said below. A function of a package is left in the same way:
 --   function Bridge.getTimer()
 --
--- This file is loaded before all of them, and main.lua calls Bridge.connect() after the last one.
+-- This file is loaded before all of them, and flash/init.lua calls Bridge.connect() after the last.
 -- Only then the classes exist: a file that needs one keeps its package, which is filled later:
 --   local geom = AVMNatives.package("flash.geom")   -- and then geom.Point, inside a function
 --
@@ -218,7 +218,7 @@ function take(name)
     local left = Bridge[name]
     if not left then
         error("flash/bridge.lua has a line for " .. name .. ", but no file set Bridge." .. name
-            .. ": is it in main.lua?", 0)
+            .. ": is it in flash/init.lua?", 0)
     end
     return left
 end

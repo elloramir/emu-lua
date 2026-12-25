@@ -2,7 +2,6 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the threads of ComputePool do: files and shapes (see jobs/worker.lua).
-bit = require("bit")
 ffi = require("ffi")
 
 require("love.image")

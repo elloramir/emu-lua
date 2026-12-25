@@ -8,9 +8,7 @@
 -- A draw goes over the batches twice. First they are compiled and the pictures of the objects with
 -- filters are made (prepareBatch), as that sets other canvases; then their commands are run.
 --
--- The first is only done when something changed: between two ticks the shader moves what moves. And
--- what a tick changed does not have to be ready in the first frame after it: when the time for it
--- is over (WorkBudget), the rest is drawn where the tick before left it, and waits for the next.
+-- The first is only done when something changed: between two ticks the shader moves what moves.
 -- References: https://love2d.org/wiki/Mesh and https://love2d.org/wiki/love.graphics.stencil
 Renderer = Object:extend()
 
@@ -48,7 +46,7 @@ local maskDrawable -- what drawMask draws: love.graphics.stencil gives its callb
 -- the size, in pixels, of the canvas or window being drawn to
 local targetWidth, targetHeight = 0, 0
 
-local measureTarget, isPrepared, listShapes, prepareNested, prepareInner
+local measureTarget, isPrepared, listShapes, prepareNested
 local begin, useShader, useState, bindBatch, sendColor, runCommands
 local drawNested, drawFiltered, drawComposite, drawPicture, applyPlace, isOutside, screenBox
 local drawShapes, copyUnder, setLevel, setMask, drawMask
@@ -68,8 +66,8 @@ function Renderer:new()
     self.shader:send("minHalfStroke", HALF_STROKE)
 
     self.t = 1 -- of the draw that is running, see Renderer:draw
-    self.budget = WorkBudget()
     self.prepared = {} -- what the last prepareBatch of a whole stage was for: see isPrepared
+    self.isBehind = false -- something that is not prepared came in sight
     self.stageScale = 1 -- pixels to one of the stage: the sizes of the filters grow with it
     -- node -> its batch.
     -- FIXME: the keys are weak, and still a node drawn once is never collected: its batch points
@@ -94,19 +92,15 @@ function Renderer:draw(node, t)
         end
     end
     if hasNews then
-        self.budget:start()
         FilterCache.newFrame()
         self:prepareBatch(self:batchFor(node), nil, self.stageScale)
-        self.budget:stop()
     end
     local batch = self.batches[node]
 
     if isOnScene then
         Backdrop.beginScene(unpack(node.color or { 0, 0, 0 }))
     end
-    local startedAt = love.timer.getTime()
     self:drawPrepared(batch, nil)
-    self.budget.drawing = love.timer.getTime() - startedAt
     if isOnScene then
         Backdrop.endScene()
     end
@@ -197,7 +191,8 @@ function prepareNested(renderer, command, color, scale)
     local node = command.node
     love.graphics.push()
     applyPlace(command.place, renderer.t)
-    if not isOutside(node) then
+    command.isSkipped = isOutside(node)
+    if not command.isSkipped then
         local inner = Color.compose(command.color, color)
         if isFiltered then
             -- what is inside stands still in the picture
@@ -206,42 +201,25 @@ function prepareNested(renderer, command, color, scale)
             FilterCache.prepare(renderer, node, inner, scale)
             renderer.t = t
         else
-            prepareInner(renderer, node, inner, scale)
+            renderer:prepareBatch(renderer:batchFor(node), inner, scale)
         end
     end
     love.graphics.pop()
 end
 
--- The batch of a node in another one, unless there is no time for it in this frame.
-function prepareInner(renderer, node, color, scale)
-    local budget, batch = renderer.budget, renderer.batches[node]
-    if batch and batch.isCompiled and not batch:isUpToDate(node, renderer.geometry) then
-        batch.lateSince = budget:postpone(batch.lateSince)
-        if batch.lateSince then
-            return
-        end
-        budget:beginWork()
-        batch:update(node, renderer.geometry)
-        budget:endWork()
-    else
-        batch = renderer:batchFor(node)
-    end
-    renderer:prepareBatch(batch, color, scale)
-end
-
--- Whether the last preparation serves for this frame: nothing changed, and nothing was left for
--- later. A draw at the same `t` as the last is of a movie that is stopped: what stood still since
+-- Whether the last preparation serves for this frame: nothing changed, and nothing came in
+-- sight. A draw at the same `t` as the last is of a movie that is stopped: what stood still since
 -- then has its picture made for its place (see FilterCache.prepare), so that is not skipped.
 function isPrepared(renderer, node)
     local last = renderer.prepared
-    local tick, changes = DisplayObject.time()
+    local changes = DisplayObject.changes()
     local version, scale, t = renderer.geometry.version, renderer.stageScale, renderer.t
     local isSame = last.node == node and last.changes == changes and last.version == version
         and last.scale == scale and last.width == targetWidth and last.height == targetHeight
-        and last.t ~= t and not renderer.budget.isBehind
+        and last.t ~= t and not renderer.isBehind
     last.node, last.changes, last.version = node, changes, version
     last.scale, last.width, last.height, last.t = scale, targetWidth, targetHeight, t
-    renderer.budget:setTick(tick)
+    renderer.isBehind = false
     return isSame
 end
 
@@ -365,22 +343,20 @@ function drawNested(renderer, command, color, base)
         love.graphics.pop()
         return
     end
-    local batch, t = renderer.batches[node], renderer.t
-    if not batch then
-        batch = renderer:batchFor(node)
-        renderer.budget.isBehind = true -- it came in sight just now: what is in it is not prepared
+    if command.isSkipped then
+        renderer.isBehind = true -- it came in sight between two ticks: the next frame prepares it
     end
-    if batch.lateSince then
-        renderer.t = 1 -- where the tick it is of left it
-    end
+    local batch = renderer:batchFor(node)
     renderer:drawBatch(batch, Color.compose(command.color, color), command.level + base)
-    renderer.t = t
     love.graphics.pop()
 end
 
 function drawFiltered(renderer, command, base)
     love.graphics.push()
     applyPlace(command.place, renderer.t)
+    if command.isSkipped and not isOutside(command.node) then
+        renderer.isBehind = true
+    end
     local canvas, x, y, scale = FilterCache.pictureOf(command.node)
     if canvas then
         setLevel(command.level + base)

@@ -29,7 +29,6 @@ function Batch:new()
     self.commands = {}
     self.spareCommands = {} -- tables of old commands, to use again
     self.version = 0 -- goes up each time it is compiled
-    self.lateSince = nil -- the tick it should have been compiled in, nil when it is up to date
 
     -- what it was compiled from
     self.isCompiled = false
@@ -41,7 +40,6 @@ end
 -- Compiles `node` again if it, or a shape in `geometry` that it waits for, changed. See
 -- BatchCompiler.compile for `isWhole`.
 function Batch:update(node, geometry, isWhole)
-    self.lateSince = nil
     if self:isUpToDate(node, geometry) then
         return
     end

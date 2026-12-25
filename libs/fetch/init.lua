@@ -3,7 +3,8 @@
 
 -- Asynchronous HTTP requests, made by the threads of HttpPool ("http" task).
 -- The adapters of this folder (curl, wininet, socket) are loaded by the threads, not here.
--- They define FetchRequest(host, path, port, method, headers, data) -> status, body, headers.
+-- They define FetchRequest(host, path, port, isSecure, method, headers, data)
+-- -> status, body, headers.
 -- It must raise an error when the server gives no answer: that is the only failure the worker sees
 -- (jobs/tasks/http.lua). Only curl does it, see the FIXME in wininet.lua and in socket.lua.
 Fetch = {}

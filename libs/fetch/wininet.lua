@@ -13,7 +13,6 @@ local INTERNET_FLAG_SECURE        = 0x00800000 -- SSL/TLS
 local HTTP_QUERY_STATUS_CODE      = 19
 local HTTP_QUERY_RAW_HEADERS_CRLF = 22
 
-local HTTPS_PORT   = 443
 local STATUS_SIZE  = 16 -- bytes
 local HEADERS_SIZE = 4096 -- bytes; longer headers are given up
 local READ_SIZE    = 4096 -- bytes
@@ -95,9 +94,9 @@ local openRequest, sendRequest, queryInfo, readBody, closeHandles
 -- FIXME: it has to raise the error (see libs/fetch/init.lua). The worker takes nil, err for an
 -- answer without a code and with `err` as its body: after the retries the callback gets a nil code,
 -- and httpError in network/api.lua fails when it joins it to a text.
-function FetchRequest(host, path, port, method, headers, data)
+function FetchRequest(host, path, port, isSecure, method, headers, data)
     -- open and send; an error leaves nothing open
-    local handles, err = openRequest(host, path, port, method or "GET")
+    local handles, err = openRequest(host, path, port, isSecure, method or "GET")
     if not handles then
         return nil, err, nil
     end
@@ -117,7 +116,7 @@ function FetchRequest(host, path, port, method, headers, data)
 end
 
 -- A request lives inside a connection, that lives inside a session. Returns the three, or nil, err.
-function openRequest(host, path, port, method)
+function openRequest(host, path, port, isSecure, method)
     -- the session -> the connection to the server
     local handles = {}
     handles.session = wininet.InternetOpenA(AGENT, INTERNET_OPEN_TYPE_DIRECT, nil, nil, 0)
@@ -132,9 +131,9 @@ function openRequest(host, path, port, method)
         return nil, "InternetConnectA failed"
     end
 
-    -- the request, over TLS on the port of https
+    -- the request, over TLS when it is https
     local flags = 0
-    if port == HTTPS_PORT then
+    if isSecure then
         flags = INTERNET_FLAG_SECURE
     end
     handles.request = wininet.HttpOpenRequestA(handles.connection, method, path,

@@ -4,7 +4,6 @@
 -- Fetch adapter over libcurl (Linux). Blocks its worker thread until the answer comes.
 -- Needs the global `ffi`. Reference: https://curl.se/libcurl/c/
 
-local HTTPS_PORT  = 443
 local BUFFER_SIZE = 524288 -- bytes
 
 -- flags of dlopen (bits/dlfcn.h of glibc)
@@ -66,14 +65,15 @@ local bodyChunks, headerChunks = {}, {}
 local openHandle, setOption, setFlag, toHeaderList, onBodyChunk, onHeaderChunk
 
 -- `headers` is text, one per line. Raises an error when the server can not be reached.
-function FetchRequest(host, path, port, method, headers, data)
+function FetchRequest(host, path, port, isSecure, method, headers, data)
     if not handle then
         openHandle()
     end
     curl.curl_easy_reset(handle) -- the options, not the connection
 
     -- where to go and how
-    local url = ("https://%s:%d%s"):format(host, port or HTTPS_PORT, path or "/")
+    local scheme = isSecure and "https" or "http"
+    local url = ("%s://%s:%d%s"):format(scheme, host, port, path or "/")
     setOption(ffi.C.CURLOPT_URL, url)
     setOption(ffi.C.CURLOPT_CUSTOMREQUEST, method or "GET")
     setFlag(ffi.C.CURLOPT_NOSIGNAL, 1) -- curl's timeouts by signal are not safe with threads

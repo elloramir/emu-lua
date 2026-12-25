@@ -10,12 +10,14 @@
 --   when it can not connect or send it returns nil, err, and it has to raise the error (see
 --   libs/fetch/init.lua)
 
+socket = require("socket")
+
 local TIMEOUT = 5 -- seconds
 
 local httpRequest, buildRequest, readStatus, readHeaders, readBody
 
 -- `headers` is text, one per line. When the request could not be made: nil, err.
-function httpRequest(host, path, port, method, headers, data)
+function httpRequest(host, path, port, _, method, headers, data)
     -- connect and ask
     local connection = assert(socket.tcp())
     connection:settimeout(TIMEOUT)
