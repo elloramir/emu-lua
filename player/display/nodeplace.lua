@@ -183,8 +183,14 @@ function DisplayObject:affineTo(other)
         return 0, 0, 0, 0, 0, 0
     end
     tx, ty = tx - otx, ty - oty
-    return ia * a + ic * b, ib * a + id * b, ia * c + ic * d, ib * c + id * d,
-        ia * tx + ic * ty, ib * tx + id * ty
+    tx, ty = ia * tx + ic * ty, ib * tx + id * ty
+
+    -- the scroll of the other moves what is in it, but its coordinates are those of its children
+    local rect = other.scrollRect
+    if rect then
+        tx, ty = tx + rect.x, ty + rect.y
+    end
+    return ia * a + ic * b, ib * a + id * b, ia * c + ic * d, ib * c + id * d, tx, ty
 end
 
 -- A point of the stage -> of the node's own coordinates, and back.

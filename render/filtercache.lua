@@ -177,6 +177,7 @@ function drawContent(renderer, entry, batch, color, canvas)
     love.graphics.push("all")
     love.graphics.reset()
     love.graphics.setCanvas({ canvas, stencil = true })
+    Backdrop.forgetFramebuffer(canvas)
     love.graphics.clear(0, 0, 0, 0)
 
     love.graphics.scale(entry.shrink)

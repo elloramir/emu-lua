@@ -24,7 +24,7 @@ function emit.coerce(writer, ins, unit)
     local coerced, newKind = AVMTypes.coerce(writer, value, kind, info.isAtom, multiname)
     writer:push(coerced, newKind, {
         isPure = coerced == value and info.expression ~= nil,
-        isAtom = info.isAtom, registers = info.registers,
+        isAtom = info.isAtom, registers = info.registers, reads = info.reads,
         note = AVMTypes.noteOf(multiname) or info.note,
     })
 end

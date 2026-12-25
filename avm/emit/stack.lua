@@ -53,9 +53,10 @@ function emit.pop(writer)
 end
 
 function emit.dup(writer)
-    local value, info = writer:top()
+    local value, info, reads = writer:top()
     writer:push(value, info.kind, {
-        isPure = true, isAtom = true, registers = info.registers, note = info.note,
+        isPure = true, isAtom = true, registers = info.registers, reads = reads,
+        note = info.note,
     })
 end
 

@@ -39,6 +39,12 @@ function Backdrop.copy(x0, y0, x1, y1)
     return copy.canvas
 end
 
+-- To call after setting a canvas with a stencil that love.graphics lends (`stencil = true`): it can
+-- be another each time, and then so is the framebuffer.
+function Backdrop.forgetFramebuffer(canvas)
+    framebuffers[canvas] = nil
+end
+
 -- Samples of a canvas that shapes are drawn on: what the user chose, or what the GPU can.
 function Backdrop.samples()
     return math.min(Settings.samples, love.graphics.getSystemLimits().canvasmsaa)

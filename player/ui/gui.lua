@@ -18,6 +18,8 @@ local ROW     = 21 -- height of a widget
 local INDENT  = 6 -- from the side of a widget to its text
 local BLINK   = 0.5 -- seconds the caret takes to go away, and to come back
 
+local CUT = "..." -- in the place of what does not fit
+
 -- the dark style of Dear ImGui
 local TEXT        = { 1, 1, 1, 1 }
 local FAINT       = { 0.5, 0.5, 0.5, 1 }
@@ -51,7 +53,7 @@ local dragged = nil -- { window, dx, dy }
 -- Where widgets go now: { id, x, y, width, isRow }
 local place
 
-local areaAt, fill, frame, write, isOver, takeRow, press, isShortcut, editText, menuSize
+local areaAt, fill, frame, write, fit, isOver, takeRow, press, isShortcut, editText, menuSize
 
 function Gui.beginFrame()
     font = font or love.graphics.newFont(13)
@@ -228,8 +230,8 @@ function Gui.endWindow()
 end
 
 function Gui.label(text, isFaint)
-    local x, y = takeRow()
-    write(isFaint and FAINT or TEXT, text, x, y, ROW)
+    local x, y, width = takeRow()
+    write(isFaint and FAINT or TEXT, fit(text, width), x, y, ROW)
 end
 
 -- A line with the name of the group of widgets under it.
@@ -252,7 +254,8 @@ function Gui.button(text, width)
         color = BUTTON_OVER
     end
     fill(color, x, y, width, ROW)
-    write(TEXT, text, x + math.floor((width - font:getWidth(text)) / 2), y, ROW)
+    local shown = fit(text, width - 2 * INDENT)
+    write(TEXT, shown, x + math.floor((width - font:getWidth(shown)) / 2), y, ROW)
     return isUsed
 end
 
@@ -267,7 +270,7 @@ function Gui.checkbox(text, isOn)
     if isOn then
         fill(MARK, x + 4, y + 6, ROW - 12, ROW - 12)
     end
-    write(TEXT, text, x + ROW + 3, y, ROW)
+    write(TEXT, fit(text, width - ROW - 3), x + ROW + 3, y, ROW)
     return isOn, isUsed
 end
 
@@ -373,6 +376,30 @@ end
 function write(color, text, x, y, height)
     love.graphics.setColor(color)
     love.graphics.print(text, math.floor(x), y + math.floor((height - font:getHeight()) / 2))
+end
+
+-- The text with its middle cut out until it is at most `width` wide: of an address, the site and
+-- the name of the file are what tells it from others.
+function fit(text, width)
+    if font:getWidth(text) <= width then
+        return text
+    end
+
+    -- the most characters that fit, half of them at each end
+    local low, high = 0, utf8.len(text) - 1
+    local shown = CUT
+    while low < high do
+        local count = math.ceil((low + high) / 2)
+        local tail = math.floor(count / 2)
+        local head = text:sub(1, utf8.offset(text, count - tail + 1) - 1)
+        local tried = head .. CUT .. text:sub(tail > 0 and utf8.offset(text, -tail) or #text + 1)
+        if font:getWidth(tried) <= width then
+            low, shown = count, tried
+        else
+            high = count - 1
+        end
+    end
+    return shown
 end
 
 function isOver(id, x, y, width, height)

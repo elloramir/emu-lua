@@ -151,6 +151,24 @@ function methods.setPixel32(this, x, y, color)
     rawget(this, "__pixels"):set(x, y, uint(color), true)
 end
 
+-- The colors of a rectangle, row by row, as a Vector.<uint>, without what is out of the picture.
+function methods.getVector(this, rect)
+    local pixels = sizedPixels(this)
+    local x0, y0 = max(0, floor(rect.x)), max(0, floor(rect.y))
+    local x1 = min(pixels.width, floor(rect.x + rect.width))
+    local y1 = min(pixels.height, floor(rect.y + rect.height))
+
+    local vector, length = AVMClass.construct(AVMVector.of(AVMNatives.packages[""].uint)), 0
+    for y = y0, y1 - 1 do
+        for x = x0, x1 - 1 do
+            vector[length] = pixels:get(x, y)
+            length = length + 1
+        end
+    end
+    vector.length = length
+    return vector
+end
+
 -- Paints with `color` the pixels of `rect` of `source` that pass "pixel <operation> threshold",
 -- both seen through `mask`, and answers how many did. `copies` has the others copied as they are.
 function methods.threshold(this, source, rect, point, operation, threshold, color, mask, copies)

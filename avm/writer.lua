@@ -35,7 +35,8 @@ function AVMWriter:new(hasRegisterTable, hasSlotTable)
     self.height = 0 -- slots of the stack in use where the code is now
     self.lines = {}
     self.usedWords = {}
-    self.slots = {} -- n -> { expression, line, registers, kind, isAtom, note } of a live slot
+    -- n -> { expression, line, registers, reads, kind, isAtom, note } of a live slot
+    self.slots = {}
     self.registerKinds = {} -- the kind of what each register holds here
     self.registerNotes = {} -- and what else is known of it
     self.stored = {} -- register -> the one kind it is always given; false for more than one
@@ -85,6 +86,7 @@ end
 --   isPure     it can be computed later instead: it only depends on `registers` and constants
 --   isAtom     and it is a name or a constant: it can be written more than once
 --   registers  { [n] = true }: registers in it
+--   reads      the highest slot in it, nil for none
 --   note       what else is known of it (see avm/emit/names.lua)
 function AVMWriter:push(expression, kind, options)
     self.height = self.height + 1
@@ -97,6 +99,7 @@ function AVMWriter:push(expression, kind, options)
     if options and options.isPure and #expression <= MAX_CARRIED then
         info.expression = expression
         info.registers = options.registers
+        info.reads = options.reads
         info.isAtom = options.isAtom
     end
     self.slots[self.height] = info
@@ -104,11 +107,12 @@ end
 
 -- Pushes what was made of one or two values just popped; `first` and `second` are what pop()
 -- answered last of each. It is carried when `isPure`, which is when making it runs no code of a
--- script, and when its operands last until then. The first operand may still be in slot n, where
--- the result goes. The second may not: slot n+1 is reused by the next push, before the result is
--- computed.
+-- script, and when its operands last until then. It can read slot n, where the result goes, and the
+-- ones under it, but nothing above, however deep in the expression: slot n+1 is reused by the next
+-- push, before the result is computed.
 function AVMWriter:pushResult(expression, kind, isPure, first, second)
-    if not isPure or (second and not second.expression) then
+    local reads = math.max(first and first.reads or 0, second and second.reads or 0)
+    if not isPure or reads > self.height + 1 then
         self:push(expression, kind)
         return
     end
@@ -120,7 +124,7 @@ function AVMWriter:pushResult(expression, kind, isPure, first, second)
             registers[n] = true
         end
     end
-    self:push(expression, kind, { isPure = true, registers = registers })
+    self:push(expression, kind, { isPure = true, registers = registers, reads = reads })
 end
 
 -- Takes the top of the stack: the code of its value (used once), its kind, and what is known of it.
@@ -133,7 +137,7 @@ function AVMWriter:pop()
         self.lines[info.line] = ""
         return info.expression, info.kind, info
     end
-    return self:slot(n), info.kind, { note = info.note, isAtom = true }
+    return self:slot(n), info.kind, { note = info.note, isAtom = true, reads = n }
 end
 
 -- The same, as a name or a constant, that can be written more than once.
@@ -156,14 +160,14 @@ function AVMWriter:popObject()
     return self:popAtom()
 end
 
--- What the top slot holds, leaving it there.
+-- What the top slot holds, leaving it there, what is known of it, and the highest slot it reads.
 function AVMWriter:top()
     local info = self.slots[self.height] or {}
     if info.expression and info.isAtom then
-        return info.expression, info
+        return info.expression, info, info.reads
     end
     info.expression = nil -- it is read from the slot now, so the line that fills it has to stay
-    return self:slot(self.height), info
+    return self:slot(self.height), info, self.height
 end
 
 -- Takes the `count` values on the top. Answers them as the arguments of a call, "s3, s4", and as a
