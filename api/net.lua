@@ -1,13 +1,13 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- The TCP connections of the movie, for mods to see and to use. player/net/socketlink.lua hands
+-- The TCP connections of the movie, for plugins to see and to use. player/net/socketlink.lua hands
 -- over here all that comes and goes.
 --
 -- A read of TCP is any piece of what was sent. The hooks `tcpIn` and `tcpOut` get those pieces as
 -- they are, and `packetIn` and `packetOut` whole messages, for the protocols of text where each one
--- ends in a zero byte: XMLSocket's, and that of SmartFoxServer 1. While a mod waits for those, the
--- end of a piece that is not a whole message is held until the rest comes.
+-- ends in a zero byte: XMLSocket's, and that of SmartFoxServer 1. While a plugin waits for those,
+-- the end of a piece that is not a whole message is held until the rest comes.
 -- Reference:
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/net/XMLSocket.html
 Net = {}
@@ -101,7 +101,7 @@ function Net.closed(link)
     end
 end
 
--- What is left of `bytes` after the mods saw them. `direction` is "In" or "Out".
+-- What is left of `bytes` after the plugins saw them. `direction` is "In" or "Out".
 function Net.filter(link, direction, bytes)
     if Hooks.has("tcp" .. direction) then
         local piece = { bytes = bytes, link = link }
@@ -139,7 +139,7 @@ function placeOf(link)
     return nil
 end
 
--- Tells the mods each message that is whole, and holds the rest.
+-- Tells the plugins each message that is whole, and holds the rest.
 function whole(link, direction, bytes)
     local messages, start = {}, 1
     local stop = bytes:find(ZERO, start, true)
@@ -154,7 +154,7 @@ function whole(link, direction, bytes)
     return table.concat(messages)
 end
 
--- The bytes of a message after the mods saw it, none when one of them stopped it.
+-- The bytes of a message after the plugins saw it, none when one of them stopped it.
 function tell(name, link, text, isInjected)
     local packet = { text = text, link = link, isInjected = isInjected }
     if not Hooks.fire(name, packet) then

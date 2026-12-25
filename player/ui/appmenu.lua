@@ -54,7 +54,7 @@ end
 function AppMenu.draw()
     countFrame()
     Gui.beginFrame()
-    ModMenu.windows()
+    PluginMenu.windows()
     if isChoosing and not isOptionsInFront then
         optionsWindow()
     end
@@ -72,7 +72,7 @@ function AppMenu.draw()
         fileMenu()
         viewMenu()
         optionsMenu()
-        ModMenu.menu()
+        PluginMenu.menu()
         Gui.endBar()
     elseif Settings.showsFps then
         Gui.overlay(fps.text, SIDE, SIDE)
@@ -93,7 +93,7 @@ function AppMenu.keyPressed(key)
     elseif key == "f5" and current then
         Launcher.open(current)
     elseif key == "f6" then
-        Mods.reload()
+        Plugins.reload()
     else
         return false
     end

@@ -1,23 +1,23 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- One mod that is running: what its init.lua finds as `mod`. All that it asks for here ends with
--- it: hooks, timers, patches, listeners and items of the menu.
+-- One plugin that is running: what its init.lua finds as `plugin`. All that it asks for here ends
+-- with it: hooks, timers, patches, listeners and items of the menu.
 --
 -- Its files see the globals of the program, and what they define as global is only theirs.
-Mod = Object:extend()
+Plugin = Object:extend()
 
 local MAIN, DATA = "init", "data.json"
 
 local addTimer, runTimer, environmentOf, printOf, requireOf, callbackOf, runFile, pathOf, readData
 
--- `path` is its folder. See Mod:start.
-function Mod:new(name, path)
+-- `path` is its folder. See Plugin:start.
+function Plugin:new(name, path)
     self.name = name
     self.path = path
     self.title = name -- what the menu shows: init.lua can give another
     self.problem = nil -- the text of its last error
-    self.data = readData(path) -- a table for the mod to keep what it wants, see Mod:save
+    self.data = readData(path) -- a table for the plugin to keep what it wants, see Plugin:save
     self.items = {} -- of the menu: { text, hook }
     self.timers = {} -- { hook, at, period }
     self.patches = {}
@@ -27,7 +27,7 @@ function Mod:new(name, path)
 end
 
 -- Runs its init.lua. Answers whether it finished: when not, nothing of it is left.
-function Mod:start()
+function Plugin:start()
     local ok, problem = Hooks.try(runFile, self, MAIN)
     if not ok then
         self:fail(problem)
@@ -36,81 +36,81 @@ function Mod:start()
     return ok
 end
 
-function Mod:stop()
+function Plugin:stop()
     Hooks.fireTo(self, "unload")
     self:save()
     self:release()
 end
 
 -- Calls fn(...) when `event` happens: see api/hooks.lua for the events. Answers the hook, for
--- mod:off.
-function Mod:on(event, fn, priority)
+-- plugin:off.
+function Plugin:on(event, fn, priority)
     return Hooks.add(event, fn, self, priority)
 end
 
-function Mod:off(hook)
+function Plugin:off(hook)
     Hooks.remove(hook)
 end
 
--- Calls fn() once, `seconds` from now. Answers the hook, for mod:off.
-function Mod:after(seconds, fn)
+-- Calls fn() once, `seconds` from now. Answers the hook, for plugin:off.
+function Plugin:after(seconds, fn)
     return addTimer(self, seconds, fn, nil)
 end
 
 -- Calls fn() every `seconds`, at most once a frame.
-function Mod:every(seconds, fn)
+function Plugin:every(seconds, fn)
     return addTimer(self, seconds, fn, seconds)
 end
 
 -- fn(original, this, ...) runs in the place of a method of the movie: see api/patches.lua.
-function Mod:patch(className, method, fn)
+function Plugin:patch(className, method, fn)
     local patch = Patches.add(className, method, fn)
     self.patches[#self.patches + 1] = patch
     return patch
 end
 
 -- Calls fn(event) for the events `type` of an object of the movie, as its addEventListener.
-function Mod:listen(object, type, fn)
+function Plugin:listen(object, type, fn)
     local callback = callbackOf(Hooks.new(fn, self))
     object:addEventListener(type, callback)
     table.insert(self.listeners, { object = object, type = type, callback = callback })
 end
 
--- An item in the menu "Mods".
-function Mod:menu(text, fn)
+-- An item in the menu "Plugins".
+function Plugin:menu(text, fn)
     table.insert(self.items, { text = text, hook = Hooks.new(fn, self) })
 end
 
--- Keeps mod.data in the folder of the mod. It is also kept when the mod ends.
-function Mod:save()
+-- Keeps plugin.data in the folder of the plugin. It is also kept when the plugin ends.
+function Plugin:save()
     local path = self.path .. "/" .. DATA
     if next(self.data) == nil and not love.filesystem.getInfo(path) then
         return
     end
     local ok, text = pcall(Json.encode, self.data)
     if not ok then
-        self:fail("mod.data could not be kept: " .. text)
+        self:fail("plugin.data could not be kept: " .. text)
         return
     end
     love.filesystem.createDirectory(self.path)
     love.filesystem.write(path, text)
 end
 
--- A line in the window of the mods, and in the terminal. `print` does the same.
-function Mod:log(text)
-    Mods.log(self.name .. ": " .. text)
+-- A line in the window of the plugins, and in the terminal. `print` does the same.
+function Plugin:log(text)
+    Plugins.log(self.name .. ": " .. text)
 end
 
--- An error of the mod. One that comes again right after itself is told once.
-function Mod:fail(problem)
+-- An error of the plugin. One that comes again right after itself is told once.
+function Plugin:fail(problem)
     if self.problem ~= problem then
         self.problem = problem
         self:log(problem)
     end
 end
 
--- For mods.lua: runs the timers that are due.
-function Mod:update()
+-- For plugins.lua: runs the timers that are due.
+function Plugin:update()
     local now = love.timer.getTime()
     for _, timer in ipairs(self.timers) do -- one that is started meanwhile is not due yet
         if now >= timer.at then
@@ -124,8 +124,8 @@ function Mod:update()
     end
 end
 
--- Takes out of the program all that is of the mod.
-function Mod:release()
+-- Takes out of the program all that is of the plugin.
+function Plugin:release()
     Hooks.removeAll(self)
     for _, timer in ipairs(self.timers) do
         Hooks.remove(timer.hook)
@@ -140,13 +140,13 @@ function Mod:release()
 end
 
 -- `period` is nil for one that runs once.
-function addTimer(mod, seconds, fn, period)
+function addTimer(plugin, seconds, fn, period)
     local timer = {
-        hook = Hooks.new(fn, mod),
+        hook = Hooks.new(fn, plugin),
         at = love.timer.getTime() + seconds,
         period = period,
     }
-    table.insert(mod.timers, timer)
+    table.insert(plugin.timers, timer)
     return timer.hook
 end
 
@@ -159,37 +159,37 @@ function runTimer(timer, now)
     end
 end
 
--- The globals of its files. The functions in it are made for each mod: they have to know whose
+-- The globals of its files. The functions in it are made for each plugin: they have to know whose
 -- they are.
-function environmentOf(mod)
+function environmentOf(plugin)
     local environment = {
-        mod = mod,
-        print = printOf(mod),
-        require = requireOf(mod),
+        plugin = plugin,
+        print = printOf(plugin),
+        require = requireOf(plugin),
     }
     return setmetatable(environment, { __index = _G })
 end
 
-function printOf(mod)
+function printOf(plugin)
     return function(...)
         local words = {}
         for i = 1, select("#", ...) do
             words[i] = tostring((select(i, ...)))
         end
-        mod:log(table.concat(words, " "))
+        plugin:log(table.concat(words, " "))
     end
 end
 
--- "parts.list" is parts/list.lua of the mod, or else a module of the program.
-function requireOf(mod)
+-- "parts.list" is parts/list.lua of the plugin, or else a module of the program.
+function requireOf(plugin)
     return function(name)
-        if not love.filesystem.getInfo(pathOf(mod, name)) then
+        if not love.filesystem.getInfo(pathOf(plugin, name)) then
             return require(name)
         end
-        if mod.modules[name] == nil then
-            mod.modules[name] = runFile(mod, name) or true
+        if plugin.modules[name] == nil then
+            plugin.modules[name] = runFile(plugin, name) or true
         end
-        return mod.modules[name]
+        return plugin.modules[name]
     end
 end
 
@@ -199,16 +199,16 @@ function callbackOf(hook)
     end)
 end
 
-function runFile(mod, name)
-    local chunk, problem = love.filesystem.load(pathOf(mod, name))
+function runFile(plugin, name)
+    local chunk, problem = love.filesystem.load(pathOf(plugin, name))
     if not chunk then
         error(problem, 0)
     end
-    return setfenv(chunk, mod.environment)()
+    return setfenv(chunk, plugin.environment)()
 end
 
-function pathOf(mod, name)
-    return mod.path .. "/" .. name:gsub("%.", "/") .. ".lua"
+function pathOf(plugin, name)
+    return plugin.path .. "/" .. name:gsub("%.", "/") .. ".lua"
 end
 
 -- An empty table when nothing was kept, or when what was kept can not be read.

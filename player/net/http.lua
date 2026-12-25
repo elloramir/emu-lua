@@ -16,7 +16,7 @@ local NO_ANSWER = 0
 
 Http.base = nil -- the address of the root SWF
 
-local resolve, askMods, readLocal, cachePathOf, isFresh, readCached
+local resolve, askPlugins, readLocal, cachePathOf, isFresh, readCached
 local onLocalAnswer, onResponse, answer
 
 -- Whether an address is http or https. It can be nil.
@@ -39,9 +39,9 @@ function Http.request(url, options, callback, context)
         url = nil, -- what was asked for in the end
     }
 
-    -- a mod can answer it, or change what is asked for
+    -- a plugin can answer it, or change what is asked for
     local found
-    url, options, found = askMods(url, options)
+    url, options, found = askPlugins(url, options)
     request.url = url
     if found then
         Player.later(onLocalAnswer, { request = request, response = found })
@@ -110,8 +110,8 @@ function resolve(address)
     return (base:match("^(.*/)") or "") .. address
 end
 
--- The address and the options after the mods saw them, and the answer when there is one already.
-function askMods(url, options)
+-- The address and the options after the plugins saw them, and the answer when there is one already.
+function askPlugins(url, options)
     local asked = { url = url, options = options, body = nil }
     if not Hooks.fire("request", asked) then
         return url, options, { code = NO_ANSWER, body = "" }

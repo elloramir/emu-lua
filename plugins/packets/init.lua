@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Shows the messages between the movie and its server, and sends others in both directions.
-mod.title = "Packets"
+plugin.title = "Packets"
 
 local MAX = 1000 -- messages, and then the oldest go away
 local KEPT = 800
@@ -20,12 +20,12 @@ local filter, written = "", ""
 local onMenu, onPacketIn, onPacketOut, onGui
 local filterLine, packetList, sendLines, note, refill, passes, hidePassword
 
-if mod.data.isOpen == nil then
-    mod.data.isOpen = true
+if plugin.data.isOpen == nil then
+    plugin.data.isOpen = true
 end
 
 function onMenu()
-    mod.data.isOpen = not mod.data.isOpen
+    plugin.data.isOpen = not plugin.data.isOpen
 end
 
 function onPacketIn(packet)
@@ -37,10 +37,10 @@ function onPacketOut(packet)
 end
 
 function onGui()
-    if not mod.data.isOpen then
+    if not plugin.data.isOpen then
         return
     end
-    mod.data.isOpen = Gui.beginWindow("Packets", WIDTH)
+    plugin.data.isOpen = Gui.beginWindow("Packets", WIDTH)
     local link = Net.current()
     local status = link and "Connected to " .. link.host .. ":" .. link.port
     Gui.label(status or "Not connected", true)
@@ -90,7 +90,7 @@ function note(arrow, packet)
         return
     end
     local text = hidePassword(packet.text)
-    local mark = packet.isInjected and "* " or " " -- one that a mod sent
+    local mark = packet.isInjected and "* " or " " -- one that a plugin sent
     local kept = { text = text, line = arrow .. mark .. Net.printable(text, SHOWN) }
     table.insert(packets, kept)
     if #packets > MAX then
@@ -121,8 +121,8 @@ function hidePassword(text)
     return (text:gsub("(<pword>).-(</pword>)", "%1***%2"))
 end
 
-mod:menu("Packets", onMenu)
-mod:on("gui", onGui)
--- the last to be told: it shows what is left after the other mods
-mod:on("packetIn", onPacketIn, -100)
-mod:on("packetOut", onPacketOut, -100)
+plugin:menu("Packets", onMenu)
+plugin:on("gui", onGui)
+-- the last to be told: it shows what is left after the other plugins
+plugin:on("packetIn", onPacketIn, -100)
+plugin:on("packetOut", onPacketOut, -100)

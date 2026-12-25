@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- A TCP connection that never waits. The name of the host is resolved on a worker; the rest is
--- looked at once a frame. What comes and goes passes by the mods first (api/net.lua).
+-- looked at once a frame. What comes and goes passes by the plugins first (api/net.lua).
 -- Reference: https://lunarmodules.github.io/luasocket/tcp.html
 SocketLink = Object:extend()
 
@@ -27,7 +27,7 @@ function SocketLink:new(host, port, owner)
 
     -- for api/net.lua
     self.held = { In = "", Out = "" } -- the start of a message whose end did not come yet
-    self.injected = {} -- messages of the mods for who has the connection
+    self.injected = {} -- messages of the plugins for who has the connection
     self.isBetweenMessages = true -- it got the last one whole
 
     self.deadline = love.timer.getTime() + TIMEOUT
@@ -137,7 +137,7 @@ function exchange(link)
 end
 
 function handOver(link, bytes)
-    if #bytes > 0 and not link.isClosed then -- a mod can have closed it
+    if #bytes > 0 and not link.isClosed then -- a plugin can have closed it
         link.isBetweenMessages = bytes:byte(-1) == 0
         link.owner.onData(link.owner.context, bytes)
     end

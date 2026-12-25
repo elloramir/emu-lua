@@ -1,8 +1,8 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- Functions of mods in the place of methods of the movie. A patch waits for its class: a mod is
--- loaded before the movie is, and each file brings its own classes.
+-- Functions of plugins in the place of methods of the movie. A patch waits for its class: a plugin
+-- is loaded before the movie is, and each file brings its own classes.
 --
 -- All the calls of a script go through the table of methods of a class (avm/class.lua), and the
 -- classes under it have copies of that table. The method is changed there, once, for a function

@@ -21,8 +21,8 @@ Settings = {
     showsFps = true,
     recent = {}, -- addresses that were opened, the last one first
 
-    -- name -> whether it is on (api/mods.lua). The ones that come with the program start off
-    mods = { inspect = false, packets = false },
+    -- name -> whether it is on (api/plugins.lua). The ones that come with the program start off
+    plugins = { inspect = false, packets = false },
 }
 
 local PATH = "settings.json" -- in the save directory

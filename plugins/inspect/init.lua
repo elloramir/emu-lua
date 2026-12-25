@@ -3,7 +3,7 @@
 
 -- Shows what an object of the movie is, where it is, and what is above and in it: the one under
 -- the mouse, or one that was picked. Works while its window is open.
-mod.title = "Inspect"
+plugin.title = "Inspect"
 
 local WIDTH = 360
 local ROWS = 5 -- of each list
@@ -22,16 +22,16 @@ local children, childLines = {}, {}
 local onMenu, onMouseDown, onDraw, onGui, refresh
 local current, pick, choices, details, lists, describe
 
-if mod.data.isOpen == nil then
-    mod.data.isOpen = true
+if plugin.data.isOpen == nil then
+    plugin.data.isOpen = true
 end
 
 function onMenu()
-    mod.data.isOpen = not mod.data.isOpen
+    plugin.data.isOpen = not plugin.data.isOpen
 end
 
 function onMouseDown(_, _, button)
-    if not isPicking or not mod.data.isOpen or button ~= 1 then
+    if not isPicking or not plugin.data.isOpen or button ~= 1 then
         return true
     end
     pick(Game.underMouse())
@@ -41,7 +41,7 @@ end
 
 function onDraw()
     local object = current()
-    if not object or not showsBox or not mod.data.isOpen then
+    if not object or not showsBox or not plugin.data.isOpen then
         return
     end
     local box = object:getBounds(Game.stage())
@@ -51,10 +51,10 @@ function onDraw()
 end
 
 function onGui()
-    if not mod.data.isOpen then
+    if not plugin.data.isOpen then
         return
     end
-    mod.data.isOpen = Gui.beginWindow("Inspect", WIDTH)
+    plugin.data.isOpen = Gui.beginWindow("Inspect", WIDTH)
     choices()
     local object = current()
     if object then
@@ -71,7 +71,7 @@ function refresh()
     parents, parentLines = {}, {}
     children, childLines = {}, {}
     local object = current()
-    if not object or not mod.data.isOpen then
+    if not object or not plugin.data.isOpen then
         return
     end
 
@@ -149,8 +149,8 @@ function describe(object)
     return Game.classOf(object) .. "  " .. Net.printable(name)
 end
 
-mod:menu("Inspect", onMenu)
-mod:on("mouseDown", onMouseDown)
-mod:on("draw", onDraw)
-mod:on("gui", onGui)
-mod:every(PERIOD, refresh)
+plugin:menu("Inspect", onMenu)
+plugin:on("mouseDown", onMouseDown)
+plugin:on("draw", onDraw)
+plugin:on("gui", onGui)
+plugin:every(PERIOD, refresh)

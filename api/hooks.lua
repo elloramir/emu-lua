@@ -1,10 +1,10 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- The places of the program where a mod can come in, by name. Who has something to tell calls
+-- The places of the program where a plugin can come in, by name. Who has something to tell calls
 --   if Hooks.fire("keyDown", key) then ... end
--- which is false when a mod answered false: then what it was about does not happen, and the hooks
--- after that one are not told.
+-- which is false when a plugin answered false: then what it was about does not happen, and the
+-- hooks after that one are not told.
 --
 -- An error in a hook ends only that hook, and one that keeps failing is taken off. A hook never
 -- runs inside itself: one that sends a packet when it sees a packet is not told of its own.
@@ -18,7 +18,7 @@ local NAMES = {
     "update", -- dt, in seconds: each frame of the window
     "tick", -- nothing: after each frame of the movie
     "movie", -- its object and its address: it started
-    "unload", -- nothing: the mod is about to end
+    "unload", -- nothing: the plugin is about to end
     "draw", -- nothing: to draw over the movie, in its coordinates
     "gui", -- nothing: for the windows of Gui, or to draw in the pixels of the window
 
@@ -45,7 +45,7 @@ end
 
 local removeFrom, onFailure, traced
 
--- `owner` is the Mod it is of. The ones with the highest `priority` (0 when nil) run first, and
+-- `owner` is the Plugin it is of. The ones with the highest `priority` (0 when nil) run first, and
 -- among equals the oldest.
 function Hooks.add(name, fn, owner, priority)
     assert(lists[name], "there is no hook called " .. tostring(name))
@@ -63,7 +63,7 @@ function Hooks.add(name, fn, owner, priority)
     return hook
 end
 
--- A function of a mod to be run with Hooks.run, that waits for no name.
+-- A function of a plugin to be run with Hooks.run, that waits for no name.
 function Hooks.new(fn, owner)
     assert(type(fn) == "function", "a hook has to be a function")
     return {
@@ -109,7 +109,7 @@ function Hooks.fire(name, ...)
     return true
 end
 
--- Tells only the hooks of one mod.
+-- Tells only the hooks of one plugin.
 function Hooks.fireTo(owner, name, ...)
     for _, hook in ipairs(lists[name]) do
         if hook.owner == owner then
@@ -172,14 +172,14 @@ function onFailure(hook, problem)
     hook.owner:log(name .. " was taken off: it failed too many times in a row")
 end
 
--- The text of an error, with the lines of the mods that led to it.
+-- The text of an error, with the lines of the plugins that led to it.
 function traced(problem)
     if getmetatable(problem) == AVMRuntime.THROWN then
         problem = AVMValues.text(problem.value)
     end
     local lines = { tostring(problem) }
     for line in debug.traceback("", 2):gmatch("[^\n]+") do
-        if line:find(Mods.FOLDER, 1, true) then
+        if line:find(Plugins.FOLDER, 1, true) then
             lines[#lines + 1] = "    " .. line:gsub("^%s+", "")
         end
     end

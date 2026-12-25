@@ -41,13 +41,14 @@ local nextFrame = 0     -- when the next frame can start, for the limit of frame
 local waitForFrame, onBytes, onMovie, parametersOf
 
 function love.load(args)
+    love.window.maximize() -- conf.lua has no option for it
     love.keyboard.setKeyRepeat(true)
     Settings.load()
     love.window.setVSync(Settings.vsync and 1 or 0)
 
     local address = Launcher.first(args and args[1])
     AppMenu.start(address)
-    Mods.load()
+    Plugins.load()
     if not address then
         return
     end
@@ -62,7 +63,7 @@ function love.load(args)
 end
 
 function love.update(dt)
-    Mods.update(dt)
+    Plugins.update(dt)
     if not stage then
         return
     end
@@ -90,7 +91,7 @@ end
 
 function love.quit()
     SharedObject.flushAll()
-    Mods.unload()
+    Plugins.unload()
     JobPool.shutdownAll()
 end
 
@@ -98,7 +99,7 @@ function love.filedropped(file)
     Launcher.open(file:getFilename())
 end
 
--- What happens goes to the menu first, then to the mods, and to the movie when none of them took
+-- What happens goes to the menu first, then to the plugins, and to the movie when none of them took
 -- it. What was let go is always told to the movie: it knows that it was pressed.
 
 function love.mousemoved(x, y)
@@ -120,7 +121,7 @@ function love.wheelmoved(_, y)
 end
 
 function love.mousepressed(x, y, button)
-    -- the menu and the movie have only one button, and the mods all of them
+    -- the menu and the movie have only one button, and the plugins all of them
     local isOfMenu = Gui.mouseMoved(x, y)
     if button == 1 then
         isOfMenu = Gui.mousePressed(x, y)

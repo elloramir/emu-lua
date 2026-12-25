@@ -1,8 +1,8 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- The movie, for mods. Its objects are tables of Lua: a mod reads `object.name`, writes it, and
--- calls `object:method(...)` as the scripts do. See avm/values.lua for what the values are.
+-- The movie, for plugins. Its objects are tables of Lua: a plugin reads `object.name`, writes it,
+-- and calls `object:method(...)` as the scripts do. See avm/values.lua for what the values are.
 Game = {}
 
 Game.NULL = AVMValues.NULL -- the null of the scripts. `undefined` is nil
@@ -68,7 +68,7 @@ function Game.fromWindow(x, y)
     return Player.stage:fromWindow(x, y)
 end
 
--- For main.lua: what the mods draw over the movie, in its own coordinates.
+-- For main.lua: what the plugins draw over the movie, in its own coordinates.
 function Game.draw()
     if not Hooks.has("draw") then
         return
