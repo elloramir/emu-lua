@@ -1,0 +1,47 @@
+-- Copyright 2026 Elloramir.
+-- All rights reserved.
+
+-- The script of every worker thread (started by jobs/jobpool.lua). Takes one task at a time from
+-- the requests and pushes back its answer: what the function of its kind returned, with the id of
+-- the task, or an `error`.
+-- A thread has its own Lua state: it loads the module with the tasks of its pool, and that module
+-- what the tasks need. No love.graphics here: it only works on the main thread.
+-- Reference: https://love2d.org/wiki/Thread:start
+local tasksModule, requests, responses = ...
+
+require("love.filesystem")
+require("love.data")
+require("love.system")
+
+-- kind of task -> function(task) that returns the answer; filled by the module of the pool
+Tasks = {}
+require(tasksModule)
+
+local serve, answerTo
+
+function serve()
+    while true do
+        local task = requests:demand()
+        if task == "quit" then
+            requests:push("quit") -- for the next thread
+            return
+        end
+
+        local ok, answer = pcall(answerTo, task)
+        if not ok then
+            answer = { error = tostring(answer) }
+        end
+        answer.id = task.id
+        responses:push(answer)
+    end
+end
+
+function answerTo(task)
+    local run = Tasks[task.kind]
+    if not run then
+        error("unknown task: " .. tostring(task.kind))
+    end
+    return run(task)
+end
+
+serve()

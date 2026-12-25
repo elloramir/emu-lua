@@ -1,0 +1,139 @@
+-- Copyright 2026 Elloramir.
+-- All rights reserved.
+
+-- The triangles of every SWF shape, made once by the workers (GeometryBuilder) and kept while their
+-- file is alive. Asking for a shape that is not made yet starts it and gives nil: whoever drew
+-- without it draws again when `version` changes.
+GeometryCache = Object:extend()
+
+local PENDING = {} -- in the place of a shape a worker is making
+local WHITE = { 1, 1, 1, 1 }
+
+local requestShape, onShape, geometryOf, globalPaints, setPaints
+
+-- `atlas` is the PaintAtlas the gradients and bitmaps of the shapes go to.
+function GeometryCache:new(atlas)
+    self.atlas = atlas
+    -- file -> id -> geometry, false or PENDING. Weak: the shapes go away with their file
+    self.byFile = setmetatable({}, { __mode = "k" })
+    self.rectangles = {} -- corners -> geometry
+    self.version = 0 -- goes up each time a shape is made
+    self.isHurried = false -- shapes are made here and now: for a picture a script waits for
+end
+
+-- The geometry of the shape `id`, nil when it is not made yet, false when it draws nothing.
+function GeometryCache:get(file, id)
+    local shapes = self.byFile[file]
+    if not shapes then
+        shapes = {}
+        self.byFile[file] = shapes
+    end
+
+    local found = shapes[id]
+    if found == PENDING then
+        if not self.isHurried then
+            return nil
+        end
+        found = nil -- made twice: the one of the worker takes its place later
+    end
+    if found == nil then
+        return requestShape(self, shapes, file, id)
+    end
+    return found
+end
+
+-- The geometry of triangles made by the Tessellator here and now, for what is of no file. They can
+-- not have the paint of a bitmap, which is found by its file.
+function GeometryCache:make(triangles)
+    return geometryOf(self, nil, nil, GeometryBuilder.pack(triangles))
+end
+
+-- The geometry of a white rectangle, for the masks that are one. Kept by its corners: a mask that
+-- does not change asks for the same one in every compile.
+function GeometryCache:rectangle(x0, y0, x1, y1)
+    local key = ("%.2f,%.2f,%.2f,%.2f"):format(x0, y0, x1, y1)
+    local geometry = self.rectangles[key]
+    if not geometry then
+        geometry = self:make(Tessellator.shape({
+            fills = { {
+                kind = "solid", color = WHITE,
+                edges = { x0, y0, x1, y0, x1, y0, x1, y1, x1, y1, x0, y1, x0, y1, x0, y0 },
+            } },
+            lines = {},
+        }))
+        self.rectangles[key] = geometry
+    end
+    return geometry
+end
+
+-- Same answers as GeometryCache:get.
+function requestShape(cache, shapes, file, id)
+    local bytes, tagType, morphRatio, fonts = file:shapeTag(id)
+    if not bytes then
+        shapes[id] = false
+        return false
+    end
+
+    local payload = { bytes = bytes, type = tagType, morph = morphRatio, fonts = fonts }
+    if cache.isHurried then
+        shapes[id] = geometryOf(cache, file, id, GeometryBuilder.build(payload))
+        return shapes[id]
+    end
+
+    shapes[id] = PENDING
+    local context = { cache = cache, file = file, id = id }
+    ComputePool:submit("shape", payload, onShape, context)
+    return nil
+end
+
+function onShape(answer, request)
+    local cache, file, id = request.cache, request.file, request.id
+    cache.byFile[file][id] = geometryOf(cache, file, id, answer)
+    cache.version = cache.version + 1
+end
+
+-- What the renderer uses of the answer of a worker about the shape `id` of `file` (both nil for
+-- what is of no file), or false when there is nothing to draw.
+function geometryOf(cache, file, id, answer)
+    if answer.error then
+        print(("shape %s: %s"):format(id, answer.error))
+        return false
+    end
+    if not answer.data then
+        return false
+    end
+
+    local vertices = Vertex.cast(answer.data)
+    if #answer.paints > 0 then
+        setPaints(vertices, answer.count, globalPaints(cache.atlas, file, answer.paints))
+    end
+    return {
+        vertices = vertices,
+        count = answer.count,
+        indices = Vertex.castIndices(answer.indices),
+        indexCount = answer.indexCount,
+
+        -- the pointers above do not keep the memory they point to alive: these do
+        vertexData = answer.data,
+        indexData = answer.indices,
+    }
+end
+
+-- Paint of the shape -> paint of the atlas. 0, the solid color, is the same in both.
+function globalPaints(atlas, file, paints)
+    local map = { [0] = 0 }
+    for i, paint in ipairs(paints) do
+        if paint.kind == "bitmap" then
+            map[i] = atlas:bitmap(file, paint.id, paint.repeating)
+        else
+            map[i] = atlas:gradient(paint.kind, paint.stops)
+        end
+    end
+    return map
+end
+
+function setPaints(vertices, count, map)
+    for i = 0, count - 1 do
+        vertices[i].paint = map[vertices[i].paint]
+    end
+end
