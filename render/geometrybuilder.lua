@@ -5,15 +5,22 @@
 -- worker threads; GeometryCache asks for it and gets the answer.
 GeometryBuilder = {}
 
-local parse, packVertices
+local FORMAT = "zlib" -- a quarter of the bytes, and 0.1 ms to read a shape again
+
+local parse, writeVertices
 
 -- `task` is what File:shapeTag gives: the `bytes` of the tag, its `type`, the ratio of a `morph`
 -- and the `fonts` of a text. The answer goes through a channel, so the triangles are love Data:
---   data, count           vertices (see render/vertex.lua), nil when the shape draws nothing
---   indices, indexCount   uint32, from 0
---   paints                what the `paint` of the vertices refers to (see Tessellator)
+--   data                the vertices and the indices, see Vertex.newData; nil when it draws nothing
+--   packed              the same compressed, for a Geometry to keep. Not from `pack`
+--   count, indexCount   how many of each
+--   paints              what the `paint` of the vertices refers to (see Tessellator)
 function GeometryBuilder.build(task)
-    return GeometryBuilder.pack(Tessellator.shape(parse(task)))
+    local answer = GeometryBuilder.pack(Tessellator.shape(parse(task)))
+    if answer.data then
+        answer.packed = love.data.compress("data", FORMAT, answer.data)
+    end
+    return answer
 end
 
 -- The same answer from what the Tessellator made.
@@ -24,8 +31,8 @@ function GeometryBuilder.pack(triangles)
         paints = triangles.paints,
     }
     if triangles.count > 0 and #triangles.indices > 0 then
-        answer.data = packVertices(triangles)
-        answer.indices = Vertex.packIndices(triangles.indices)
+        answer.data = Vertex.newData(triangles.count, triangles.indices)
+        writeVertices(answer.data, triangles)
     end
     return answer
 end
@@ -40,8 +47,7 @@ function parse(task)
     return SwfShape.parse(task.bytes, task.type)
 end
 
-function packVertices(triangles)
-    local data = love.data.newByteData(triangles.count * Vertex.SIZE)
+function writeVertices(data, triangles)
     local vertices = Vertex.cast(data)
     local list = triangles.vertices
     for i = 0, triangles.count - 1 do
@@ -58,5 +64,4 @@ function packVertices(triangles)
         vertex.b = list[k + 8] * 255 + 0.5
         vertex.a = list[k + 9] * 255 + 0.5
     end
-    return data
 end

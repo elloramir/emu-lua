@@ -46,7 +46,7 @@ function AVMWriter:new(hasRegisterTable, hasSlotTable)
     self.unknown, self.unknownNotes = {}, {}
 
     -- of the method, filled by avm/compiler.lua
-    self.registerCount, self.slotCount = 0, 0
+    self.registerCount, self.slotCount, self.scopeCount = 0, 0, 0
     self.hasTry = false
     self.regions = nil -- instruction -> the try blocks it is in, as a text; nil without any
 end

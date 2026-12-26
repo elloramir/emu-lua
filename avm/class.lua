@@ -89,8 +89,10 @@ local DEFAULTS = {
     Boolean = false,
 }
 
--- compiled method -> the step that stands for it until it is compiled: a method taken as a value
--- has to be the same function before and after, or a listener could not be removed
+-- A compiled method, and the step that stood for it until it was compiled -> a table that is the
+-- same for both: a method taken as a value has to be the same one before and after, or a listener
+-- could not be removed. Not one -> the other: the step reaches the compiled method, and in LuaJIT a
+-- value that reaches its own weak key keeps both alive, with the domain and the file they are of.
 AVMClass.lazyOf = setmetatable({}, { __mode = "k" })
 
 -- For api/patches.lua, that changes methods: the traits of the classes of files, as keys, and
@@ -413,7 +415,8 @@ function lazyMethod(traits, trait, domain, data, scope, label)
     local function first(this, ...)
         if not compiled then
             compiled = AVMRuntime.compiled(domain, data, trait.method, traits, scope, label)
-            AVMClass.lazyOf[compiled] = first
+            local identity = {}
+            AVMClass.lazyOf[compiled], AVMClass.lazyOf[first] = identity, identity
         end
         -- `this` can be of a class below, which has its own copy of the table
         local own = getmetatable(this)

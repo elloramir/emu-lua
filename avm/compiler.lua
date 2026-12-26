@@ -23,8 +23,8 @@ AVMCompiler = {}
 -- of its own
 local MAX_LOCALS = 170
 
--- what a method uses besides those: two for passing values on, and the scopes it pushes
-local SCRATCH_LOCALS = "local x, y, c1, c2, c3, c4, c5, c6, c7, c8"
+-- what a method uses besides those: two for passing values on. The scopes it pushes are locals too
+local SCRATCH_LOCALS = "local x, y"
 
 -- the flags of a method that asks for its arguments (abc file, method_info)
 local NEED_ARGUMENTS = 0x01 -- all of them, as the array `arguments`
@@ -104,11 +104,13 @@ end]]
 
 local CHUNK_NAME_SIZE = 59 -- characters of it that debug.getinfo gives
 
-local domainsByName = {} -- name of a chunk -> the domain its code is in
+-- Name of a chunk -> the domain its code is in. Weak: while the code is there, so is its domain.
+local domainsByName = setmetatable({}, { __mode = "v" })
 
-local compile, writeMethod, slotCountOf, writeTryHeader, regionsOf, writeCode
+local compile, writeMethod, highestOf, writeTryHeader, regionsOf, writeCode
 local fillRegisters, fillParameter, takesArguments, takesRest
-local prologue, declareHelpers, declareOuter, declareStorage, slotStorage, numberedNames
+local prologue, declareHelpers, declareOuter, declareStorage, slotStorage, scratchStorage
+local numberedNames
 
 -- The domain of the script that is running, nil when there is none.
 function AVMCompiler.callingDomain()
@@ -166,6 +168,7 @@ function compile(domain, data, method, owner, outer, label)
     if not chunk then
         error("bad compiled code in " .. label .. ": " .. syntaxError, 0)
     end
+    unit:forgetSource()
     local super = owner and owner.super
     return chunk(AVMRuntime, AVMValues, unit, unit.values, unit.holders, super)
 end
@@ -176,7 +179,7 @@ function writeMethod(unit, draft)
     -- it has them
     local method, decoded = unit.method, unit.decoded
     local registers = math.max(method.body.locals, method.params + 2)
-    local slots = slotCountOf(decoded.heights)
+    local slots = highestOf(decoded.heights) + 1 -- some instructions use one more on their way
     local hasTry = #decoded.handlers > 0
 
     -- the slots of a method with try blocks are locals of `run`, where no register is
@@ -184,6 +187,7 @@ function writeMethod(unit, draft)
     local writer = AVMWriter(hasTry or registers + slots > MAX_LOCALS,
         besideSlots + slots > MAX_LOCALS)
     writer.registerCount, writer.slotCount, writer.hasTry = registers, slots, hasTry
+    writer.scopeCount = highestOf(decoded.scopes)
     if draft then
         writer.assumed, writer.assumedNotes = draft.stored, draft.storedNotes
     end
@@ -202,12 +206,13 @@ function writeMethod(unit, draft)
     return writer
 end
 
-function slotCountOf(heights)
+-- The highest of the heights that each instruction has.
+function highestOf(heights)
     local highest = 0
     for _, height in pairs(heights) do
         highest = math.max(highest, height)
     end
-    return highest + 1 -- some instructions use one more on their way
+    return highest
 end
 
 -- `run(start, caught)` runs the code from its beginning, or from the handler `start` with the
@@ -215,7 +220,7 @@ end
 function writeTryHeader(writer, handlers)
     writer:line("local pc")
     writer:line("local function run(start, caught)")
-    writer:line(SCRATCH_LOCALS)
+    writer:line(scratchStorage(writer))
     writer:line(slotStorage(writer))
     for _, handler in ipairs(handlers) do
         local target = handler.target
@@ -372,7 +377,7 @@ end
 -- Declares the places AVMWriter:register and AVMWriter:slot name.
 function declareStorage(head, writer, method)
     if not writer.hasTry then
-        head[#head + 1] = SCRATCH_LOCALS
+        head[#head + 1] = scratchStorage(writer)
     end
 
     -- the registers that are not parameters, or a table with the parameters in it
@@ -397,6 +402,13 @@ function slotStorage(writer)
         return "local P = {}"
     end
     return "local " .. numberedNames("s", 1, writer.slotCount)
+end
+
+function scratchStorage(writer)
+    if writer.scopeCount == 0 then
+        return SCRATCH_LOCALS
+    end
+    return SCRATCH_LOCALS .. ", " .. numberedNames("c", 1, writer.scopeCount)
 end
 
 -- "r0, r1, r2" for "r", 0, 2.

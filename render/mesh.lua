@@ -1,42 +1,37 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- A block of the triangles of a Batch: vertices and indices are gathered in memory that grows as
--- needed, then uploaded to a LÖVE Mesh (`drawable`, nil while there was nothing to upload).
+-- A block of the triangles of a Batch, in a LÖVE Mesh (`drawable`, nil while there was nothing to
+-- upload). What is kept here is the list of the geometries in it: the triangles are put together in
+-- memory that all the blocks share, only to be uploaded.
 --
--- A block is filled again from the start each time its batch is compiled. Copying and uploading are
--- what costs, and most compiles only move things (that is in the instances, not here), so it keeps
--- the list of what it has: while the same geometries come in the same order, nothing is done.
+-- A block is filled again from the start each time its batch is compiled. Uploading is what costs,
+-- and most compiles only move things (that is in the instances, not here): while the same
+-- geometries come in the same order, nothing is done.
 Mesh = Object:extend()
 
-local MIN_VERTICES = 1024
-local MIN_INDICES  = 4096
+local MIN_CAPACITY = 64 -- vertices
+local SLACK = 1.25 -- how much more than it needs a block gets when it grows
+local TOO_BIG = 4 -- one with so many times what it needs is made again
+local MIN_SCRATCH = 256 * 1024 -- bytes
+local MAX_SCRATCH = 4 * 1024 * 1024 -- one that had to be bigger is not kept
 
--- Memory given up by blocks that grew or were released, for the next to take: a new one is cleared
--- by the system, which is what costs when many batches are compiled at once.
-local POOL_LIMIT = 32 * 1024 * 1024 -- bytes kept
-local pool = {} -- bytes -> list of ByteData
-local pooled = 0 -- bytes in it
+-- Where the triangles are put together: { data, bytes }.
+local vertexScratch, indexScratch = {}, {}
 
-local grow, take, give
+local makeDrawable, uploadVertices, uploadIndices, reserve, trim
 
 function Mesh:new()
-    self.vertexData = nil -- the memory `vertices` points to
-    self.vertices = nil
     self.vertexCount = 0
-    self.vertexCapacity = 0
-
-    self.indexData = nil -- the memory `indices` points to
-    self.indices = nil
     self.indexCount = 0
-    self.indexCapacity = 0
-
     self.drawable = nil
-    self.drawableCapacity = 0 -- vertices
+    self.capacity = 0 -- vertices of the drawable
 
     self.geometries = {} -- what it was filled with, in order
     self.geometryCount = 0
-    self.changedFrom = nil -- first vertex that differs from what was uploaded, nil for none
+    -- the first vertex, and the first geometry, that are not what was uploaded; nil for none
+    self.changedFrom = nil
+    self.changedGeometry = nil
     self.head = nil -- the display object that opens the block, see BatchCompiler
     self.firstInstance = 0 -- instance of the batch that is instance 0 in the block
 end
@@ -47,50 +42,22 @@ function Mesh:reset()
     self.indexCount = 0
     self.geometryCount = 0
     self.changedFrom = nil
-end
-
-function Mesh:reserve(vertices, indices)
-    if vertices > self.vertexCapacity then
-        self.vertexData, self.vertexCapacity = grow(self.vertexData, self.vertexCount,
-            self.vertexCapacity, vertices, MIN_VERTICES, Vertex.SIZE)
-        self.vertices = Vertex.cast(self.vertexData)
-    end
-    if indices > self.indexCapacity then
-        self.indexData, self.indexCapacity = grow(self.indexData, self.indexCount,
-            self.indexCapacity, indices, MIN_INDICES, Vertex.INDEX_SIZE)
-        self.indices = Vertex.castIndices(self.indexData)
-    end
+    self.changedGeometry = nil
 end
 
 -- Adds `geometry` (see GeometryCache). Its instance, inside the block, is its place in the list.
 function Mesh:add(geometry)
-    local count, indexCount = geometry.count, geometry.indexCount
-    local vertexBase, indexBase = self.vertexCount, self.indexCount
-    local instance = self.geometryCount
-    self.geometryCount = instance + 1
-    self.vertexCount = vertexBase + count
-    self.indexCount = indexBase + indexCount
+    local index = self.geometryCount + 1
+    self.geometryCount = index
 
     -- same as last time, and so is everything before it -> it is already there
-    if not self.changedFrom and self.geometries[self.geometryCount] == geometry then
-        return
+    if self.changedFrom or self.geometries[index] ~= geometry then
+        self.changedFrom = self.changedFrom or self.vertexCount
+        self.changedGeometry = self.changedGeometry or index
+        self.geometries[index] = geometry
     end
-    self.changedFrom = self.changedFrom or vertexBase
-    self.geometries[self.geometryCount] = geometry
-    self:reserve(self.vertexCount, self.indexCount)
-
-    -- the vertices, now of this instance
-    local vertices = self.vertices
-    ffi.copy(vertices + vertexBase, geometry.vertices, count * Vertex.SIZE)
-    for i = 0, count - 1 do
-        vertices[vertexBase + i].inst = instance
-    end
-
-    -- the indices of the geometry count from its own first vertex
-    local indices, source = self.indices, geometry.indices
-    for i = 0, indexCount - 1 do
-        indices[indexBase + i] = source[i] + vertexBase
-    end
+    self.vertexCount = self.vertexCount + geometry.count
+    self.indexCount = self.indexCount + geometry.indexCount
 end
 
 -- Sends what changed since the last upload. Triangles left over from a longer block stay on the
@@ -100,30 +67,18 @@ function Mesh:upload()
     for i = #self.geometries, self.geometryCount + 1, -1 do
         self.geometries[i] = nil
     end
-    local from = self.changedFrom
-    if not from or self.indexCount == 0 then
+    if not self.changedFrom or self.indexCount == 0 then
         return
     end
 
     -- a LÖVE Mesh can not grow
-    if not self.drawable or self.drawableCapacity ~= self.vertexCapacity then
-        if self.drawable then
-            self.drawable:release()
-        end
-        self.drawable = love.graphics.newMesh(
-            Vertex.FORMAT, self.vertexCapacity, "triangles", "dynamic")
-        self.drawableCapacity = self.vertexCapacity
-        from = 0 -- a new one has nothing
+    local isTooBig = self.capacity > MIN_CAPACITY and self.capacity > self.vertexCount * TOO_BIG
+    if self.vertexCount > self.capacity or isTooBig then
+        makeDrawable(self)
     end
-
-    -- the vertices from the first that changed on; the vertex map can only be set whole
-    if self.vertexCount > from then
-        local bytes = (self.vertexCount - from) * Vertex.SIZE
-        local view = love.data.newDataView(self.vertexData, from * Vertex.SIZE, bytes)
-        self.drawable:setVertices(view, from + 1)
-    end
-    local indexBytes = self.indexCount * Vertex.INDEX_SIZE
-    self.drawable:setVertexMap(love.data.newDataView(self.indexData, 0, indexBytes), "uint32")
+    uploadVertices(self)
+    uploadIndices(self)
+    self.changedFrom, self.changedGeometry = nil, nil
 end
 
 function Mesh:release()
@@ -131,57 +86,82 @@ function Mesh:release()
         self.drawable:release()
         self.drawable = nil
     end
-    self.drawableCapacity = 0
-    give(self.vertexData)
-    give(self.indexData)
-    self.vertexData, self.vertices, self.vertexCapacity = nil, nil, 0
-    self.indexData, self.indices, self.indexCapacity = nil, nil, 0
+    self.capacity = 0
     self.geometries = {}
     self.head = nil
     self:reset()
 end
 
--- New memory for at least `needed` items of `size` bytes, with a copy of the `count` that `data`
--- (nil the first time) holds. Returns it and its capacity, which doubles so adding is cheap.
-function grow(data, count, capacity, needed, minimum, size)
-    capacity = math.max(minimum, capacity * 2)
-    while capacity < needed do
-        capacity = capacity * 2
+-- A new drawable, that has nothing yet.
+function makeDrawable(mesh)
+    if mesh.drawable then
+        mesh.drawable:release()
     end
-
-    local grown = take(capacity * size)
-    if data then
-        -- `count` can be that of what is about to be written: the old memory ends before it
-        local held = math.min(count, data:getSize() / size)
-        ffi.copy(grown:getFFIPointer(), data:getFFIPointer(), held * size)
-        give(data)
-    end
-    return grown, capacity
+    mesh.capacity = math.max(MIN_CAPACITY, math.ceil(mesh.vertexCount * SLACK))
+    mesh.drawable = love.graphics.newMesh(Vertex.FORMAT, mesh.capacity, "triangles", "dynamic")
+    mesh.changedFrom, mesh.changedGeometry = 0, 1
 end
 
--- Memory of `bytes`, with anything in it.
-function take(bytes)
-    local list = pool[bytes]
-    local data = list and table.remove(list)
-    if data then
-        pooled = pooled - bytes
-        return data
+-- The vertices from the first that changed on, now of the instances of this block.
+function uploadVertices(mesh)
+    local from = mesh.changedFrom
+    local bytes = (mesh.vertexCount - from) * Vertex.SIZE
+    if bytes == 0 then
+        return
     end
-    return love.data.newByteData(bytes)
+
+    local vertices = Vertex.cast(reserve(vertexScratch, bytes))
+    local base = 0
+    for i = mesh.changedGeometry, mesh.geometryCount do
+        local geometry = mesh.geometries[i]
+        local count = geometry.count
+        ffi.copy(vertices + base, (geometry:open()), count * Vertex.SIZE)
+        for k = base, base + count - 1 do
+            vertices[k].inst = i - 1
+        end
+        base = base + count
+    end
+    mesh.drawable:setVertices(love.data.newDataView(vertexScratch.data, 0, bytes), from + 1)
+    trim(vertexScratch)
 end
 
--- Keeps memory that nothing reads any more. `data` can be nil.
-function give(data)
-    local bytes = data and data:getSize()
-    if not bytes then
-        return
+-- All of them: the map of a LÖVE Mesh can only be set whole. Those of a geometry count from its own
+-- first vertex.
+function uploadIndices(mesh)
+    local isWide = Vertex.isWide(mesh.vertexCount)
+    local bytes = mesh.indexCount * Vertex.indexSize(isWide)
+    local indices = ffi.cast(isWide and "uint32_t*" or "uint16_t*",
+        reserve(indexScratch, bytes):getFFIPointer())
+    local base, vertexBase = 0, 0
+    for i = 1, mesh.geometryCount do
+        local geometry = mesh.geometries[i]
+        local _, source = geometry:open()
+        for k = 0, geometry.indexCount - 1 do
+            indices[base + k] = source[k] + vertexBase
+        end
+        base = base + geometry.indexCount
+        vertexBase = vertexBase + geometry.count
     end
-    if pooled + bytes > POOL_LIMIT then
-        data:release() -- the collector does not count its size, and can leave it for long
-        return
+    local view = love.data.newDataView(indexScratch.data, 0, bytes)
+    mesh.drawable:setVertexMap(view, isWide and "uint32" or "uint16")
+    trim(indexScratch)
+end
+
+-- Memory of at least `bytes`, with anything in it.
+function reserve(scratch, bytes)
+    if not scratch.data or scratch.bytes < bytes then
+        if scratch.data then
+            scratch.data:release()
+        end
+        scratch.bytes = math.max(MIN_SCRATCH, bytes)
+        scratch.data = love.data.newByteData(scratch.bytes)
     end
-    local list = pool[bytes] or {}
-    pool[bytes] = list
-    list[#list + 1] = data
-    pooled = pooled + bytes
+    return scratch.data
+end
+
+function trim(scratch)
+    if scratch.bytes > MAX_SCRATCH then
+        scratch.data:release()
+        scratch.data, scratch.bytes = nil, nil
+    end
 end

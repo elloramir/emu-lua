@@ -7,3 +7,4 @@
 require("jobs.jobpool")
 require("jobs.pools")
 require("jobs.jobs")
+require("jobs.memory")

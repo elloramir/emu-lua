@@ -55,9 +55,15 @@ local geom = AVMNatives.package("flash.geom")
 
 -- The tick of the stage being played, and what moved in it and in the one before: what the renderer
 -- draws on its way from one place to the other.
+--
+-- The lists are weak, with holes where a node went away, and `count`, the last place used: a clip
+-- that nobody refers to plays until it is collected, and moves something in every tick. Kept here
+-- it would never be.
 local tick = 0
 local changes = 0 -- goes up when anything in any tree changes, and in each tick
-local moving, moved = {}, {}
+local WEAK = { __mode = "v" }
+local moving = setmetatable({ count = 0 }, WEAK)
+local moved = setmetatable({ count = 0 }, WEAK)
 
 local serial = 0 -- for the names of the nodes without one
 
@@ -101,9 +107,10 @@ function DisplayObject.nextTick()
     tick = tick + 1
     changes = changes + 1
     moving, moved = moved, moving
-    for i = #moving, 1, -1 do
+    for i = moving.count, 1, -1 do
         moving[i] = nil
     end
+    moving.count = 0
 end
 
 -- A number that is the same while nothing changes.
@@ -113,9 +120,9 @@ end
 
 -- Called at the end of it.
 function DisplayObject.settle()
-    for i = 1, #moved do
+    for i = 1, moved.count do
         local node = moved[i]
-        if node.movedAt ~= tick and node.before then
+        if node and node.movedAt ~= tick and node.before then
             node.before = nil
             node:redrawParent()
         end
@@ -132,7 +139,8 @@ function DisplayObject:setMatrix(matrix)
     if self.movedAt ~= tick and self.madeAt ~= tick then
         self.before = self.matrix
         self.movedAt = tick
-        moving[#moving + 1] = self
+        moving.count = moving.count + 1
+        moving[moving.count] = self
     end
     self.matrix = matrix
     self.turn = nil

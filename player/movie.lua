@@ -8,9 +8,10 @@ Movie = Object:extend()
 
 local rawget = rawget
 
--- parent domain -> file -> the Movie that ran alone under it.
--- FIXME: no entry ever goes away. A Movie refers to its domain, the domain to its parent and to
--- the file, and LuaJIT keeps the value of a weak key even when only the value refers to the key.
+-- parent domain -> file -> the Movie that ran alone under it. The Movies are weak too: one is
+-- shared while something of it is there, or while MovieLoader keeps it. A Movie refers to its file
+-- and to the parent domain, and LuaJIT keeps the value of a weak key even when only the value
+-- refers to the key: strong, no file would ever go away.
 local alone = setmetatable({}, { __mode = "k" })
 
 local remember, addBytecode
@@ -98,7 +99,7 @@ function remember(movie)
     local domain, file = movie.domain, movie.file
     local known = alone[domain.parent]
     if not known then
-        known = setmetatable({}, { __mode = "k" })
+        known = setmetatable({}, { __mode = "kv" })
         alone[domain.parent] = known
     end
     known[file] = movie

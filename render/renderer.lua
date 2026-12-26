@@ -211,13 +211,14 @@ function prepareNested(renderer, command, color, scale)
     love.graphics.pop()
 end
 
--- Once a draw, at its end: frees the batches of what went away or has been out of sight. One that
--- is wanted again is made again.
+-- Once a draw, at its end: frees the batches of what went away or has been out of sight, and the
+-- shapes nobody reads. One that is wanted again is made again.
 function dropOldBatches(renderer)
     renderer.frame = renderer.frame + 1
     if renderer.frame % KEPT_FRAMES ~= 0 then
         return
     end
+    Geometry.nextTurn()
     for node, batch in pairs(renderer.batches) do
         if renderer.frame - batch.seen > KEPT_FRAMES then
             batch:release()

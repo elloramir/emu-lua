@@ -48,7 +48,7 @@ varying float vSide; // 0 on the line of a stroke and in the fills, 1 on the edg
 local VERTEX_CODE = [[
 #ifdef VERTEX
 attribute vec2 aPaintCoord;
-attribute vec2 aRef; // instance, paint
+attribute vec2 aRef; // instance, paint: from 0 to 1 for 0 to 65535
 
 uniform Image instances;
 uniform vec4 fewInstances[FEW * 9]; // the same, for a batch that has only a few
@@ -108,13 +108,13 @@ void readColorMatrix(int base, bool hasMatrix) {
 }
 
 vec4 position(mat4 transform_projection, vec4 vertex_position) {
-    int instance = int(aRef.x + firstInstance + 0.5) * INSTANCE_TEXELS;
+    int instance = int(aRef.x * 65535.0 + firstInstance + 0.5) * INSTANCE_TEXELS;
     vec4 moves = fetchInstance(instance + 1);
     vec4 flags = fetchInstance(instance + 8);
     vAdded = flags.x;
     readColorMatrix(instance, flags.y > 0.5);
 
-    int paint = int(aRef.y + 0.5) * PAINT_TEXELS;
+    int paint = int(aRef.y * 65535.0 + 0.5) * PAINT_TEXELS;
     vPaint = fetchTexel(paints, paint);
     vRect = fetchTexel(paints, paint + 1);
     vPaintCoord = aPaintCoord;
@@ -128,7 +128,7 @@ vec4 position(mat4 transform_projection, vec4 vertex_position) {
     // a stroke goes to its side: half its width, at least the minimum, and half a pixel to fade in
     // (paint 0 is a color, and only the strokes of a color have a place in the paint)
     vSide = 0.0;
-    if (aRef.y < 0.5 && aPaintCoord != vec2(0.0)) {
+    if (paint == 0 && aPaintCoord != vec2(0.0)) {
         vec2 side = vec2(m.x * aPaintCoord.x + m.z * aPaintCoord.y,
                          m.y * aPaintCoord.x + m.w * aPaintCoord.y);
         float pixels = length(mat2(TransformMatrix) * side);

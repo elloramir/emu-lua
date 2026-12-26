@@ -7,12 +7,13 @@
 -- The traits of each one have two fields more than the ones of other classes:
 --   convert       what converts a value to T, nil for Vector.<*>
 --   itemDefault   what the items start as: 0 for int, null for a class, nil for Vector.<*>
+-- and the traits of T have the class of Vector.<T> in `vectorClass`, for it to go away with T.
 -- Reference: https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/Vector.html
 AVMVector = {}
 
 local NULL = AVMValues.NULL
 
-local classes = {} -- class object of T, or false for *, -> class of Vector.<T>
+local anyVector = nil -- the class of Vector.<*>
 local VectorClass -- what all of them extend
 
 local init, convertArray, nameOf
@@ -20,8 +21,13 @@ local init, convertArray, nameOf
 -- The class Vector.<T>, by the class object of T.
 function AVMVector.of(itemClass)
     local key = AVMValues.isObject(itemClass) and itemClass or false
-    if classes[key] then
-        return classes[key]
+    local itemTraits = key and AVMClass.traitsOf(key)
+    local known = anyVector
+    if key then
+        known = rawget(itemTraits, "vectorClass")
+    end
+    if known then
+        return known
     end
 
     local class = AVMClass.define({
@@ -32,11 +38,13 @@ function AVMVector.of(itemClass)
         call = convertArray,
     })
     if key then
-        local traits, itemName = AVMClass.traitsOf(class), AVMClass.traitsOf(key).name
+        local traits, itemName = AVMClass.traitsOf(class), itemTraits.name
         traits.convert = AVMClass.converterTo(itemName)
         traits.itemDefault = AVMClass.defaultOf(itemName)
+        itemTraits.vectorClass = class
+    else
+        anyVector = class
     end
-    classes[key] = class
     return class
 end
 

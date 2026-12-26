@@ -12,6 +12,10 @@ local tasksModule, requests, responses = ...
 -- love.filesystem and love.data are already there
 require("love.system")
 
+-- What a task leaves behind is let go of at its end, once it is more than this: a thread that has
+-- nothing to do would keep it, and there are many of them.
+local MOST_GARBAGE = 4 * 1024 -- KB
+
 -- kind of task -> function(task) that returns the answer; filled by the module of the pool
 Tasks = {}
 require(tasksModule)
@@ -32,6 +36,10 @@ function serve()
         end
         answer.id = task.id
         responses:push(answer)
+        task, answer = nil, nil
+        if collectgarbage("count") > MOST_GARBAGE then
+            collectgarbage()
+        end
     end
 end
 

@@ -78,7 +78,7 @@ end
 -- The geometry cut in the bands of both directions.
 function sliceOf(geometry, columns, rows)
     local out = { vertices = {}, indices = {} }
-    local vertices, indices = geometry.vertices, geometry.indices
+    local vertices, indices = geometry:open()
     for i = 0, geometry.indexCount - 1, 3 do
         local triangle = {}
         for k = 0, 2 do
@@ -198,8 +198,8 @@ function pack(out)
     if indexCount == 0 then
         return false
     end
-    local vertexData = love.data.newByteData(count * Vertex.SIZE)
-    local vertices = Vertex.cast(vertexData)
+    local data = Vertex.newData(count, out.indices)
+    local vertices = Vertex.cast(data)
     for i, point in ipairs(out.vertices) do
         local vertex = vertices[i - 1]
         vertex.x, vertex.y, vertex.u, vertex.v = point[1], point[2], point[3], point[4]
@@ -207,14 +207,5 @@ function pack(out)
         vertex.r, vertex.g = point[5] + 0.5, point[6] + 0.5
         vertex.b, vertex.a = point[7] + 0.5, point[8] + 0.5
     end
-
-    local indexData = Vertex.packIndices(out.indices)
-    return {
-        vertices = vertices,
-        count = count,
-        indices = Vertex.castIndices(indexData),
-        indexCount = indexCount,
-        vertexData = vertexData,
-        indexData = indexData,
-    }
+    return Geometry(count, indexCount, nil, data, nil)
 end

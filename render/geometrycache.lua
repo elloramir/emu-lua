@@ -3,21 +3,24 @@
 
 -- The triangles of every SWF shape, made once by the workers (GeometryBuilder) and kept while their
 -- file is alive. Asking for a shape that is not made yet starts it and gives nil: whoever drew
--- without it draws again when `version` changes.
+-- without it draws again when `version` changes. None is let go of before its file: it would be
+-- missing on the screen while it is made again. That is why they are compressed (see Geometry).
 GeometryCache = Object:extend()
 
 local PENDING = {} -- in the place of a shape a worker is making
 local WHITE = { 1, 1, 1, 1 }
 local WAIT = 0.0005 -- seconds between looks at what the workers made
+local MAX_RECTANGLES = 256
 
-local requestShape, onShape, arrived, geometryOf, globalPaints, setPaints
+local requestShape, onShape, arrived, geometryOf, globalPaints
 
 -- `atlas` is the PaintAtlas the gradients and bitmaps of the shapes go to.
 function GeometryCache:new(atlas)
     self.atlas = atlas
-    -- file -> id -> geometry, false or PENDING. Weak: the shapes go away with their file
+    -- file -> id -> Geometry, false or PENDING. Weak: the shapes go away with their file
     self.byFile = setmetatable({}, { __mode = "k" })
     self.rectangles = {} -- corners -> geometry
+    self.rectangleCount = 0
     self.version = 0 -- goes up each time a shape is made
     self.waits = setmetatable({}, { __mode = "k" }) -- file -> { left, done }, see preload
     self.isHurried = false -- shapes are made here and now: for a picture a script waits for
@@ -86,6 +89,10 @@ function GeometryCache:rectangle(x0, y0, x1, y1)
     local key = ("%.2f,%.2f,%.2f,%.2f"):format(x0, y0, x1, y1)
     local geometry = self.rectangles[key]
     if not geometry then
+        if self.rectangleCount == MAX_RECTANGLES then
+            self.rectangles, self.rectangleCount = {}, 0
+        end
+        self.rectangleCount = self.rectangleCount + 1
         geometry = self:make(Tessellator.shape({
             fills = { {
                 kind = "solid", color = WHITE,
@@ -149,20 +156,11 @@ function geometryOf(cache, file, id, answer)
         return false
     end
 
-    local vertices = Vertex.cast(answer.data)
+    local paints = nil
     if #answer.paints > 0 then
-        setPaints(vertices, answer.count, globalPaints(cache.atlas, file, answer.paints))
+        paints = globalPaints(cache.atlas, file, answer.paints)
     end
-    return {
-        vertices = vertices,
-        count = answer.count,
-        indices = Vertex.castIndices(answer.indices),
-        indexCount = answer.indexCount,
-
-        -- the pointers above do not keep the memory they point to alive: these do
-        vertexData = answer.data,
-        indexData = answer.indices,
-    }
+    return Geometry(answer.count, answer.indexCount, answer.packed, answer.data, paints)
 end
 
 -- Paint of the shape -> paint of the atlas. 0, the solid color, is the same in both.
@@ -176,10 +174,4 @@ function globalPaints(atlas, file, paints)
         end
     end
     return map
-end
-
-function setPaints(vertices, count, map)
-    for i = 0, count - 1 do
-        vertices[i].paint = map[vertices[i].paint]
-    end
 end

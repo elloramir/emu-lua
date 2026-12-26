@@ -26,7 +26,7 @@ Batch = Object:extend()
 local lastVersion = 0
 
 function Batch:new()
-    self.blocks = {} -- the first `blockCount` are in use, the rest are kept for later
+    self.blocks = {} -- `blockCount` of them; there can be more only while it is compiled
     self.blockCount = 0
     self.instances = InstanceBuffer()
     self.commands = {}
@@ -55,9 +55,9 @@ function Batch:update(node, geometry, isWhole)
     for i = 1, self.blockCount do
         self.blocks[i]:upload()
     end
-    -- a block out of use must not make the next compile split where it started
-    for i = self.blockCount + 1, #self.blocks do
-        self.blocks[i].head = nil
+    for i = #self.blocks, self.blockCount + 1, -1 do
+        self.blocks[i]:release()
+        self.blocks[i] = nil
     end
     self.isCompiled = true
     lastVersion = lastVersion + 1
@@ -86,6 +86,7 @@ function Batch:clear()
     self.blockCount = 0
     local commands, spare = self.commands, self.spareCommands
     for i = #commands, 1, -1 do
+        commands[i].node = nil
         spare[#spare + 1] = commands[i]
         commands[i] = nil
     end

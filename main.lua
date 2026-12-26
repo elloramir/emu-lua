@@ -33,6 +33,8 @@ require("player.init")
 require("flash.init")
 require("api.init")
 
+Memory.start()
+
 local stage
 local isPlaying = false -- the movie is on the stage
 local message = ""      -- what the window says until then
@@ -63,6 +65,7 @@ function love.load(args)
 end
 
 function love.update(dt)
+    Memory.update()
     Plugins.update(dt)
     if not stage then
         return

@@ -30,6 +30,13 @@ function AVMUnit:new(domain, data, method, owner, outer, decoded)
     self.caught = {} -- number of a handler -> traits of the object with its variable
 end
 
+-- Lets go of what only the compiler reads: the unit stays for as long as its code. Of what was
+-- decoded, AVMRuntime.handlerOf still asks for the handlers.
+function AVMUnit:forgetSource()
+    self.decoded = { handlers = self.decoded.handlers }
+    self.scopes, self.placeOf, self.thisNote, self.method = nil, nil, nil, nil
+end
+
 function AVMUnit:multiname(index)
     return self.data.pool.multinames[index]
 end

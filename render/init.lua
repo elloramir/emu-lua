@@ -15,6 +15,7 @@ require("render.mesh")
 
 -- from the nodes to commands, and from those to the screen
 require("render.geometrybuilder")
+require("render.geometry")
 require("render.geometrycache")
 require("render.scalegrid")
 require("render.filterpass")

@@ -8,10 +8,14 @@ MovieLoader = {}
 
 -- What a SWF starts with: as it is, with zlib and with LZMA.
 local SWF = { FWS = true, CWS = true, ZWS = true }
-local MAX_KEPT = 200 -- files kept read, for when they are asked for again
+-- The movies read last are kept, for when they are asked for again: up to so many, and so many
+-- bytes of them. The classes and the timelines of a small one take ten times its bytes.
+local MAX_MOVIES = 24
+local MAX_KEPT = 8 * 1024 * 1024
 
-local files = {} -- key -> File
-local order = {} -- keys, the oldest first
+local files = setmetatable({}, { __mode = "v" }) -- key -> File, while something uses it
+local recent = {} -- the movies that are kept, the oldest first
+local recentBytes = 0
 
 local read, keep, readPicture, onRead
 
@@ -37,7 +41,7 @@ function read(request)
     if not file then
         file = File(bytes, answer.body)
         file.key = answer.key
-        keep(file)
+        files[file.key] = file
     end
     FontBook.addFile(file)
     if not Settings.lazyShapes then
@@ -47,6 +51,7 @@ function read(request)
 
     -- the clip of the whole file is character 0
     local movie = Movie.load(file, request.domain)
+    keep(movie)
     local node = MovieClip(movie, file.root, 0)
     node.scale9Grid = nil -- a file can only give one to its sprites, not to itself
     node.class = movie:classOf(0)
@@ -54,12 +59,19 @@ function read(request)
     return { node = node, movie = movie }
 end
 
--- For when the same bytes come again.
-function keep(file)
-    files[file.key] = file
-    order[#order + 1] = file.key
-    if #order > MAX_KEPT then
-        files[table.remove(order, 1)] = nil
+-- Puts a movie at the end of the recent ones, and lets go of the oldest that do not fit.
+function keep(movie)
+    for i, other in ipairs(recent) do
+        if other == movie then
+            table.remove(recent, i)
+            recentBytes = recentBytes - #movie.file.body
+            break
+        end
+    end
+    recent[#recent + 1] = movie
+    recentBytes = recentBytes + #movie.file.body
+    while #recent > MAX_MOVIES or recentBytes > MAX_KEPT do
+        recentBytes = recentBytes - #table.remove(recent, 1).file.body
     end
 end
 

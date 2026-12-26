@@ -11,7 +11,7 @@ local place, side
 
 -- Whether x, y, in the units of the shape, is on one of its triangles.
 function Triangles.contains(geometry, x, y)
-    local vertices, indices = geometry.vertices, geometry.indices
+    local vertices, indices = geometry:open()
     for i = 0, geometry.indexCount - 1, 3 do
         local ax, ay = place(vertices[indices[i]])
         local bx, by = place(vertices[indices[i + 1]])

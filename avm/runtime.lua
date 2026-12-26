@@ -115,7 +115,7 @@ function AVMRuntime.bind(object, name)
     if type(object) ~= "table" then
         return AVMRuntime.functionOf(fn, object)
     end
-    fn = AVMClass.lazyOf[fn] or fn
+    local identity = AVMClass.lazyOf[fn] or fn
 
     local bound = rawget(object, "__bound")
     if not bound then
@@ -123,7 +123,10 @@ function AVMRuntime.bind(object, name)
         rawset(object, "__bound", bound)
     end
     local kept = bound[name]
-    if not kept or kept.__fn ~= fn then
+    if kept and kept.__fn ~= fn and (AVMClass.lazyOf[kept.__fn] or kept.__fn) ~= identity then
+        kept = nil
+    end
+    if not kept then
         kept = AVMRuntime.functionOf(fn, object)
         bound[name] = kept
     end
