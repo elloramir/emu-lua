@@ -1,8 +1,8 @@
 # Compatibility
 
-Written by `tests/scripts/generate.py`, do not edit it. 2026-12-27, 120 of 270 movies, 20 s each.
+Written by `tests/scripts/generate.py`, do not edit it. 2026-12-27, 208 of 270 movies, 20 s each.
 
-ok: 98, no load: 19, error: 1, crash: 1, missing: 1
+ok: 172, no load: 27, error: 4, missing: 3, crash: 2
 
 Only problems of the player count, not the errors a movie throws by
 itself. "ok" means that none was seen, not that the game plays or looks as it
@@ -130,3 +130,91 @@ should.
 |  | 60 Seconds Burger Run | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
 | ![](misc/5e4729c438a8.jpg) | Happy Wheels Hacked | ok | 0 | 0 | 70196 | 42117 | 138x |  |
 |  | Happy Wheels | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/a64d7adaf099.jpg) | Shop Empire | ok | 0 | 0 | 113950 | 68370 | 280x |  |
+| ![](misc/ffde720330f9.jpg) | Polynesian Princess M... | ok | 0 | 0 | 137380 | 82428 | 338x |  |
+| ![](misc/9545f325df9e.jpg) | Trollface Quest 2 | ok | 0 | 0 | 903716 | 90371 | 1065x |  |
+| ![](misc/8ea9807ce071.jpg) | VVVVVV (Demo) | ok | 0 | 0 | 2949360 | 294936 | 5799x |  |
+| ![](misc/58a850633f56.jpg) | Lovely Mermaid Girl | ok | 0 | 0 | 2418500 | 241850 | 4749x |  |
+| ![](misc/8478c573ebac.jpg) | Ace Gangster | ok | 0 | 0 | 167930 | 100758 | 329x |  |
+| ![](misc/63ede099448a.jpg) | Duck Life: Treasure Hunt | ok | 0 | 0 | 14240 | 8477 | 28x |  |
+| ![](misc/4709abf6d1d0.jpg) | Mutilate-a-Doll 2 Cry... | error | 1 | 0 | 304142 | 182485 | 299x | flash/display/bitmapdata.lua:120: att... |
+| ![](misc/69b67dd826bf.jpg) | Time Fcuk | ok | 0 | 0 | 66922 | 40153 | 131x |  |
+|  | Theme Hotel | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/bf16c6cd0091.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 131458 | 78874 | 310x |  |
+| ![](misc/46e9b1b34b3a.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 399368 | 239620 | 942x |  |
+| ![](misc/ba67f13d4ce6.jpg) | Candy Crush Saga (All... | ok | 0 | 0 | 38656 | 3865 | 38x |  |
+| ![](misc/02655bb9e05c.jpg) | Can Your Pet | ok | 0 | 0 | 213733 | 128239 | 280x |  |
+|  | moto-x3m | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
+| ![](misc/9e78a0bb2310.jpg) | Vex 3 | ok | 0 | 0 | 33656 | 20193 | 66x |  |
+| ![](misc/f1cd6f48c8fe.jpg) | Dig To China | ok | 0 | 0 | 72234 | 43271 | 142x |  |
+| ![](misc/1fe44a92c760.jpg) | Epic Battle Fantasy: ... | ok | 0 | 0 | 24636 | 14781 | 48x |  |
+| ![](misc/c2d1cd9a97fa.jpg) | American Racing | ok | 0 | 0 | 2559710 | 255971 | 5028x |  |
+| ![](misc/c08aa0e2fc9d.jpg) | Whack the Terrorist | ok | 0 | 0 | 2956780 | 295678 | 7251x |  |
+| ![](misc/61ddb08efc9d.jpg) | Scratch 2.0 | ok | 0 | 0 | 2766660 | 276666 | 6787x |  |
+| ![](misc/0b4b9251cd66.jpg) | Disgaea Beach Flash | ok | 0 | 0 | 150784 | 90470 | 296x |  |
+| ![](misc/144fa0d3ab1b.jpg) | Mario Forever Flash | ok | 0 | 0 | 668876 | 401325 | 657x |  |
+| ![](misc/96b493aaf52d.jpg) | The Amazing World of ... | ok | 0 | 0 | 48610 | 29166 | 48x |  |
+| ![](misc/18cea6f76913.jpg) | Uno (Flash Game) | ok | 0 | 0 | 6333 | 3799 | 3x |  |
+| ![](misc/42bf7d4ea8c4.jpg) | Udon Gallop Ver 1.1 \|... | ok | 0 | 0 | 619644 | 371786 | 598x |  |
+| ![](misc/4e49032464f9.jpg) | Splatter Faith Ver 2.... | ok | 0 | 0 | 81780 | 49068 | 80x |  |
+| ![](misc/cd94606cc898.jpg) | VEX 2 | ok | 0 | 0 | 7973 | 4783 | 16x |  |
+| ![](misc/8d3253441ced.jpg) | Love Tester Deluxe | ok | 0 | 0 | 780 | 443 | 2x |  |
+| ![](misc/db24ec8a6fc4.jpg) | JMKit Playsets (Old V... | ok | 0 | 0 | 278442 | 167065 | 420x |  |
+| ![](misc/68cacc730ce8.jpg) | Hard Hat Hustle - Car... | ok | 0 | 0 | 37640 | 22584 | 74x |  |
+| ![](misc/80f86d14eec6.jpg) | Duck Life: Treasure Hunt | ok | 0 | 0 | 13762 | 8174 | 27x |  |
+| ![](misc/836d551162a8.jpg) | 黒谷ヤマメのSwing by Swing | ok | 0 | 0 | 85518 | 51310 | 84x |  |
+| ![](misc/88e10fdfc20f.jpg) | The (Not-So-Scary) Maze | ok | 0 | 0 | 168920 | 101352 | 99x |  |
+| ![](misc/5aa350c4d6aa.jpg) | Ricochet Kills 2 | ok | 0 | 0 | 139808 | 83884 | 275x |  |
+| ![](misc/6fdb0265e43c.jpg) | Dead Zed 3 or: Untitl... | missing | 0 | 1 | 3408 | 2044 | 7x | flash.display.Graphics.beginBitmapFill |
+| ![](misc/a301e4937d81.jpg) | Jelly Go! | ok | 0 | 0 | 268220 | 160932 | 452x |  |
+| ![](misc/eeed1dd3644b.jpg) | 東方大問題 ～ 東方クイズFLASH Ve... | ok | 0 | 0 | 14580 | 8748 | 43x |  |
+| ![](misc/e891a8a5f12d.jpg) | VeggieTales: Veggie Drop | ok | 0 | 0 | 36400 | 21840 | 71x |  |
+| ![](misc/7dd1b4f12fdd.jpg) | VeggieTales: Veggie B... | ok | 0 | 0 | 157666 | 94599 | 310x |  |
+| ![](misc/2f94573fcbb5.jpg) | Johnny Upgrade | ok | 0 | 0 | 162806 | 97683 | 192x |  |
+| ![](misc/f5a594b7aff8.jpg) | Shopping Street | ok | 0 | 0 | 6495 | 3896 | 19x |  |
+|  | Fling a Thing Flash | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+|  | Scary Maze Games DX | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/91d5dc353147.jpg) | Shop Empire 3 | ok | 0 | 0 | 39626 | 23775 | 101x |  |
+| ![](misc/85c21b9a8c2c.jpg) | Mutilate-a-Doll 2 (old) | error | 1 | 0 | 171993 | 103195 | 169x | flash/display/bitmapdata.lua:120: att... |
+| ![](misc/86d2576cb47f.jpg) | Penalty Shootout 2012 | ok | 0 | 0 | 652502 | 391501 | 1282x |  |
+| ![](misc/194d55aab161.jpg) | Dumb Ways to Die - Ha... | ok | 0 | 0 | 2505 | 1380 | 5x |  |
+| ![](misc/e899820b3fa0.jpg) | Dream Car Racing Evo | ok | 0 | 0 | 74570 | 44742 | 146x |  |
+| ![](misc/1308f2438321.jpg) | Sesame Street - Alpha... | ok | 0 | 0 | 538142 | 322885 | 1055x |  |
+| ![](misc/2cc744eb3a20.jpg) | Diggy | ok | 0 | 0 | 40598 | 24358 | 80x |  |
+| ![](misc/54816ecac07c.jpg) | Angry Birds | error | 1 | 0 | 875318 | 525190 | 1718x | player/bytebuffer.lua:32: attempt to ... |
+|  | The Amazing World of ... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
+| ![](misc/272e6f93737f.jpg) | 60 Seconds Santa Run | ok | 0 | 0 | 347190 | 34719 | 410x |  |
+| ![](misc/5bffa3ac4827.jpg) | Scratch Converter | ok | 0 | 0 | 3538590 | 353859 | 8696x |  |
+| ![](misc/f8204a31182b.jpg) | Grand Theft Auto | ok | 0 | 0 | 1940 | 1150 | 4x |  |
+| ![](misc/99b95513aa31.jpg) | Totally Spies Clover ... | ok | 0 | 0 | 2922560 | 292256 | 5743x |  |
+| ![](misc/59a88fc2bcb3.jpg) | Cartoon Network Snowb... | ok | 0 | 0 | 467504 | 280502 | 788x |  |
+| ![](misc/67147867d2b5.jpg) | 'time fcuk' - flash g... | ok | 0 | 0 | 68986 | 41391 | 136x |  |
+| ![](misc/8906419aba37.jpg) | Sports Heads: Basketball | ok | 0 | 0 | 273720 | 164232 | 538x |  |
+| ![](misc/c0ab60faa8da.jpg) | Lovely Mermaid Ocean ... | ok | 0 | 0 | 660403 | 396241 | 1296x |  |
+| ![](misc/f20c6b88649b.jpg) | Big Trouble in Wasabi... | ok | 0 | 0 | 142773 | 85663 | 336x |  |
+| ![](misc/2cc340a57d7e.jpg) | Sports Heads: Tennis ... | ok | 0 | 0 | 87584 | 51515 | 172x |  |
+| ![](misc/7b3dc5c38f82.jpg) | BUXLE.com - Inspector... | ok | 0 | 0 | 383663 | 38366 | 753x |  |
+| ![](misc/3e41b08555e5.jpg) | Colorindo com a Turma | ok | 0 | 0 | 23620 | 14172 | 48x |  |
+| ![](misc/98c822797d9c.jpg) | はんれいですよ Ver1.2 | ok | 0 | 0 | 84864 | 50918 | 83x |  |
+| ![](misc/db7f4914f63e.jpg) | Red Ball | ok | 0 | 0 | 285806 | 171483 | 542x |  |
+| ![](misc/c50044c8401c.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 126344 | 75806 | 297x |  |
+| ![](misc/754562fbaa7c.jpg) | Freeway Fury 2 | ok | 0 | 0 | 2670034 | 267003 | 5247x |  |
+| ![](misc/114906ea3e68.jpg) | Home Sheep Home | ok | 0 | 0 | 88211 | 52926 | 173x |  |
+| ![](misc/b2dacd525bfb.jpg) | Spewer - flash game. | ok | 0 | 0 | 21412 | 12847 | 42x |  |
+|  | Wolfenstein 1-D | crash | 0 | 0 | 0 | 0 | 0x | player/bytebuffer.lua:32: attempt to ... |
+|  | Truck Loader 5 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/b1a5e8684795.jpg) | Pinkie Pie Screensave... | ok | 0 | 0 | 96576 | 57458 | 237x |  |
+|  | Theme Hotel | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/ef746dbdaaa6.jpg) | Raze | ok | 0 | 0 | 11145 | 6682 | 22x |  |
+| ![](misc/47acfc85aca2.jpg) | Monoliths Mario World 3 | ok | 0 | 0 | 190870 | 114522 | 281x |  |
+| ![](misc/90ff7fa5673d.jpg) | Dora Saves the Farm! | ok | 0 | 0 | 234112 | 140467 | 575x |  |
+| ![](misc/779969b362ce.jpg) | Sushi Cat 2 | ok | 0 | 0 | 1381 | 827 | 2x |  |
+| ![](misc/f6e8cb562fb8.jpg) | GROW Cube | ok | 0 | 0 | 175008 | 105004 | 492x |  |
+| ![](misc/8d39431e1d89.jpg) | Hero of the Rails Web... | ok | 0 | 0 | 2040 | 1224 | 4x |  |
+|  | Papas Freezeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/9638a5915bfb.jpg) | Pokémon: Black And White | ok | 0 | 0 | 188097 | 112857 | 308x |  |
+| ![](misc/0e8c51fd23f3.jpg) | Dolphin Olympics 2 Al... | ok | 0 | 0 | 582840 | 58284 | 1108x |  |
+| ![](misc/f51abee24cdb.jpg) | Angry Birds Halooween | ok | 0 | 0 | 838629 | 83862 | 1647x |  |
+| ![](misc/1cf5a65ed184.jpg) | Rotate And Roll | missing | 0 | 1 | 125794 | 75476 | 247x | flash.display.Graphics.beginBitmapFill |
+| ![](misc/3e63b2febf9b.jpg) | Arachnophilia | ok | 0 | 0 | 46155 | 12380 | 68x |  |
+| ![](misc/833b04778636.jpg) | SpongeBob SquarePants... | ok | 0 | 0 | 90854 | 54512 | 179x |  |
