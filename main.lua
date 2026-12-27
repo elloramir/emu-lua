@@ -216,6 +216,8 @@ function onMovie(result, address)
     Player.domain = movie.domain
 
     root.info = LoaderInfo.ofRoot(movie, address, parametersOf(address))
+    -- stage.loaderInfo is the one of the main movie: preloaders ask it for the bytes
+    stage.info = root.info
     isPlaying = true
     Player.show(root, stage)
     print("playing " .. address)
