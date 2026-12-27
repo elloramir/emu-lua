@@ -1,5 +1,7 @@
-<img src="emu-ico.png" alt="emu-lua icon" width="128" align="left">
+<img src="emu-ico.png" alt="emu-lua icon" width="144" align="left">
 
+<br>
+<br>
 **emu-lua**<br>
 A Flash player written in Lua.
 
