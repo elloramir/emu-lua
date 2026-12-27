@@ -33,6 +33,17 @@ Two come with the project, off by default:
 
 [tests](tests/) reads many SWF files and runs automated tests on them.
 
+## Disclaimer
+
+This project was made with LLM support. If you are against that for any reason, it is only fair to
+tell you up front.
+
+It is not a direct copy of any other project. It uses the original Flash documentation, and Ruffle as
+a reference for some of the Flash implementations, but not for rendering. The rendering uses the
+earcut algorithm plus some memory optimizations that were worked out iteratively, not copied.
+
+It is still far from Ruffle's compatibility, but we are working on it :)
+
 ## License
 
 [AGPL-3.0-only](LICENSE). Whoever distributes this program or anything based on it, or lets others
