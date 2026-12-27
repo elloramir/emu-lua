@@ -20,6 +20,13 @@ static int show_window(Display *display, Window window);
 #define SOKOL_FORCE_EGL // the same way to OpenGL with a window and without one
 #endif
 
+#ifdef __APPLE__
+// sokol_app asks for a card with acceleration. A virtual machine has none, and then macOS would give
+// an old OpenGL instead of the one it has in software: this puts a harmless wish in that place.
+#import <AppKit/AppKit.h>
+#define NSOpenGLPFAAccelerated NSOpenGLPFAClosestPolicy
+#endif
+
 #ifdef _WIN32
 #include <winsock2.h> // before windows.h, which sokol includes
 #include <windows.h>
