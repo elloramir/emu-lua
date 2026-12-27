@@ -57,8 +57,10 @@ local scrolls = {} -- id of a list -> lines above the first that is seen, nil at
 -- Where widgets go now: { id, x, y, width, isRow }
 local place
 
+local themed = nil -- the colors that were there before a window with its own
+
 local areaAt, fill, frame, write, fit, isOver, takeRow, press, isShortcut, editText
-local scrollList, listLine, menuSize
+local scrollList, listLine, menuSize, paint
 
 function Gui.beginFrame()
     font = font or love.graphics.newFont(13)
@@ -200,11 +202,14 @@ function Gui.menuItem(text, shortcut, isMarked)
 end
 
 -- A window that can be dragged. Answers false when its cross was pressed. Ends with Gui.endWindow.
-function Gui.beginWindow(title, width)
+-- `left` is where it shows the first time, the middle when nil. `theme` gives colors of its own,
+-- { window, title, frame, over, button, down, mark }, each { r, g, b, a }.
+function Gui.beginWindow(title, width, left, theme)
     local screenWidth, screenHeight = love.graphics.getDimensions()
     local window = windows[title]
     if not window then
-        window = { x = math.floor((screenWidth - width) / 2), y = 60, height = 0 }
+        local x = left or math.floor((screenWidth - width) / 2)
+        window = { x = x, y = 60, height = 0 }
         windows[title] = window
     end
     if dragged and dragged.window == window then
@@ -213,6 +218,12 @@ function Gui.beginWindow(title, width)
     -- always with something to hold
     window.x = math.max(60 - width, math.min(window.x, screenWidth - 60))
     window.y = math.max(Gui.BAR_HEIGHT, math.min(window.y, screenHeight - ROW))
+
+    if theme then
+        themed = { window = WINDOW, title = TITLE, frame = FRAME, over = FRAME_OVER,
+            button = BUTTON, down = BUTTON_DOWN, mark = MARK, buttonOver = BUTTON_OVER }
+        paint(theme)
+    end
 
     local x, y = window.x, window.y
     areas[#areas + 1] = { id = title, x = x, y = y, width = width, height = window.height }
@@ -236,6 +247,44 @@ function Gui.endWindow()
     -- it is as tall in the next frame
     place.window.height = place.y - GAP + PADDING - place.window.y
     place = nil
+    if themed then
+        paint(themed)
+        themed = nil
+    end
+end
+
+-- The next widgets, one for each share of the width, go side by side in one row.
+function Gui.columns(shares)
+    place.columns = { shares = shares, index = 1, offset = 0 }
+end
+
+-- Leaves a column, or a row, empty.
+function Gui.space()
+    takeRow()
+end
+
+-- Squares of colors, numbers as 0xRRGGBB. Answers the one that is chosen, and whether that
+-- changed just now.
+function Gui.swatches(text, colors, value)
+    local x, y, width = takeRow()
+    local labelWidth = math.floor(width * 0.3)
+    local cell = math.floor((width - labelWidth) / #colors)
+    write(TEXT, fit(text, labelWidth), x, y, ROW)
+    local hasChanged = false
+    for i, color in ipairs(colors) do
+        local cellX = x + labelWidth + (i - 1) * cell
+        local _, _, isUsed = press(text .. i, cellX, y, cell - 2)
+        if isUsed and value ~= color then
+            value, hasChanged = color, true
+        end
+        local red, green = math.floor(color / 0x10000), math.floor(color / 0x100) % 0x100
+        fill({ red / 255, green / 255, color % 0x100 / 255, 1 }, cellX, y, cell - 2, ROW)
+        if value == color then
+            love.graphics.setColor(TEXT)
+            love.graphics.rectangle("line", cellX + 1.5, y + 1.5, cell - 5, ROW - 3)
+        end
+    end
+    return value, hasChanged
 end
 
 function Gui.label(text, isFaint)
@@ -368,6 +417,11 @@ function Gui.list(id, texts, rows, selected, isFromTop)
     return pressed
 end
 
+-- Scrolls a list so that the line `index` is in the middle of its `rows`.
+function Gui.reveal(id, index, rows)
+    scrolls[id] = math.max(0, index - math.ceil(rows / 2))
+end
+
 -- Gives the keys to a text input, with all of it selected.
 function Gui.focus(id)
     focused = id
@@ -446,8 +500,27 @@ end
 -- The room for the next widget: x, y and width.
 function takeRow()
     local x, y = place.x, place.y
-    place.y = y + ROW + GAP
-    return x, y, place.width
+    local columns = place.columns
+    if not columns then
+        place.y = y + ROW + GAP
+        return x, y, place.width
+    end
+
+    local free = place.width - GAP * (#columns.shares - 1)
+    local width = math.floor(free * columns.shares[columns.index])
+    x = x + columns.offset
+    columns.index, columns.offset = columns.index + 1, columns.offset + width + GAP
+    if columns.index > #columns.shares then
+        place.columns = nil
+        place.y = y + ROW + GAP
+    end
+    return x, y, width
+end
+
+function paint(theme)
+    WINDOW, TITLE, FRAME = theme.window, theme.title, theme.frame
+    FRAME_OVER, BUTTON, BUTTON_DOWN, MARK = theme.over, theme.button, theme.down, theme.mark
+    BUTTON_OVER = theme.buttonOver or theme.down
 end
 
 -- Whether the mouse is on a widget, holds it, and was let go on it after it was pressed there.

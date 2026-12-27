@@ -54,8 +54,14 @@ end
 function methods.setDirty()
 end
 
+-- The bytes that are kept: none while there is nothing in `data`, which movies test to know whether
+-- something was saved.
 function getters.size(this)
-    return #AVMJson.stringify(this.data)
+    local written = AVMJson.stringify(this.data)
+    if written == "{}" then
+        return 0
+    end
+    return #written
 end
 
 -- An empty object when nothing was kept, or when what was kept can not be read.

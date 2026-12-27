@@ -19,15 +19,19 @@ local readTag, readElement, readAttributes, readCharacterData, addText, startsAt
 local fail, trimmed, unescape, decodeEntity
 local writeElement
 
--- The nodes at the top of a text, as a list.
-function AVMXMLText.read(source)
+-- The nodes at the top of a text, as a list. With `keepsSpaces` the texts stay as they are written,
+-- even the ones of white space only.
+function AVMXMLText.read(source, keepsSpaces)
     local top = AVMXML.newNode("element", "") -- holds them, and is thrown away
     local open = { top } -- the elements that were not closed yet, the last one being the inner
     local at = 1
     while at <= #source do
         -- the text up to the next tag
         local tag = source:find("<", at, true)
-        local between = trimmed(source:sub(at, (tag or #source + 1) - 1))
+        local between = source:sub(at, (tag or #source + 1) - 1)
+        if not keepsSpaces then
+            between = trimmed(between)
+        end
         if between ~= "" then
             addText(open[#open], unescape(between))
         end

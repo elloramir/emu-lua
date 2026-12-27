@@ -10,14 +10,17 @@ local CACHE = "cache/" -- in the save directory
 local CACHE_AGE = 30 * 24 * 60 * 60 -- seconds: an older file is asked for again
 -- what is kept, by how the address ends
 local KEPT = { swf = true, jpg = true, jpeg = true, png = true, gif = true }
-local USER_AGENT = "emu-lua/0.1"
+-- What a browser with the player sends, as sites turn away the ones they do not know. The version is
+-- the one of Capabilities (flash/system/capabilities.lua).
+local USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+local FLASH_VERSION = "32,0,0,465"
 local OK, NOT_FOUND = 200, 404 -- of HTTP, for the local files too
 local NO_ANSWER = 0
 
 Http.base = nil -- the address of the root SWF
 
 local resolve, askPlugins, readLocal, cachePathOf, isFresh, readCached
-local onLocalAnswer, onResponse, answer
+local addHeaders, onLocalAnswer, onResponse, answer
 
 -- Whether an address is http or https. It can be nil.
 function Http.isRemote(address)
@@ -67,8 +70,7 @@ function Http.request(url, options, callback, context)
     end
 
     -- or else it is asked to the net
-    options.headers = options.headers or {}
-    options.headers["User-Agent"] = USER_AGENT
+    addHeaders(options)
     Fetch.call((url:gsub(" ", "%%20")), options, onResponse, request)
     return request
 end
@@ -118,6 +120,17 @@ function askPlugins(url, options)
     end
     local found = asked.body and { code = OK, body = asked.body } or nil
     return asked.url, asked.options, found
+end
+
+-- The headers of the movie stay, with the ones the player itself adds.
+function addHeaders(options)
+    local headers = options.headers or {}
+    options.headers = headers
+    headers["User-Agent"] = USER_AGENT
+    headers["x-flash-version"] = FLASH_VERSION
+    if Http.isRemote(Http.base) then
+        headers["Referer"] = Http.base
+    end
 end
 
 -- The bytes of a file of the disk, nil when it can not be read.

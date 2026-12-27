@@ -30,9 +30,6 @@ local fileMenu, viewMenu, optionsMenu, openWindow, optionsWindow, submit, countF
 function AppMenu.start(playing)
     current = playing
     address = playing or Settings.recent[1] or ""
-    if not playing then
-        AppMenu.askAddress()
-    end
 end
 
 function AppMenu.askAddress()

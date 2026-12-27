@@ -123,7 +123,12 @@ local UI = {
     MultitouchInputMode = { NONE = "none", GESTURE = "gesture", TOUCH_POINT = "touchPoint" },
 }
 
-for _, package in ipairs({ EVENTS, UTILS, SYSTEM, FILTERS, DISPLAY, TEXT, NET, UI }) do
+-- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/xml/XMLNodeType.html
+local XML_PACKAGE = {
+    XMLNodeType = { ELEMENT_NODE = 1, TEXT_NODE = 3 },
+}
+
+for _, package in ipairs({ EVENTS, UTILS, SYSTEM, FILTERS, DISPLAY, TEXT, NET, UI, XML_PACKAGE }) do
     for name, values in pairs(package) do
         Bridge[name] = { statics = values }
     end

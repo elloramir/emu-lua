@@ -9,11 +9,11 @@ local NULL = AVMValues.NULL
 
 local HIDDEN_PREFIX = AVMValues.HIDDEN_PREFIX
 
-local iteratorOf
+local iteratorOf, namesOf
 
 -- Moves a loop over `object` one item on: the object, the position and whether there is one. The
--- position of an array is a number, one more than its index; of anything else, a list of the names
--- it had when the loop started, so that the loop can delete them.
+-- position of an array is a number, one more than its index, while it is in the indices; then, and
+-- for anything else, a list of the names it had when the loop got there, so that it can delete them.
 function AVMRuntime.nextItem(object, position)
     if object == nil or object == NULL or type(object) ~= "table" then
         return NULL, 0, false
@@ -30,7 +30,11 @@ function AVMRuntime.nextItem(object, position)
         if position <= length then
             return object, position, true
         end
-        return NULL, 0, false
+        -- and then the ones that are not indices, as in `list.name = value`
+        position = namesOf(object, traits)
+        if not position then
+            return NULL, 0, false
+        end
     end
 
     -- anything else: the next of its names that was not deleted meanwhile
@@ -82,4 +86,18 @@ function iteratorOf(object, traits)
         end
     end
     return { names = names, at = 0 }
+end
+
+-- The names of an array that are not indices, nil for none, which is the usual. `length` is a plain
+-- field of it, and what its class declares, as the `fixed` of a Vector, is not listed either.
+function namesOf(array, traits)
+    local names, kinds = nil, traits.kinds
+    for name in next, array do
+        if type(name) == "string" and name ~= "length" and not kinds[name]
+            and name:sub(1, #HIDDEN_PREFIX) ~= HIDDEN_PREFIX then
+            names = names or {}
+            names[#names + 1] = name
+        end
+    end
+    return names and { names = names, at = 0 }
 end

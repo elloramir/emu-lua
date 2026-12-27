@@ -5,7 +5,9 @@
 -- field to the next.
 Focus = { current = nil }
 
-local collectFields, isBefore
+local NULL = AVMValues.NULL
+
+local objectOf, collectFields, isBefore
 
 -- `node` can be nil, for none.
 function Focus.set(node)
@@ -20,12 +22,20 @@ function Focus.set(node)
     if TextEditing.isField(node) then
         TextEditing.enter(node)
     end
+    -- each one hears which is the other: a list stays open while the focus goes to its own items
     if old and old.script then
-        Events.fire(old.script, "FocusEvent", "focusOut", true)
+        Events.fire(old.script, "FocusEvent", "focusOut", true, { relatedObject = objectOf(node) })
     end
     if node and node.script then
-        Events.fire(node.script, "FocusEvent", "focusIn", true)
+        Events.fire(node.script, "FocusEvent", "focusIn", true, { relatedObject = objectOf(old) })
     end
+end
+
+function objectOf(node)
+    if not node then
+        return NULL
+    end
+    return Script.of(node)
 end
 
 -- The input field that the tab key goes to from `node`: `step` is 1 for the one after it and -1 for

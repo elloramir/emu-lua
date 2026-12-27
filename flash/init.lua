@@ -83,6 +83,10 @@ require("flash.net.socket")
 require("flash.net.sharedobject")
 require("flash.net.functions")
 
+-- flash.xml
+require("flash.xml.xmlnode")
+require("flash.xml.xmldocument")
+
 -- flash.ui
 require("flash.ui.keyboard")
 require("player.input.keycodes")

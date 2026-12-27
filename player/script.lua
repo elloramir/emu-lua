@@ -58,6 +58,12 @@ function Script.allocate(object, traits)
         node.isOfScript = true
     end
 
+    -- a file can link a class of one kind to a character of another, and the node is what counts:
+    -- a clip whose class extends Sprite is still a clip, but it stands still
+    if traits.kindOfNode == "container" and node.kind == "clip" then
+        node:setPlaying(false)
+    end
+
     rawset(object, "__node", node)
     node.script = object
     if isNew then
@@ -126,12 +132,6 @@ end
 
 function make(node)
     local traits = AVMClass.traitsOf(node.class or baseOf(node))
-    -- a file can link a class of one kind to a character of another, and the node is what counts:
-    -- a clip whose class extends Sprite is still a clip, but it stands still
-    if traits.kindOfNode == "container" and node.kind == "clip" then
-        node:setPlaying(false)
-    end
-
     adopted = node
     local object = AVMClass.allocate(traits)
     adopted = nil

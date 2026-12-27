@@ -157,6 +157,11 @@ function Bridge.connect()
     -- in flash/unsupported.lua
     class("flash.net", "URLStream", "EventDispatcher")
 
+    -- flash.xml
+    class("flash.xml", "XMLNode")
+    class("flash.xml", "XMLDocument", "XMLNode")
+    constants("flash.xml", "XMLNodeType")
+
     -- flash.ui
     class("flash.ui", "Keyboard")
     class("flash.ui", "Mouse")
