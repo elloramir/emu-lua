@@ -2,15 +2,15 @@
 # Copyright 2026 Elloramir.
 # SPDX-License-Identifier: AGPL-3.0-only
 
-# Builds the player, always all of it, in native/bin:
+# Builds the player in native/bin:
 #   emulua       the program, with LuaJIT inside: it runs data/main.lua (emulua.exe on Windows)
 #   emucore.so   the window, the drawing, the sound and the network (emucore.dll on Windows)
 #   data/        a copy of the Lua code
 #   emu.ico      the icon of the window
 #
-#   ./build.sh                  only builds
-#   ./build.sh --run [address]  and opens it, with the url or the path of a swf
-#   ./build.sh --pack           and leaves in native/dist a folder to give away, and its .tar.gz
+#   ./build.sh                  builds
+#   ./build.sh --run [address]  opens what was built, with the url or the path of a swf
+#   ./build.sh --pack           builds, and leaves in native/dist a folder to give, and its .tar.gz
 #
 # It needs a C compiler and make, and on each system:
 #   Linux     the headers of X11, Xi, Xcursor, EGL, OpenGL and PulseAudio
@@ -140,8 +140,8 @@ case ${1:-} in
         ;;
     --run)
         shift
-        build
         built=$(pwd)/$bin/$program
+        [ -x "$built" ] || { echo "build it first, with ./build.sh" >&2; exit 1; }
         cd "$started_in" # the address can be a path from there
         exec "$built" "$@"
         ;;
