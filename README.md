@@ -2,7 +2,7 @@
 
 ### emu-lua
 
-An experimental Flash (AVM2) player written in Lua on top of LÖVE.
+<sub>An experimental Flash (AVM2) player written in Lua on top of LÖVE.</sub>
 
 <br clear="left">
 
