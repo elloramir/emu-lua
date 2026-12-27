@@ -20,13 +20,7 @@ text: that includes a password, if you ask the movie to remember it.
 
 ## Tests
 
-The [tests](tests/) folder boots many movies offscreen, clicks all over them and
-reports what the player did wrong. The last result is in
-[tests/README.md](tests/README.md).
-
-    python3 tests/scripts/generate.py
-
-The movies go in `tests/swfs`, which is not in the repository.
+[tests](tests/) reads many SWF files and runs automated tests on them.
 
 ## Plugins
 
