@@ -1,8 +1,8 @@
 # Compatibility
 
-Written by `tests/scripts/generate.py`, do not edit it. 2026-12-27, 208 of 270 movies, 20 s each.
+Written by `tests/scripts/generate.py`, do not edit it. 2026-12-27, 270 of 270 movies, 20 s each.
 
-ok: 172, no load: 27, error: 4, missing: 3, crash: 2
+ok: 224, no load: 37, error: 4, missing: 3, crash: 2
 
 Only problems of the player count, not the errors a movie throws by
 itself. "ok" means that none was seen, not that the game plays or looks as it
@@ -218,3 +218,65 @@ should.
 | ![](misc/1cf5a65ed184.jpg) | Rotate And Roll | missing | 0 | 1 | 125794 | 75476 | 247x | flash.display.Graphics.beginBitmapFill |
 | ![](misc/3e63b2febf9b.jpg) | Arachnophilia | ok | 0 | 0 | 46155 | 12380 | 68x |  |
 | ![](misc/833b04778636.jpg) | SpongeBob SquarePants... | ok | 0 | 0 | 90854 | 54512 | 179x |  |
+| ![](misc/b75dcbd72a6d.jpg) | Interactive Buddy 2 P... | ok | 0 | 0 | 251330 | 150798 | 247x |  |
+| ![](misc/fe3781741f7a.jpg) | Holmenkollen Ski Jump 2 | ok | 0 | 0 | 395976 | 237585 | 933x |  |
+|  | Downhill Snowboard | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/af5b265d56eb.jpg) | Sugar, Sugar | ok | 0 | 0 | 155568 | 93340 | 305x |  |
+| ![](misc/8ad60e696925.jpg) | Turma da Mônica e Ved... | ok | 0 | 0 | 156368 | 93820 | 307x |  |
+|  | Run 2 SWF | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/ba7d5038b4ff.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 54452 | 32671 | 128x |  |
+| ![](misc/c19245677faf.jpg) | Epic Battle Fantasy 3... | ok | 0 | 0 | 86138 | 51682 | 169x |  |
+| ![](misc/9c70d27d4cb3.jpg) | Cat Mario 4399 | ok | 0 | 0 | 567740 | 340644 | 1395x |  |
+|  | Applebloom Puppet Rig... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/3c48f30ccd32.jpg) | Unreal Flash 3 | ok | 0 | 0 | 57536 | 34521 | 113x |  |
+| ![](misc/fd48299a6cc4.jpg) | Super Mario Deluxe (F... | ok | 0 | 0 | 2663940 | 266394 | 2660x |  |
+|  | bloons-td4-expansion | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/4be1eb419cf7.jpg) | VeggieTales: Fill-a-T... | ok | 0 | 0 | 2427850 | 242785 | 4770x |  |
+| ![](misc/9ca20daf53e5.jpg) | 2 | ok | 0 | 0 | 460610 | 276366 | 1132x |  |
+|  | Get On Top Flash Game | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
+| ![](misc/99d598e4822c.jpg) | Pizza City | ok | 0 | 0 | 533594 | 320156 | 524x |  |
+| ![](misc/8c2f0fc2f18c.jpg) | やまめすいんぐ Ver 1.4 | ok | 0 | 0 | 558790 | 335274 | 548x |  |
+| ![](misc/8eea83bc2e76.jpg) | Bubble Tanks 3 | ok | 0 | 0 | 395365 | 237218 | 465x |  |
+| ![](misc/73a65599c47b.jpg) | Truck Loader | ok | 0 | 0 | 13432 | 8059 | 33x |  |
+| ![](misc/b85fa46b4d9f.jpg) | Fanboy & Chum Chum: C... | ok | 0 | 0 | 2279540 | 227954 | 4329x |  |
+| ![](misc/2add3e524a23.jpg) | Fireboy & Watergirl i... | ok | 0 | 0 | 143127 | 85875 | 337x |  |
+| ![](misc/3161676b22f4.jpg) | Home Sheep Home | ok | 0 | 0 | 93772 | 56263 | 184x |  |
+| ![](misc/94e0b017ed49.jpg) | Splitter | ok | 0 | 0 | 2971020 | 297102 | 4378x |  |
+| ![](misc/52030742df16.jpg) | Siegius | ok | 0 | 0 | 1596 | 957 | 3x |  |
+| ![](misc/984c0b3bb1dc.jpg) | Diner City | ok | 0 | 0 | 5512 | 3307 | 14x |  |
+| ![](misc/c50c2664e63c.jpg) | My new town | ok | 0 | 0 | 19939 | 11962 | 39x |  |
+| ![](misc/9611794635f5.jpg) | Office Slacking 14 | ok | 0 | 0 | 2534740 | 253474 | 5974x |  |
+| ![](misc/e2635f5956cf.jpg) | Sports Heads: Volleyball | ok | 0 | 0 | 264050 | 158430 | 518x |  |
+| ![](misc/1e6a1f20f458.jpg) | Ragdoll Cannon 2 | ok | 0 | 0 | 318906 | 191343 | 627x |  |
+|  | Earn To Die Part 2 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/94aa85297278.jpg) | Super Tofu Boy | ok | 0 | 0 | 155750 | 93450 | 191x |  |
+| ![](misc/3cf44af420b2.jpg) | Spite Cannon | ok | 0 | 0 | 2319 | 1390 | 5x |  |
+| ![](misc/680862d83cfd.jpg) | Sugar, Sugar 2 | ok | 0 | 0 | 163270 | 97962 | 321x |  |
+|  | Run\_1 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/a731801ecec3.jpg) | Ben 10 Alien Swarm: S... | ok | 0 | 0 | 149601 | 89760 | 147x |  |
+| ![](misc/bf247efbc2cd.jpg) | Hamtaro OC Maker (Flash) | ok | 0 | 0 | 1401 | 836 | 7x |  |
+| ![](misc/fb9011e8ea25.jpg) | A Small Car | ok | 0 | 0 | 1526680 | 152668 | 2901x |  |
+| ![](misc/4058993f3683.jpg) | Shop Empire Galaxy | ok | 0 | 0 | 36965 | 22178 | 91x |  |
+| ![](misc/7ebead24f840.jpg) | Winx club Flora dress up | ok | 0 | 0 | 2895510 | 289551 | 5690x |  |
+| ![](misc/c95ee725d5c0.jpg) | Dream Tower | ok | 0 | 0 | 348608 | 209164 | 686x |  |
+| ![](misc/8b6d038f1a37.jpg) | My Little Pony: Eques... | ok | 0 | 0 | 136846 | 82107 | 336x |  |
+| ![](misc/064d0cfb9c7c.jpg) | Super Stacker | ok | 0 | 0 | 2365540 | 236554 | 4638x |  |
+| ![](misc/4d8a9aa8be72.jpg) | Choo Choons! Toy Trai... | ok | 0 | 0 | 276692 | 166015 | 543x |  |
+| ![](misc/3592949c7e17.jpg) | Pyongyang Racer | ok | 0 | 0 | 2296281 | 229628 | 6773x |  |
+| ![](misc/541fd287381f.jpg) | Scratch 2.0 | ok | 0 | 0 | 2320659 | 232065 | 3423x |  |
+| ![](misc/eab59d367693.jpg) | VeggieTales: Tilt-a-Pea | ok | 0 | 0 | 632500 | 379500 | 1244x |  |
+| ![](misc/28358188ee66.jpg) | btd5 flash | ok | 0 | 0 | 30870 | 18522 | 61x |  |
+| ![](misc/38156f6a3231.jpg) | Halloween House Party | ok | 0 | 0 | 28568 | 17140 | 56x |  |
+| ![](misc/ccf631427ff6.jpg) | Freeway Fury | ok | 0 | 0 | 3181520 | 318152 | 6244x |  |
+| ![](misc/b1b080ad82fb.jpg) | kawairun | ok | 0 | 0 | 178902 | 107341 | 351x |  |
+| ![](misc/af8870b89960.jpg) | Snail Bob 1 | ok | 0 | 0 | 2841290 | 284129 | 4179x |  |
+| ![](misc/659e075137f9.jpg) | Cover Orange | ok | 0 | 0 | 4497 | 2685 | 7x |  |
+|  | Correndo com a Mônica | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/2fcd133728dc.jpg) | Turma da Mônica e Ved... | ok | 0 | 0 | 144574 | 86744 | 284x |  |
+|  | papa's pancakeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/a0d5e5140a92.jpg) | Blind Fooled | ok | 0 | 0 | 267598 | 160558 | 526x |  |
+| ![](misc/a9c418ca4aec.jpg) | Clover Dress Up | ok | 0 | 0 | 23373 | 14023 | 57x |  |
+| ![](misc/7d8cc2c0e8e6.jpg) | Scratch 2.0 | ok | 0 | 0 | 2661710 | 266171 | 6532x |  |
+|  | papasburgeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
+| ![](misc/3b7778082938.jpg) | Megaton Punch | ok | 0 | 0 | 55394 | 33236 | 54x |  |
+| ![](misc/873e8ddd7e62.jpg) | SuperMechs | ok | 0 | 0 | 153160 | 91896 | 301x |  |
