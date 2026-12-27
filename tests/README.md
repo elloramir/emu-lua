@@ -2,281 +2,282 @@
 
 Written by `tests/scripts/generate.py`, do not edit it. 2026-12-27, 270 of 270 movies, 20 s each.
 
-ok: 224, no load: 37, error: 4, missing: 3, crash: 2
+stuck: 141, runs: 82, no load: 37, error: 6, crash: 2, missing: 2
 
-Only problems of the player count, not the errors a movie throws by
-itself. "ok" means that none was seen, not that the game plays or looks as it
-should.
+"stuck" is a movie that showed almost nothing new after being
+clicked all over, as one that does not leave its preloader; its problem is then
+the error it threw the most. "runs" means that it did get somewhere, not that
+the game plays or looks as it should.
 
 | | Game | Status | Err | Miss | Frames | Clicks | Speed | First problem |
 |---|---|---|--:|--:|--:|--:|--:|---|
-| ![](misc/ff0b20898266.jpg) | Mutilate-a-Doll 2 | error | 1 | 0 | 174815 | 104888 | 171x | flash/display/bitmapdata.lua:120: att... |
-| ![](misc/26aad070c907.jpg) | Reimu's Donation Box ... | ok | 0 | 0 | 84617 | 50769 | 166x |  |
-| ![](misc/8d1c781b0fd8.jpg) | Talking Tom Cat 2 (Fl... | ok | 0 | 0 | 318541 | 191124 | 587x |  |
-| ![](misc/dbc0c6a02360.jpg) | Angry Birds Online | ok | 0 | 0 | 19496 | 11697 | 36x |  |
+| ![](misc/ff0b20898266.jpg) | Mutilate-a-Doll 2 | error | 1 | 0 | 1505457 | 150545 | 1480x | flash/display/bitmapdata.lua:120: attempt to index local 'from' (a nil value) |
+| ![](misc/26aad070c907.jpg) | Reimu's Donation Box ... | runs | 0 | 0 | 75186 | 45111 | 148x |  |
+| ![](misc/8d1c781b0fd8.jpg) | Talking Tom Cat 2 (Fl... | stuck | 0 | 0 | 338725 | 203234 | 623x |  |
+| ![](misc/dbc0c6a02360.jpg) | Angry Birds Online | stuck | 0 | 0 | 18990 | 11394 | 35x |  |
 |  | Happy Wheels flash or... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/40148d8f6f4b.jpg) | Sports Heads: Footbal... | ok | 0 | 0 | 559370 | 335622 | 1099x |  |
-| ![](misc/9e50a10952fd.jpg) | Pony Creator Full Ver... | ok | 0 | 0 | 351186 | 210711 | 862x |  |
+| ![](misc/40148d8f6f4b.jpg) | Sports Heads: Footbal... | stuck | 0 | 0 | 530360 | 318216 | 1041x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/9e50a10952fd.jpg) | Pony Creator Full Ver... | runs | 0 | 0 | 357692 | 214615 | 879x |  |
 |  | Papa's freezeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/554fe89a1377.jpg) | Cirno's Ramune Burst ... | ok | 0 | 0 | 38854 | 23311 | 38x |  |
-| ![](misc/78171d19fe20.jpg) | Smoothie Operator | ok | 0 | 0 | 15746 | 9447 | 31x |  |
-| ![](misc/143096a58eb3.jpg) | 魔理沙のぐるぐる魔砲陣 | ok | 0 | 0 | 18262 | 10957 | 18x |  |
-| ![](misc/b02249d9c0f5.jpg) | Big Time Butter Baron | ok | 0 | 0 | 188160 | 18816 | 185x |  |
-| ![](misc/969fd232d564.jpg) | Fireboy & Watergirl T... | ok | 0 | 0 | 55106 | 33063 | 130x |  |
-| ![](misc/9249740de4ad.jpg) | Super Why: The Power ... | ok | 0 | 0 | 38596 | 23157 | 76x |  |
-| ![](misc/20a01c78515a.jpg) | Tom Loves Angela (Fla... | ok | 0 | 0 | 2807590 | 280759 | 5167x |  |
-| ![](misc/1ec72b075b19.jpg) | Cactus Mccoy | ok | 0 | 0 | 189164 | 113498 | 372x |  |
-| ![](misc/08461ac505c4.jpg) | Red Ball Platformer | ok | 0 | 0 | 280480 | 168288 | 533x |  |
-|  | Plants vs. Zombies | crash | 0 | 0 | 0 | 0 | 0x | player/bytebuffer.lua:32: attempt to ... |
-| ![](misc/4464a6faa19e.jpg) | Sonic Boom Amy Rose D... | ok | 0 | 0 | 3125010 | 312501 | 6133x |  |
-| ![](misc/c5f066df3b74.jpg) | Dick Gumshoe’s Night ... | ok | 0 | 0 | 3010542 | 301054 | 5911x |  |
-| ![](misc/18878485ff20.jpg) | QWOP | ok | 0 | 0 | 9538 | 5722 | 19x |  |
-| ![](misc/c15573250768.jpg) | GrindCraft | ok | 0 | 0 | 2885300 | 288530 | 7076x |  |
-| ![](misc/e9bd52276f25.jpg) | Mario Forever Flash | ok | 0 | 0 | 668264 | 400958 | 657x |  |
-| ![](misc/90a86fceeeac.jpg) | Bad Piggies Online 20... | ok | 0 | 0 | 76100 | 45660 | 75x |  |
-| ![](misc/6e3b17104e3a.jpg) | Red Ball 4: Volume 1 | ok | 0 | 0 | 105130 | 63078 | 206x |  |
-| ![](misc/f059bc51ae94.jpg) | Resort Empire | ok | 0 | 0 | 149218 | 89530 | 382x |  |
-| ![](misc/96d53bbef47d.jpg) | Learn to Fly Idle | ok | 0 | 0 | 44623 | 26773 | 82x |  |
-| ![](misc/70344ce42426.jpg) | Red Ball 2: The King | ok | 0 | 0 | 9640 | 5784 | 19x |  |
-| ![](misc/5ee7f635313f.jpg) | Terrific Spongebob Darts | ok | 0 | 0 | 196988 | 118192 | 387x |  |
-| ![](misc/a521eaa56b37.jpg) | snoring wild west | ok | 0 | 0 | 50662 | 30397 | 99x |  |
-| ![](misc/be4b8e72c05e.jpg) | Don't Shit Your Pants | ok | 0 | 0 | 243536 | 146121 | 597x |  |
-| ![](misc/bd94f06c738e.jpg) | Trollface Quest | ok | 0 | 0 | 2657921 | 265792 | 3130x |  |
-|  | Mario Take A Shower | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
-| ![](misc/7502a70cb488.jpg) | Big and Small House | ok | 0 | 0 | 126860 | 76116 | 287x |  |
-| ![](misc/234bec94db56.jpg) | Papa's Pancakeria | ok | 0 | 0 | 158671 | 95202 | 311x |  |
-| ![](misc/2e10dc5bffe1.jpg) | stark-tower-defense | ok | 0 | 0 | 180750 | 108450 | 344x |  |
+| ![](misc/554fe89a1377.jpg) | Cirno's Ramune Burst ... | runs | 0 | 0 | 35315 | 21187 | 35x |  |
+| ![](misc/78171d19fe20.jpg) | Smoothie Operator | stuck | 0 | 0 | 16280 | 9768 | 32x | 1x ReferenceError: Error #1065: Variable Video is not defined. |
+| ![](misc/143096a58eb3.jpg) | 魔理沙のぐるぐる魔砲陣 | runs | 0 | 0 | 17417 | 10449 | 17x |  |
+| ![](misc/b02249d9c0f5.jpg) | Big Time Butter Baron | stuck | 0 | 0 | 182575 | 18257 | 179x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (height) |
+| ![](misc/969fd232d564.jpg) | Fireboy & Watergirl T... | runs | 0 | 0 | 2654 | 1586 | 6x |  |
+| ![](misc/9249740de4ad.jpg) | Super Why: The Power ... | runs | 0 | 0 | 32450 | 19470 | 64x |  |
+| ![](misc/20a01c78515a.jpg) | Tom Loves Angela (Fla... | stuck | 0 | 0 | 2338910 | 233891 | 4310x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/1ec72b075b19.jpg) | Cactus Mccoy | stuck | 0 | 0 | 173424 | 104054 | 340x |  |
+| ![](misc/08461ac505c4.jpg) | Red Ball Platformer | stuck | 0 | 0 | 260990 | 156594 | 496x |  |
+|  | Plants vs. Zombies | crash | 0 | 0 | 0 | 0 | 0x | player/bytebuffer.lua:32: attempt to perform arithmetic on field 'bytes' (a nil value) |
+| ![](misc/4464a6faa19e.jpg) | Sonic Boom Amy Rose D... | stuck | 0 | 0 | 2751690 | 275169 | 5404x | 1x TypeError: Error #1006: value is not a function. |
+| ![](misc/c5f066df3b74.jpg) | Dick Gumshoe’s Night ... | stuck | 0 | 0 | 3051791 | 305179 | 5996x | 1x IOError: Error #2058: There was an error decompressing the data. |
+| ![](misc/18878485ff20.jpg) | QWOP | runs | 0 | 0 | 9041 | 5424 | 18x |  |
+| ![](misc/c15573250768.jpg) | GrindCraft | stuck | 0 | 0 | 2746942 | 274694 | 6742x |  |
+| ![](misc/e9bd52276f25.jpg) | Mario Forever Flash | stuck | 0 | 0 | 653840 | 392304 | 642x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/90a86fceeeac.jpg) | Bad Piggies Online 20... | stuck | 0 | 0 | 73634 | 44180 | 72x |  |
+| ![](misc/6e3b17104e3a.jpg) | Red Ball 4: Volume 1 | stuck | 0 | 0 | 102490 | 61494 | 201x |  |
+| ![](misc/f059bc51ae94.jpg) | Resort Empire | runs | 0 | 0 | 130172 | 78103 | 334x |  |
+| ![](misc/96d53bbef47d.jpg) | Learn to Fly Idle | stuck | 0 | 0 | 30271 | 18162 | 56x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/70344ce42426.jpg) | Red Ball 2: The King | runs | 0 | 0 | 4174 | 2504 | 8x |  |
+| ![](misc/5ee7f635313f.jpg) | Terrific Spongebob Darts | stuck | 0 | 0 | 194372 | 116623 | 381x |  |
+| ![](misc/a521eaa56b37.jpg) | snoring wild west | stuck | 0 | 0 | 43360 | 26016 | 85x | 311x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/be4b8e72c05e.jpg) | Don't Shit Your Pants | stuck | 0 | 0 | 248118 | 148870 | 610x |  |
+| ![](misc/bd94f06c738e.jpg) | Trollface Quest | stuck | 0 | 0 | 152720 | 91632 | 180x |  |
+|  | Mario Take A Shower | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-lua/tests/swfs/mario-take-a-shower.swf: jobs/tasks/compute.lua:36: Could not decompress zlib/gzip-compressed data. |
+| ![](misc/7502a70cb488.jpg) | Big and Small House | stuck | 0 | 0 | 129220 | 77532 | 293x |  |
+| ![](misc/234bec94db56.jpg) | Papa's Pancakeria | stuck | 0 | 0 | 144630 | 86778 | 284x |  |
+| ![](misc/2e10dc5bffe1.jpg) | stark-tower-defense | stuck | 0 | 0 | 183370 | 110022 | 349x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
 |  | The Lingo Show - Big ... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/c6abf342d199.jpg) | Bad Ice Cream | ok | 0 | 0 | 14104 | 8462 | 28x |  |
-| ![](misc/789ee8946b12.jpg) | Sushi Roll Nightmare ... | ok | 0 | 0 | 148760 | 89256 | 274x |  |
-| ![](misc/4f40752f6b5f.jpg) | Jacksmith Flash | ok | 0 | 0 | 166418 | 99850 | 327x |  |
+| ![](misc/c6abf342d199.jpg) | Bad Ice Cream | stuck | 0 | 0 | 15714 | 9428 | 31x |  |
+| ![](misc/789ee8946b12.jpg) | Sushi Roll Nightmare ... | runs | 0 | 0 | 87106 | 52263 | 160x |  |
+| ![](misc/4f40752f6b5f.jpg) | Jacksmith Flash | stuck | 0 | 0 | 158830 | 95298 | 312x |  |
 |  | lightbot hour of code | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/5beb7acd742c.jpg) | Pou Back Home | missing | 0 | 1 | 147057 | 88233 | 289x | setter \>L.inverted |
+| ![](misc/5beb7acd742c.jpg) | Pou Back Home | missing | 0 | 1 | 154668 | 92800 | 304x | setter \>L.inverted |
 |  | Earn to Die | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/13d1dedfec08.jpg) | Bad Ice Cream | ok | 0 | 0 | 10565 | 6332 | 21x |  |
+| ![](misc/13d1dedfec08.jpg) | Bad Ice Cream | runs | 0 | 0 | 11512 | 6894 | 23x |  |
 |  | Earn To Die Original ... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/ab14adbc11b0.jpg) | Gorillaz Plastic Beach | ok | 0 | 0 | 100365 | 60218 | 227x |  |
-| ![](misc/fbb8775c69a6.jpg) | Home Sheep Home | ok | 0 | 0 | 91998 | 55198 | 181x |  |
+| ![](misc/ab14adbc11b0.jpg) | Gorillaz Plastic Beach | runs | 0 | 0 | 3817 | 2289 | 9x |  |
+| ![](misc/fbb8775c69a6.jpg) | Home Sheep Home | stuck | 0 | 0 | 90469 | 54280 | 177x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
 |  | Happy Wheels (Trial) | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/e359674adf4f.jpg) | super-smash-flash-2 | ok | 0 | 0 | 2998790 | 299879 | 5883x |  |
-| ![](misc/fd2b7ae02c68.jpg) | JMKit Playsets | ok | 0 | 0 | 218010 | 130806 | 313x |  |
+| ![](misc/e359674adf4f.jpg) | super-smash-flash-2 | stuck | 0 | 0 | 2791972 | 279197 | 5484x | 1x SyntaxError: Error #1132: Invalid JSON parse input. |
+| ![](misc/fd2b7ae02c68.jpg) | JMKit Playsets | stuck | 0 | 0 | 210902 | 126541 | 303x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (name) |
 |  | Run 2 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/6b4a3e4f3c73.jpg) | The World's Hardest G... | ok | 0 | 0 | 6226 | 3735 | 12x |  |
-| ![](misc/f7694e515ad8.jpg) | Candy Crush V 1 | ok | 0 | 0 | 42148 | 4214 | 41x |  |
-| ![](misc/f0bfea51838f.jpg) | Mutilate-a-Doll 2 Win... | ok | 0 | 0 | 302812 | 181687 | 297x |  |
-| ![](misc/ab290da33ab2.jpg) | Whack Your Boss 2: Fa... | ok | 0 | 0 | 82040 | 49224 | 402x |  |
-| ![](misc/820fd5ee2b35.jpg) | Bad Piggies Fash vers... | ok | 0 | 0 | 2563581 | 256358 | 5033x |  |
-| ![](misc/5afc16e82c41.jpg) | Red Ball | ok | 0 | 0 | 47362 | 28383 | 90x |  |
-| ![](misc/7cf3da80121c.jpg) | Hopping Tenshi Ver 1.... | ok | 0 | 0 | 73593 | 44155 | 72x |  |
+| ![](misc/6b4a3e4f3c73.jpg) | The World's Hardest G... | runs | 0 | 0 | 5356 | 3213 | 11x |  |
+| ![](misc/f7694e515ad8.jpg) | Candy Crush V 1 | stuck | 0 | 0 | 41870 | 4187 | 41x | 80803x ReferenceError: Error #1065: Variable Matrix3D is not defined. |
+| ![](misc/f0bfea51838f.jpg) | Mutilate-a-Doll 2 Win... | stuck | 0 | 0 | 306852 | 184111 | 302x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (silent) |
+| ![](misc/ab290da33ab2.jpg) | Whack Your Boss 2: Fa... | runs | 0 | 0 | 17656 | 10593 | 87x |  |
+| ![](misc/820fd5ee2b35.jpg) | Bad Piggies Fash vers... | stuck | 0 | 0 | 2228020 | 222802 | 4377x |  |
+| ![](misc/5afc16e82c41.jpg) | Red Ball | runs | 0 | 0 | 45072 | 27010 | 86x |  |
+| ![](misc/7cf3da80121c.jpg) | Hopping Tenshi Ver 1.... | runs | 0 | 0 | 72462 | 43477 | 71x |  |
 |  | Angry Birds HD 3.0 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/b211a2dbfe5c.jpg) | Shop Empire 2 | ok | 0 | 0 | 115392 | 69235 | 283x |  |
-| ![](misc/98fdb0e1dfa2.jpg) | Fla-Fla Flan \| ふらふらフラン | ok | 0 | 0 | 63956 | 38373 | 157x |  |
-| ![](misc/a588726aeb39.jpg) | The World's Hardest G... | ok | 0 | 0 | 33968 | 20380 | 67x |  |
-| ![](misc/d128dbc4539f.jpg) | Handless Millionair | ok | 0 | 0 | 125528 | 75316 | 123x |  |
-| ![](misc/518d9d5f61bd.jpg) | Night Rider Turbo - F... | ok | 0 | 0 | 517978 | 310786 | 509x |  |
+| ![](misc/b211a2dbfe5c.jpg) | Shop Empire 2 | runs | 0 | 0 | 114624 | 68774 | 281x |  |
+| ![](misc/98fdb0e1dfa2.jpg) | Fla-Fla Flan \| ふらふらフラン | stuck | 0 | 0 | 63440 | 38064 | 156x |  |
+| ![](misc/a588726aeb39.jpg) | The World's Hardest G... | runs | 0 | 0 | 34450 | 20670 | 68x |  |
+| ![](misc/d128dbc4539f.jpg) | Handless Millionair | runs | 0 | 0 | 123682 | 74209 | 122x |  |
+| ![](misc/518d9d5f61bd.jpg) | Night Rider Turbo - F... | stuck | 0 | 0 | 492594 | 295556 | 484x | 1x Error: Invalid source image. |
 |  | Earn to Die 2012 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/9a248429cdcc.jpg) | Stupidella | ok | 0 | 0 | 2607092 | 260709 | 3068x |  |
-| ![](misc/c1ad3326adaa.jpg) | Papa Louie 2 | ok | 0 | 0 | 163618 | 98170 | 322x |  |
-| ![](misc/79d221e8fdf0.jpg) | Bad Ice Cream 3 | ok | 0 | 0 | 131847 | 79107 | 259x |  |
-| ![](misc/4a39a397e9d1.jpg) | Papa's Cupcakeria | ok | 0 | 0 | 156064 | 93638 | 306x |  |
-| ![](misc/bc8877b5b2be.jpg) | Annoying Orange: Esca... | ok | 0 | 0 | 386594 | 231956 | 570x |  |
-| ![](misc/77976c36ebf2.jpg) | Cactus Mccoy 2 | ok | 0 | 0 | 169770 | 101862 | 333x |  |
-| ![](misc/cc6d98e6c150.jpg) | unfair-mario | ok | 0 | 0 | 304804 | 182882 | 748x |  |
-| ![](misc/3b85cf9e64f7.jpg) | Papa's Wingeria | ok | 0 | 0 | 160660 | 96396 | 315x |  |
-| ![](misc/7b6aa637839d.jpg) | Angry Birds HD Hallow... | ok | 0 | 0 | 2619894 | 261989 | 5143x |  |
-| ![](misc/acecac1c442e.jpg) | Bejeweled Twist (Flas... | ok | 0 | 0 | 2454060 | 245406 | 4813x |  |
-| ![](misc/490b2a20a0ee.jpg) | Freeze Dance Party | ok | 0 | 0 | 12056 | 7233 | 24x |  |
-| ![](misc/eb2f66578a2e.jpg) | Bloons Tower Defense 3 | ok | 0 | 0 | 25576 | 15236 | 38x |  |
-| ![](misc/a19422250d55.jpg) | Adventure Ponies | ok | 0 | 0 | 189552 | 113731 | 373x |  |
-| ![](misc/eac4d70efb05.jpg) | Sonic Boom Sticks The... | ok | 0 | 0 | 3200950 | 320095 | 6289x |  |
+| ![](misc/9a248429cdcc.jpg) | Stupidella | stuck | 0 | 0 | 295300 | 177180 | 348x |  |
+| ![](misc/c1ad3326adaa.jpg) | Papa Louie 2 | stuck | 0 | 0 | 172001 | 103200 | 338x |  |
+| ![](misc/79d221e8fdf0.jpg) | Bad Ice Cream 3 | stuck | 0 | 0 | 168720 | 101232 | 332x | 10149x TypeError: Error #1009: Cannot access a property or method of a null object reference. (dispatchEvent) |
+| ![](misc/4a39a397e9d1.jpg) | Papa's Cupcakeria | stuck | 0 | 0 | 165552 | 99331 | 325x |  |
+| ![](misc/bc8877b5b2be.jpg) | Annoying Orange: Esca... | stuck | 0 | 0 | 321010 | 192606 | 473x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/77976c36ebf2.jpg) | Cactus Mccoy 2 | stuck | 0 | 0 | 156412 | 93847 | 308x |  |
+| ![](misc/cc6d98e6c150.jpg) | unfair-mario | stuck | 0 | 0 | 309612 | 185767 | 761x |  |
+| ![](misc/3b85cf9e64f7.jpg) | Papa's Wingeria | stuck | 0 | 0 | 148826 | 89295 | 292x |  |
+| ![](misc/7b6aa637839d.jpg) | Angry Birds HD Hallow... | stuck | 0 | 0 | 2609720 | 260972 | 5129x |  |
+| ![](misc/acecac1c442e.jpg) | Bejeweled Twist (Flas... | stuck | 0 | 0 | 2299070 | 229907 | 4516x | 1x ReferenceError: Error #1065: Variable ConvolutionFilter is not defined. |
+| ![](misc/490b2a20a0ee.jpg) | Freeze Dance Party | stuck | 0 | 0 | 16262 | 9757 | 32x | 2x ReferenceError: Error #1065: Variable Video is not defined. |
+| ![](misc/eb2f66578a2e.jpg) | Bloons Tower Defense 3 | runs | 0 | 0 | 24155 | 14390 | 36x |  |
+| ![](misc/a19422250d55.jpg) | Adventure Ponies | stuck | 0 | 0 | 193650 | 116190 | 381x |  |
+| ![](misc/eac4d70efb05.jpg) | Sonic Boom Sticks The... | stuck | 0 | 0 | 2959000 | 295900 | 5814x | 1x TypeError: Error #1006: value is not a function. |
 |  | Run 3 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/28f715dd6779.jpg) | Super D (Flash Game) | ok | 0 | 0 | 96292 | 57775 | 162x |  |
-| ![](misc/1bc4fbd2861f.jpg) | Flash Flappy Bird | ok | 0 | 0 | 220964 | 132578 | 260x |  |
-| ![](misc/a4f8ebc50e0d.jpg) | Syobon Action (4399 V... | ok | 0 | 0 | 528340 | 317004 | 1296x |  |
-| ![](misc/899754f3deb7.jpg) | Red Ball 3 | ok | 0 | 0 | 263192 | 157915 | 517x |  |
-| ![](misc/aca79a926a08.jpg) | Sonic Boom: Link 'n S... | ok | 0 | 0 | 517980 | 310788 | 1019x |  |
-| ![](misc/883ab2188a03.jpg) | 西行寺幽々子の強奪!!隣の晩御飯 | ok | 0 | 0 | 148131 | 88798 | 146x |  |
-| ![](misc/13b631f2f759.jpg) | Super Crazy Guitar Ma... | ok | 0 | 0 | 75158 | 45094 | 70x |  |
-| ![](misc/636344743d54.jpg) | Trollface Quest 3 | ok | 0 | 0 | 207371 | 20737 | 244x |  |
-| ![](misc/ba189fe0daa6.jpg) | Red Ball 4: Volume 3 | ok | 0 | 0 | 631856 | 379113 | 1240x |  |
-| ![](misc/922b10fec99e.jpg) | Nyan Cat: Lost In Spa... | ok | 0 | 0 | 31831 | 19083 | 31x |  |
-| ![](misc/d86cf0cdd6c3.jpg) | McDonald's My Little ... | ok | 0 | 0 | 124780 | 74868 | 245x |  |
+| ![](misc/28f715dd6779.jpg) | Super D (Flash Game) | stuck | 0 | 0 | 98498 | 59098 | 166x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/1bc4fbd2861f.jpg) | Flash Flappy Bird | stuck | 0 | 0 | 215984 | 129590 | 255x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/a4f8ebc50e0d.jpg) | Syobon Action (4399 V... | stuck | 0 | 0 | 561286 | 336771 | 1379x |  |
+| ![](misc/899754f3deb7.jpg) | Red Ball 3 | stuck | 0 | 0 | 274206 | 164523 | 539x |  |
+| ![](misc/aca79a926a08.jpg) | Sonic Boom: Link 'n S... | stuck | 0 | 0 | 489560 | 293736 | 961x |  |
+| ![](misc/883ab2188a03.jpg) | 西行寺幽々子の強奪!!隣の晩御飯 | runs | 0 | 0 | 158576 | 95111 | 156x |  |
+| ![](misc/13b631f2f759.jpg) | Super Crazy Guitar Ma... | runs | 0 | 0 | 82772 | 49663 | 76x |  |
+| ![](misc/636344743d54.jpg) | Trollface Quest 3 | stuck | 0 | 0 | 94941 | 55514 | 112x |  |
+| ![](misc/ba189fe0daa6.jpg) | Red Ball 4: Volume 3 | stuck | 0 | 0 | 619530 | 371718 | 1216x | 1x EOFError: Error #2030: End of file was encountered. |
+| ![](misc/922b10fec99e.jpg) | Nyan Cat: Lost In Spa... | runs | 0 | 0 | 31022 | 18595 | 30x |  |
+| ![](misc/d86cf0cdd6c3.jpg) | McDonald's My Little ... | runs | 0 | 0 | 6693 | 3997 | 13x |  |
 |  | Earn to Die 2: Exodus | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/69862135fd1e.jpg) | Trollface Quest 4 | ok | 0 | 0 | 231510 | 23151 | 272x |  |
+| ![](misc/69862135fd1e.jpg) | Trollface Quest 4 | stuck | 0 | 0 | 89790 | 53423 | 106x |  |
 |  | Papers Please | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/4ee973fa075b.jpg) | /follow | ok | 0 | 0 | 114142 | 68485 | 112x |  |
-| ![](misc/33543a32ea91.jpg) | devilish-hairdresser | ok | 0 | 0 | 2672050 | 267205 | 5250x |  |
-| ![](misc/46f328cced59.jpg) | Bad Ice Cream 2 | ok | 0 | 0 | 14746 | 8847 | 29x |  |
-| ![](misc/04711349d365.jpg) | Red Ball 4: Volume 2 | ok | 0 | 0 | 509916 | 305949 | 1001x |  |
-| ![](misc/f4b4f67808ff.jpg) | Snail Bob | ok | 0 | 0 | 2954661 | 295466 | 4349x |  |
+| ![](misc/4ee973fa075b.jpg) | /follow | runs | 0 | 0 | 125012 | 75007 | 123x |  |
+| ![](misc/33543a32ea91.jpg) | devilish-hairdresser | stuck | 0 | 0 | 2581220 | 258122 | 5074x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/46f328cced59.jpg) | Bad Ice Cream 2 | error | 1 | 0 | 13966 | 8379 | 27x | flash/geom/rectangle.lua:51: attempt to perform arithmetic on local 'value' (a table value) |
+| ![](misc/04711349d365.jpg) | Red Ball 4: Volume 2 | stuck | 0 | 0 | 496962 | 298177 | 976x | 1x EOFError: Error #2030: End of file was encountered. |
+| ![](misc/f4b4f67808ff.jpg) | Snail Bob | stuck | 0 | 0 | 441031 | 44114 | 649x | 3x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
 |  | Run 1/Classic SWF | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/e868086deb81.jpg) | Sports Heads: Ice Hockey | ok | 0 | 0 | 18850 | 11284 | 37x |  |
-| ![](misc/b07b978949e3.jpg) | Fireboy & Watergirl T... | ok | 0 | 0 | 56321 | 33792 | 133x |  |
-| ![](misc/3bcb1ca5c971.jpg) | Infinite Mario Bros | ok | 0 | 0 | 2388725 | 238872 | 5867x |  |
-| ![](misc/c564c145caee.jpg) | Regular Show: All Nig... | ok | 0 | 0 | 99135 | 59480 | 244x |  |
-| ![](misc/ee05b3543c83.jpg) | dream car racing evo/3 | ok | 0 | 0 | 76198 | 45718 | 149x |  |
-| ![](misc/60e1525b628f.jpg) | Flight | ok | 0 | 0 | 191086 | 114651 | 376x |  |
-| ![](misc/e711ad36e311.jpg) | Trollface Quest 5 | ok | 0 | 0 | 754610 | 75461 | 890x |  |
-| ![](misc/c87cc3e61242.jpg) | Angry Birds Cannon Bi... | ok | 0 | 0 | 395540 | 237324 | 776x |  |
-| ![](misc/34cf7e35e179.jpg) | Doom | ok | 0 | 0 | 264283 | 158569 | 445x |  |
+| ![](misc/e868086deb81.jpg) | Sports Heads: Ice Hockey | runs | 0 | 0 | 19068 | 11414 | 37x |  |
+| ![](misc/b07b978949e3.jpg) | Fireboy & Watergirl T... | runs | 0 | 0 | 2826 | 1689 | 7x |  |
+| ![](misc/3bcb1ca5c971.jpg) | Infinite Mario Bros | stuck | 0 | 0 | 2382560 | 238256 | 5853x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (width) |
+| ![](misc/c564c145caee.jpg) | Regular Show: All Nig... | stuck | 0 | 0 | 125370 | 75222 | 308x |  |
+| ![](misc/ee05b3543c83.jpg) | dream car racing evo/3 | stuck | 0 | 0 | 69150 | 41490 | 136x | 1x EOFError: Error #2030: End of file was encountered. |
+| ![](misc/60e1525b628f.jpg) | Flight | stuck | 0 | 0 | 190222 | 114133 | 373x |  |
+| ![](misc/e711ad36e311.jpg) | Trollface Quest 5 | stuck | 0 | 0 | 166572 | 93268 | 196x |  |
+| ![](misc/c87cc3e61242.jpg) | Angry Birds Cannon Bi... | runs | 0 | 0 | 309754 | 185852 | 608x |  |
+| ![](misc/34cf7e35e179.jpg) | Doom | stuck | 0 | 0 | 255990 | 153594 | 431x | 1x Error: unsupported code in FSM\_\_start/work: opcode 0x3c |
 |  | Run 2 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/192ea498a572.jpg) | Pizza City | ok | 0 | 0 | 516490 | 309894 | 507x |  |
-| ![](misc/3b644c74855b.jpg) | scrap-metal-heroes-10205 | ok | 0 | 0 | 336430 | 201858 | 660x |  |
-| ![](misc/ac67dff2b32b.jpg) | Gummibar Game | ok | 0 | 0 | 2818830 | 281883 | 4749x |  |
-| ![](misc/10b68e213819.jpg) | BEVENTLAED | ok | 0 | 0 | 13046 | 7827 | 26x |  |
+| ![](misc/192ea498a572.jpg) | Pizza City | stuck | 0 | 0 | 416374 | 249824 | 408x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/3b644c74855b.jpg) | scrap-metal-heroes-10205 | stuck | 0 | 0 | 306650 | 183990 | 602x |  |
+| ![](misc/ac67dff2b32b.jpg) | Gummibar Game | stuck | 0 | 0 | 2772240 | 277224 | 4670x |  |
+| ![](misc/10b68e213819.jpg) | BEVENTLAED | runs | 0 | 0 | 14986 | 8991 | 30x |  |
 |  | Zuma: The Lost Treasu... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/3b4b05ea2b97.jpg) | Dolphin Olympics 2 | ok | 0 | 0 | 525436 | 52543 | 998x |  |
-| ![](misc/c8839317e798.jpg) | Pony Creator | ok | 0 | 0 | 354402 | 212641 | 870x |  |
+| ![](misc/3b4b05ea2b97.jpg) | Dolphin Olympics 2 | stuck | 0 | 0 | 560433 | 56043 | 1066x | 1x ReferenceError: Error #1065: Variable prototype is not defined. |
+| ![](misc/c8839317e798.jpg) | Pony Creator | runs | 0 | 0 | 340548 | 204328 | 837x |  |
 |  | 60 Seconds Burger Run | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/5e4729c438a8.jpg) | Happy Wheels Hacked | ok | 0 | 0 | 70196 | 42117 | 138x |  |
+| ![](misc/5e4729c438a8.jpg) | Happy Wheels Hacked | runs | 0 | 0 | 69288 | 41572 | 136x |  |
 |  | Happy Wheels | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/a64d7adaf099.jpg) | Shop Empire | ok | 0 | 0 | 113950 | 68370 | 280x |  |
-| ![](misc/ffde720330f9.jpg) | Polynesian Princess M... | ok | 0 | 0 | 137380 | 82428 | 338x |  |
-| ![](misc/9545f325df9e.jpg) | Trollface Quest 2 | ok | 0 | 0 | 903716 | 90371 | 1065x |  |
-| ![](misc/8ea9807ce071.jpg) | VVVVVV (Demo) | ok | 0 | 0 | 2949360 | 294936 | 5799x |  |
-| ![](misc/58a850633f56.jpg) | Lovely Mermaid Girl | ok | 0 | 0 | 2418500 | 241850 | 4749x |  |
-| ![](misc/8478c573ebac.jpg) | Ace Gangster | ok | 0 | 0 | 167930 | 100758 | 329x |  |
-| ![](misc/63ede099448a.jpg) | Duck Life: Treasure Hunt | ok | 0 | 0 | 14240 | 8477 | 28x |  |
-| ![](misc/4709abf6d1d0.jpg) | Mutilate-a-Doll 2 Cry... | error | 1 | 0 | 304142 | 182485 | 299x | flash/display/bitmapdata.lua:120: att... |
-| ![](misc/69b67dd826bf.jpg) | Time Fcuk | ok | 0 | 0 | 66922 | 40153 | 131x |  |
+| ![](misc/a64d7adaf099.jpg) | Shop Empire | stuck | 0 | 0 | 110952 | 66571 | 273x |  |
+| ![](misc/ffde720330f9.jpg) | Polynesian Princess M... | runs | 0 | 0 | 150970 | 90582 | 371x |  |
+| ![](misc/9545f325df9e.jpg) | Trollface Quest 2 | stuck | 0 | 0 | 643346 | 278783 | 758x |  |
+| ![](misc/8ea9807ce071.jpg) | VVVVVV (Demo) | error | 1 | 0 | 2857889 | 285788 | 5614x | flash/display/bitmapdata.lua:120: attempt to index local 'from' (a nil value) |
+| ![](misc/58a850633f56.jpg) | Lovely Mermaid Girl | stuck | 0 | 0 | 145498 | 14549 | 286x | 9x TypeError: Error #1009: Cannot access a property or method of a null object reference. |
+| ![](misc/8478c573ebac.jpg) | Ace Gangster | runs | 0 | 0 | 22440 | 13463 | 44x |  |
+| ![](misc/63ede099448a.jpg) | Duck Life: Treasure Hunt | runs | 0 | 0 | 14646 | 8699 | 28x |  |
+| ![](misc/4709abf6d1d0.jpg) | Mutilate-a-Doll 2 Cry... | error | 1 | 0 | 308896 | 185337 | 304x | flash/display/bitmapdata.lua:120: attempt to index local 'from' (a nil value) |
+| ![](misc/69b67dd826bf.jpg) | Time Fcuk | runs | 0 | 0 | 3036 | 1760 | 6x |  |
 |  | Theme Hotel | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/bf16c6cd0091.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 131458 | 78874 | 310x |  |
-| ![](misc/46e9b1b34b3a.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 399368 | 239620 | 942x |  |
-| ![](misc/ba67f13d4ce6.jpg) | Candy Crush Saga (All... | ok | 0 | 0 | 38656 | 3865 | 38x |  |
-| ![](misc/02655bb9e05c.jpg) | Can Your Pet | ok | 0 | 0 | 213733 | 128239 | 280x |  |
-|  | moto-x3m | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
-| ![](misc/9e78a0bb2310.jpg) | Vex 3 | ok | 0 | 0 | 33656 | 20193 | 66x |  |
-| ![](misc/f1cd6f48c8fe.jpg) | Dig To China | ok | 0 | 0 | 72234 | 43271 | 142x |  |
-| ![](misc/1fe44a92c760.jpg) | Epic Battle Fantasy: ... | ok | 0 | 0 | 24636 | 14781 | 48x |  |
-| ![](misc/c2d1cd9a97fa.jpg) | American Racing | ok | 0 | 0 | 2559710 | 255971 | 5028x |  |
-| ![](misc/c08aa0e2fc9d.jpg) | Whack the Terrorist | ok | 0 | 0 | 2956780 | 295678 | 7251x |  |
-| ![](misc/61ddb08efc9d.jpg) | Scratch 2.0 | ok | 0 | 0 | 2766660 | 276666 | 6787x |  |
-| ![](misc/0b4b9251cd66.jpg) | Disgaea Beach Flash | ok | 0 | 0 | 150784 | 90470 | 296x |  |
-| ![](misc/144fa0d3ab1b.jpg) | Mario Forever Flash | ok | 0 | 0 | 668876 | 401325 | 657x |  |
-| ![](misc/96b493aaf52d.jpg) | The Amazing World of ... | ok | 0 | 0 | 48610 | 29166 | 48x |  |
-| ![](misc/18cea6f76913.jpg) | Uno (Flash Game) | ok | 0 | 0 | 6333 | 3799 | 3x |  |
-| ![](misc/42bf7d4ea8c4.jpg) | Udon Gallop Ver 1.1 \|... | ok | 0 | 0 | 619644 | 371786 | 598x |  |
-| ![](misc/4e49032464f9.jpg) | Splatter Faith Ver 2.... | ok | 0 | 0 | 81780 | 49068 | 80x |  |
-| ![](misc/cd94606cc898.jpg) | VEX 2 | ok | 0 | 0 | 7973 | 4783 | 16x |  |
-| ![](misc/8d3253441ced.jpg) | Love Tester Deluxe | ok | 0 | 0 | 780 | 443 | 2x |  |
-| ![](misc/db24ec8a6fc4.jpg) | JMKit Playsets (Old V... | ok | 0 | 0 | 278442 | 167065 | 420x |  |
-| ![](misc/68cacc730ce8.jpg) | Hard Hat Hustle - Car... | ok | 0 | 0 | 37640 | 22584 | 74x |  |
-| ![](misc/80f86d14eec6.jpg) | Duck Life: Treasure Hunt | ok | 0 | 0 | 13762 | 8174 | 27x |  |
-| ![](misc/836d551162a8.jpg) | 黒谷ヤマメのSwing by Swing | ok | 0 | 0 | 85518 | 51310 | 84x |  |
-| ![](misc/88e10fdfc20f.jpg) | The (Not-So-Scary) Maze | ok | 0 | 0 | 168920 | 101352 | 99x |  |
-| ![](misc/5aa350c4d6aa.jpg) | Ricochet Kills 2 | ok | 0 | 0 | 139808 | 83884 | 275x |  |
-| ![](misc/6fdb0265e43c.jpg) | Dead Zed 3 or: Untitl... | missing | 0 | 1 | 3408 | 2044 | 7x | flash.display.Graphics.beginBitmapFill |
-| ![](misc/a301e4937d81.jpg) | Jelly Go! | ok | 0 | 0 | 268220 | 160932 | 452x |  |
-| ![](misc/eeed1dd3644b.jpg) | 東方大問題 ～ 東方クイズFLASH Ve... | ok | 0 | 0 | 14580 | 8748 | 43x |  |
-| ![](misc/e891a8a5f12d.jpg) | VeggieTales: Veggie Drop | ok | 0 | 0 | 36400 | 21840 | 71x |  |
-| ![](misc/7dd1b4f12fdd.jpg) | VeggieTales: Veggie B... | ok | 0 | 0 | 157666 | 94599 | 310x |  |
-| ![](misc/2f94573fcbb5.jpg) | Johnny Upgrade | ok | 0 | 0 | 162806 | 97683 | 192x |  |
-| ![](misc/f5a594b7aff8.jpg) | Shopping Street | ok | 0 | 0 | 6495 | 3896 | 19x |  |
+| ![](misc/bf16c6cd0091.jpg) | Fireboy and Watergirl... | stuck | 0 | 0 | 197118 | 118270 | 464x |  |
+| ![](misc/46e9b1b34b3a.jpg) | Fireboy and Watergirl... | stuck | 0 | 0 | 382501 | 229500 | 903x | 1x JSONParseError: Unexpected end of input |
+| ![](misc/ba67f13d4ce6.jpg) | Candy Crush Saga (All... | stuck | 0 | 0 | 39315 | 3931 | 39x | 75928x ReferenceError: Error #1065: Variable Matrix3D is not defined. |
+| ![](misc/02655bb9e05c.jpg) | Can Your Pet | stuck | 0 | 0 | 232982 | 139789 | 305x |  |
+|  | moto-x3m | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-lua/tests/swfs/moto-x3m\_202309.swf: unsupported swf |
+| ![](misc/9e78a0bb2310.jpg) | Vex 3 | runs | 0 | 0 | 923 | 499 | 2x |  |
+| ![](misc/f1cd6f48c8fe.jpg) | Dig To China | stuck | 0 | 0 | 72068 | 43171 | 142x | 72255x TypeError: Error #1009: Cannot access a property or method of a null object reference. (width) |
+| ![](misc/1fe44a92c760.jpg) | Epic Battle Fantasy: ... | stuck | 0 | 0 | 22604 | 13562 | 44x | 2260x TypeError: Error #1009: Cannot access a property or method of a null object reference. (playing) |
+| ![](misc/c2d1cd9a97fa.jpg) | American Racing | runs | 0 | 0 | 366032 | 36852 | 718x |  |
+| ![](misc/c08aa0e2fc9d.jpg) | Whack the Terrorist | stuck | 0 | 0 | 2577070 | 257707 | 6327x | 1x ReferenceError: Error #1065: Variable generateRandomBytes is not defined. |
+| ![](misc/61ddb08efc9d.jpg) | Scratch 2.0 | stuck | 0 | 0 | 2936130 | 293613 | 7207x | 1x ReferenceError: Error #1065: Variable generateRandomBytes is not defined. |
+| ![](misc/0b4b9251cd66.jpg) | Disgaea Beach Flash | stuck | 0 | 0 | 142998 | 85798 | 281x |  |
+| ![](misc/144fa0d3ab1b.jpg) | Mario Forever Flash | stuck | 0 | 0 | 673024 | 403814 | 661x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/96b493aaf52d.jpg) | The Amazing World of ... | runs | 0 | 0 | 8390 | 5034 | 8x |  |
+| ![](misc/18cea6f76913.jpg) | Uno (Flash Game) | runs | 0 | 0 | 5404 | 3242 | 3x |  |
+| ![](misc/42bf7d4ea8c4.jpg) | Udon Gallop Ver 1.1 \|... | stuck | 0 | 0 | 601580 | 360948 | 582x |  |
+| ![](misc/4e49032464f9.jpg) | Splatter Faith Ver 2.... | stuck | 0 | 0 | 89862 | 53917 | 88x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (text) |
+| ![](misc/cd94606cc898.jpg) | VEX 2 | runs | 0 | 0 | 8377 | 5025 | 16x |  |
+| ![](misc/8d3253441ced.jpg) | Love Tester Deluxe | runs | 0 | 0 | 874 | 498 | 2x |  |
+| ![](misc/db24ec8a6fc4.jpg) | JMKit Playsets (Old V... | stuck | 0 | 0 | 284208 | 170524 | 430x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (name) |
+| ![](misc/68cacc730ce8.jpg) | Hard Hat Hustle - Car... | runs | 0 | 0 | 30380 | 18228 | 60x |  |
+| ![](misc/80f86d14eec6.jpg) | Duck Life: Treasure Hunt | runs | 0 | 0 | 14886 | 8854 | 29x |  |
+| ![](misc/836d551162a8.jpg) | 黒谷ヤマメのSwing by Swing | runs | 0 | 0 | 78918 | 47350 | 78x |  |
+| ![](misc/88e10fdfc20f.jpg) | The (Not-So-Scary) Maze | runs | 0 | 0 | 102886 | 61731 | 61x |  |
+| ![](misc/5aa350c4d6aa.jpg) | Ricochet Kills 2 | runs | 0 | 0 | 222492 | 133495 | 437x |  |
+| ![](misc/6fdb0265e43c.jpg) | Dead Zed 3 or: Untitl... | missing | 0 | 1 | 3569 | 2140 | 7x | flash.display.Graphics.beginBitmapFill |
+| ![](misc/a301e4937d81.jpg) | Jelly Go! | stuck | 0 | 0 | 260346 | 156207 | 438x |  |
+| ![](misc/eeed1dd3644b.jpg) | 東方大問題 ～ 東方クイズFLASH Ve... | runs | 0 | 0 | 15670 | 9402 | 46x |  |
+| ![](misc/e891a8a5f12d.jpg) | VeggieTales: Veggie Drop | runs | 0 | 0 | 38112 | 22867 | 75x |  |
+| ![](misc/7dd1b4f12fdd.jpg) | VeggieTales: Veggie B... | stuck | 0 | 0 | 161112 | 96667 | 316x |  |
+| ![](misc/2f94573fcbb5.jpg) | Johnny Upgrade | stuck | 0 | 0 | 156650 | 93990 | 185x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/f5a594b7aff8.jpg) | Shopping Street | runs | 0 | 0 | 6280 | 3768 | 19x |  |
 |  | Fling a Thing Flash | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
 |  | Scary Maze Games DX | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/91d5dc353147.jpg) | Shop Empire 3 | ok | 0 | 0 | 39626 | 23775 | 101x |  |
-| ![](misc/85c21b9a8c2c.jpg) | Mutilate-a-Doll 2 (old) | error | 1 | 0 | 171993 | 103195 | 169x | flash/display/bitmapdata.lua:120: att... |
-| ![](misc/86d2576cb47f.jpg) | Penalty Shootout 2012 | ok | 0 | 0 | 652502 | 391501 | 1282x |  |
-| ![](misc/194d55aab161.jpg) | Dumb Ways to Die - Ha... | ok | 0 | 0 | 2505 | 1380 | 5x |  |
-| ![](misc/e899820b3fa0.jpg) | Dream Car Racing Evo | ok | 0 | 0 | 74570 | 44742 | 146x |  |
-| ![](misc/1308f2438321.jpg) | Sesame Street - Alpha... | ok | 0 | 0 | 538142 | 322885 | 1055x |  |
-| ![](misc/2cc744eb3a20.jpg) | Diggy | ok | 0 | 0 | 40598 | 24358 | 80x |  |
-| ![](misc/54816ecac07c.jpg) | Angry Birds | error | 1 | 0 | 875318 | 525190 | 1718x | player/bytebuffer.lua:32: attempt to ... |
-|  | The Amazing World of ... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
-| ![](misc/272e6f93737f.jpg) | 60 Seconds Santa Run | ok | 0 | 0 | 347190 | 34719 | 410x |  |
-| ![](misc/5bffa3ac4827.jpg) | Scratch Converter | ok | 0 | 0 | 3538590 | 353859 | 8696x |  |
-| ![](misc/f8204a31182b.jpg) | Grand Theft Auto | ok | 0 | 0 | 1940 | 1150 | 4x |  |
-| ![](misc/99b95513aa31.jpg) | Totally Spies Clover ... | ok | 0 | 0 | 2922560 | 292256 | 5743x |  |
-| ![](misc/59a88fc2bcb3.jpg) | Cartoon Network Snowb... | ok | 0 | 0 | 467504 | 280502 | 788x |  |
-| ![](misc/67147867d2b5.jpg) | 'time fcuk' - flash g... | ok | 0 | 0 | 68986 | 41391 | 136x |  |
-| ![](misc/8906419aba37.jpg) | Sports Heads: Basketball | ok | 0 | 0 | 273720 | 164232 | 538x |  |
-| ![](misc/c0ab60faa8da.jpg) | Lovely Mermaid Ocean ... | ok | 0 | 0 | 660403 | 396241 | 1296x |  |
-| ![](misc/f20c6b88649b.jpg) | Big Trouble in Wasabi... | ok | 0 | 0 | 142773 | 85663 | 336x |  |
-| ![](misc/2cc340a57d7e.jpg) | Sports Heads: Tennis ... | ok | 0 | 0 | 87584 | 51515 | 172x |  |
-| ![](misc/7b3dc5c38f82.jpg) | BUXLE.com - Inspector... | ok | 0 | 0 | 383663 | 38366 | 753x |  |
-| ![](misc/3e41b08555e5.jpg) | Colorindo com a Turma | ok | 0 | 0 | 23620 | 14172 | 48x |  |
-| ![](misc/98c822797d9c.jpg) | はんれいですよ Ver1.2 | ok | 0 | 0 | 84864 | 50918 | 83x |  |
-| ![](misc/db7f4914f63e.jpg) | Red Ball | ok | 0 | 0 | 285806 | 171483 | 542x |  |
-| ![](misc/c50044c8401c.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 126344 | 75806 | 297x |  |
-| ![](misc/754562fbaa7c.jpg) | Freeway Fury 2 | ok | 0 | 0 | 2670034 | 267003 | 5247x |  |
-| ![](misc/114906ea3e68.jpg) | Home Sheep Home | ok | 0 | 0 | 88211 | 52926 | 173x |  |
-| ![](misc/b2dacd525bfb.jpg) | Spewer - flash game. | ok | 0 | 0 | 21412 | 12847 | 42x |  |
-|  | Wolfenstein 1-D | crash | 0 | 0 | 0 | 0 | 0x | player/bytebuffer.lua:32: attempt to ... |
+| ![](misc/91d5dc353147.jpg) | Shop Empire 3 | runs | 0 | 0 | 40119 | 24070 | 103x |  |
+| ![](misc/85c21b9a8c2c.jpg) | Mutilate-a-Doll 2 (old) | error | 1 | 0 | 1446307 | 144630 | 1421x | flash/display/bitmapdata.lua:120: attempt to index local 'from' (a nil value) |
+| ![](misc/86d2576cb47f.jpg) | Penalty Shootout 2012 | stuck | 0 | 0 | 634320 | 380592 | 1244x | 1x ArgumentError: init CountriesData error!! |
+| ![](misc/194d55aab161.jpg) | Dumb Ways to Die - Ha... | runs | 0 | 0 | 2160 | 1199 | 4x |  |
+| ![](misc/e899820b3fa0.jpg) | Dream Car Racing Evo | stuck | 0 | 0 | 64486 | 38691 | 127x | 1x EOFError: Error #2030: End of file was encountered. |
+| ![](misc/1308f2438321.jpg) | Sesame Street - Alpha... | stuck | 0 | 0 | 548848 | 329308 | 1076x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/2cc744eb3a20.jpg) | Diggy | runs | 0 | 0 | 61832 | 37098 | 122x |  |
+| ![](misc/54816ecac07c.jpg) | Angry Birds | error | 1 | 0 | 810758 | 486454 | 1594x | player/bytebuffer.lua:32: attempt to perform arithmetic on field 'bytes' (a nil value) |
+|  | The Amazing World of ... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-lua/tests/swfs/the-amazing-world-of-gumball-battle-bowlers.swf: unsupported swf |
+| ![](misc/272e6f93737f.jpg) | 60 Seconds Santa Run | stuck | 0 | 0 | 334031 | 33403 | 394x | 334510x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/5bffa3ac4827.jpg) | Scratch Converter | stuck | 0 | 0 | 3536540 | 353654 | 8692x | 1x ReferenceError: Error #1065: Variable FileReference is not defined. |
+| ![](misc/f8204a31182b.jpg) | Grand Theft Auto | runs | 0 | 0 | 2057 | 1218 | 4x |  |
+| ![](misc/99b95513aa31.jpg) | Totally Spies Clover ... | stuck | 0 | 0 | 2442242 | 244224 | 4797x | 1x TypeError: Error #1006: value is not a function. |
+| ![](misc/59a88fc2bcb3.jpg) | Cartoon Network Snowb... | stuck | 0 | 0 | 461044 | 276626 | 777x |  |
+| ![](misc/67147867d2b5.jpg) | 'time fcuk' - flash g... | runs | 0 | 0 | 2820 | 1632 | 6x |  |
+| ![](misc/8906419aba37.jpg) | Sports Heads: Basketball | runs | 0 | 0 | 255342 | 153205 | 502x |  |
+| ![](misc/c0ab60faa8da.jpg) | Lovely Mermaid Ocean ... | stuck | 0 | 0 | 683750 | 410250 | 1341x | 1x ArgumentError: init CountriesData error!! |
+| ![](misc/f20c6b88649b.jpg) | Big Trouble in Wasabi... | stuck | 0 | 0 | 137759 | 82654 | 325x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/2cc340a57d7e.jpg) | Sports Heads: Tennis ... | runs | 0 | 0 | 76886 | 45223 | 151x |  |
+| ![](misc/7b3dc5c38f82.jpg) | BUXLE.com - Inspector... | stuck | 0 | 0 | 407681 | 40768 | 801x | 204050x TypeError: Error #1009: Cannot access a property or method of a null object reference. (visible) |
+| ![](misc/3e41b08555e5.jpg) | Colorindo com a Turma | stuck | 0 | 0 | 23574 | 14144 | 48x | 3681x TypeError: Error #1006: value is not a function. |
+| ![](misc/98c822797d9c.jpg) | はんれいですよ Ver1.2 | stuck | 0 | 0 | 81886 | 49131 | 80x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (text) |
+| ![](misc/db7f4914f63e.jpg) | Red Ball | stuck | 0 | 0 | 286930 | 172158 | 545x |  |
+| ![](misc/c50044c8401c.jpg) | Fireboy and Watergirl... | stuck | 0 | 0 | 187566 | 112539 | 443x |  |
+| ![](misc/754562fbaa7c.jpg) | Freeway Fury 2 | stuck | 0 | 0 | 2677830 | 267783 | 5266x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. |
+| ![](misc/114906ea3e68.jpg) | Home Sheep Home | stuck | 0 | 0 | 86492 | 51895 | 170x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/b2dacd525bfb.jpg) | Spewer - flash game. | runs | 0 | 0 | 20824 | 12494 | 41x |  |
+|  | Wolfenstein 1-D | crash | 0 | 0 | 0 | 0 | 0x | player/bytebuffer.lua:32: attempt to perform arithmetic on field 'bytes' (a nil value) |
 |  | Truck Loader 5 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/b1a5e8684795.jpg) | Pinkie Pie Screensave... | ok | 0 | 0 | 96576 | 57458 | 237x |  |
+| ![](misc/b1a5e8684795.jpg) | Pinkie Pie Screensave... | runs | 0 | 0 | 84317 | 50163 | 207x |  |
 |  | Theme Hotel | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/ef746dbdaaa6.jpg) | Raze | ok | 0 | 0 | 11145 | 6682 | 22x |  |
-| ![](misc/47acfc85aca2.jpg) | Monoliths Mario World 3 | ok | 0 | 0 | 190870 | 114522 | 281x |  |
-| ![](misc/90ff7fa5673d.jpg) | Dora Saves the Farm! | ok | 0 | 0 | 234112 | 140467 | 575x |  |
-| ![](misc/779969b362ce.jpg) | Sushi Cat 2 | ok | 0 | 0 | 1381 | 827 | 2x |  |
-| ![](misc/f6e8cb562fb8.jpg) | GROW Cube | ok | 0 | 0 | 175008 | 105004 | 492x |  |
-| ![](misc/8d39431e1d89.jpg) | Hero of the Rails Web... | ok | 0 | 0 | 2040 | 1224 | 4x |  |
+| ![](misc/ef746dbdaaa6.jpg) | Raze | runs | 0 | 0 | 8774 | 5260 | 17x |  |
+| ![](misc/47acfc85aca2.jpg) | Monoliths Mario World 3 | runs | 0 | 0 | 19530 | 11076 | 29x |  |
+| ![](misc/90ff7fa5673d.jpg) | Dora Saves the Farm! | stuck | 0 | 0 | 208522 | 125113 | 512x |  |
+| ![](misc/779969b362ce.jpg) | Sushi Cat 2 | runs | 0 | 0 | 1250 | 750 | 2x |  |
+| ![](misc/f6e8cb562fb8.jpg) | GROW Cube | stuck | 0 | 0 | 150888 | 90532 | 423x |  |
+| ![](misc/8d39431e1d89.jpg) | Hero of the Rails Web... | runs | 0 | 0 | 2150 | 1290 | 4x |  |
 |  | Papas Freezeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/9638a5915bfb.jpg) | Pokémon: Black And White | ok | 0 | 0 | 188097 | 112857 | 308x |  |
-| ![](misc/0e8c51fd23f3.jpg) | Dolphin Olympics 2 Al... | ok | 0 | 0 | 582840 | 58284 | 1108x |  |
-| ![](misc/f51abee24cdb.jpg) | Angry Birds Halooween | ok | 0 | 0 | 838629 | 83862 | 1647x |  |
-| ![](misc/1cf5a65ed184.jpg) | Rotate And Roll | missing | 0 | 1 | 125794 | 75476 | 247x | flash.display.Graphics.beginBitmapFill |
-| ![](misc/3e63b2febf9b.jpg) | Arachnophilia | ok | 0 | 0 | 46155 | 12380 | 68x |  |
-| ![](misc/833b04778636.jpg) | SpongeBob SquarePants... | ok | 0 | 0 | 90854 | 54512 | 179x |  |
-| ![](misc/b75dcbd72a6d.jpg) | Interactive Buddy 2 P... | ok | 0 | 0 | 251330 | 150798 | 247x |  |
-| ![](misc/fe3781741f7a.jpg) | Holmenkollen Ski Jump 2 | ok | 0 | 0 | 395976 | 237585 | 933x |  |
+| ![](misc/9638a5915bfb.jpg) | Pokémon: Black And White | stuck | 0 | 0 | 288940 | 173364 | 474x |  |
+| ![](misc/0e8c51fd23f3.jpg) | Dolphin Olympics 2 Al... | stuck | 0 | 0 | 602264 | 60226 | 1146x | 1x ReferenceError: Error #1065: Variable prototype is not defined. |
+| ![](misc/f51abee24cdb.jpg) | Angry Birds Halooween | stuck | 0 | 0 | 819870 | 81987 | 1611x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/1cf5a65ed184.jpg) | Rotate And Roll | stuck | 0 | 1 | 85681 | 51408 | 168x | flash.display.Graphics.beginBitmapFill |
+| ![](misc/3e63b2febf9b.jpg) | Arachnophilia | stuck | 0 | 0 | 44147 | 11818 | 65x | 14865x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/833b04778636.jpg) | SpongeBob SquarePants... | stuck | 0 | 0 | 126731 | 76038 | 249x |  |
+| ![](misc/b75dcbd72a6d.jpg) | Interactive Buddy 2 P... | stuck | 0 | 0 | 247384 | 148430 | 243x |  |
+| ![](misc/fe3781741f7a.jpg) | Holmenkollen Ski Jump 2 | stuck | 0 | 0 | 407600 | 244560 | 961x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
 |  | Downhill Snowboard | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/af5b265d56eb.jpg) | Sugar, Sugar | ok | 0 | 0 | 155568 | 93340 | 305x |  |
-| ![](misc/8ad60e696925.jpg) | Turma da Mônica e Ved... | ok | 0 | 0 | 156368 | 93820 | 307x |  |
+| ![](misc/af5b265d56eb.jpg) | Sugar, Sugar | runs | 0 | 0 | 5838 | 3502 | 11x |  |
+| ![](misc/8ad60e696925.jpg) | Turma da Mônica e Ved... | stuck | 0 | 0 | 150448 | 90268 | 296x |  |
 |  | Run 2 SWF | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/ba7d5038b4ff.jpg) | Fireboy and Watergirl... | ok | 0 | 0 | 54452 | 32671 | 128x |  |
-| ![](misc/c19245677faf.jpg) | Epic Battle Fantasy 3... | ok | 0 | 0 | 86138 | 51682 | 169x |  |
-| ![](misc/9c70d27d4cb3.jpg) | Cat Mario 4399 | ok | 0 | 0 | 567740 | 340644 | 1395x |  |
+| ![](misc/ba7d5038b4ff.jpg) | Fireboy and Watergirl... | runs | 0 | 0 | 2910 | 1740 | 7x |  |
+| ![](misc/c19245677faf.jpg) | Epic Battle Fantasy 3... | stuck | 0 | 0 | 82915 | 49748 | 163x | 2x TypeError: Error #1006: value is not a function. |
+| ![](misc/9c70d27d4cb3.jpg) | Cat Mario 4399 | stuck | 0 | 0 | 581114 | 348668 | 1426x |  |
 |  | Applebloom Puppet Rig... | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/3c48f30ccd32.jpg) | Unreal Flash 3 | ok | 0 | 0 | 57536 | 34521 | 113x |  |
-| ![](misc/fd48299a6cc4.jpg) | Super Mario Deluxe (F... | ok | 0 | 0 | 2663940 | 266394 | 2660x |  |
+| ![](misc/3c48f30ccd32.jpg) | Unreal Flash 3 | stuck | 0 | 0 | 60825 | 36494 | 120x |  |
+| ![](misc/fd48299a6cc4.jpg) | Super Mario Deluxe (F... | stuck | 0 | 0 | 2932121 | 293212 | 2930x |  |
 |  | bloons-td4-expansion | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/4be1eb419cf7.jpg) | VeggieTales: Fill-a-T... | ok | 0 | 0 | 2427850 | 242785 | 4770x |  |
-| ![](misc/9ca20daf53e5.jpg) | 2 | ok | 0 | 0 | 460610 | 276366 | 1132x |  |
-|  | Get On Top Flash Game | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-l... |
-| ![](misc/99d598e4822c.jpg) | Pizza City | ok | 0 | 0 | 533594 | 320156 | 524x |  |
-| ![](misc/8c2f0fc2f18c.jpg) | やまめすいんぐ Ver 1.4 | ok | 0 | 0 | 558790 | 335274 | 548x |  |
-| ![](misc/8eea83bc2e76.jpg) | Bubble Tanks 3 | ok | 0 | 0 | 395365 | 237218 | 465x |  |
-| ![](misc/73a65599c47b.jpg) | Truck Loader | ok | 0 | 0 | 13432 | 8059 | 33x |  |
-| ![](misc/b85fa46b4d9f.jpg) | Fanboy & Chum Chum: C... | ok | 0 | 0 | 2279540 | 227954 | 4329x |  |
-| ![](misc/2add3e524a23.jpg) | Fireboy & Watergirl i... | ok | 0 | 0 | 143127 | 85875 | 337x |  |
-| ![](misc/3161676b22f4.jpg) | Home Sheep Home | ok | 0 | 0 | 93772 | 56263 | 184x |  |
-| ![](misc/94e0b017ed49.jpg) | Splitter | ok | 0 | 0 | 2971020 | 297102 | 4378x |  |
-| ![](misc/52030742df16.jpg) | Siegius | ok | 0 | 0 | 1596 | 957 | 3x |  |
-| ![](misc/984c0b3bb1dc.jpg) | Diner City | ok | 0 | 0 | 5512 | 3307 | 14x |  |
-| ![](misc/c50c2664e63c.jpg) | My new town | ok | 0 | 0 | 19939 | 11962 | 39x |  |
-| ![](misc/9611794635f5.jpg) | Office Slacking 14 | ok | 0 | 0 | 2534740 | 253474 | 5974x |  |
-| ![](misc/e2635f5956cf.jpg) | Sports Heads: Volleyball | ok | 0 | 0 | 264050 | 158430 | 518x |  |
-| ![](misc/1e6a1f20f458.jpg) | Ragdoll Cannon 2 | ok | 0 | 0 | 318906 | 191343 | 627x |  |
+| ![](misc/4be1eb419cf7.jpg) | VeggieTales: Fill-a-T... | stuck | 0 | 0 | 2480649 | 248064 | 4876x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (width) |
+| ![](misc/9ca20daf53e5.jpg) | 2 | stuck | 0 | 0 | 527748 | 316648 | 1294x |  |
+|  | Get On Top Flash Game | no&nbsp;load | 0 | 0 | 0 | 0 | 0x | could not read /home/ellora/dev/emu-lua/tests/swfs/get-on-top\_202105.swf: unsupported swf |
+| ![](misc/99d598e4822c.jpg) | Pizza City | stuck | 0 | 0 | 419080 | 251448 | 411x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/8c2f0fc2f18c.jpg) | やまめすいんぐ Ver 1.4 | stuck | 0 | 0 | 560186 | 336111 | 550x |  |
+| ![](misc/8eea83bc2e76.jpg) | Bubble Tanks 3 | runs | 0 | 0 | 1881 | 1126 | 2x |  |
+| ![](misc/73a65599c47b.jpg) | Truck Loader | stuck | 0 | 0 | 14138 | 8341 | 35x |  |
+| ![](misc/b85fa46b4d9f.jpg) | Fanboy & Chum Chum: C... | stuck | 0 | 0 | 2262860 | 226286 | 4300x |  |
+| ![](misc/2add3e524a23.jpg) | Fireboy & Watergirl i... | runs | 0 | 0 | 148891 | 89334 | 351x |  |
+| ![](misc/3161676b22f4.jpg) | Home Sheep Home | stuck | 0 | 0 | 79196 | 47517 | 156x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/94e0b017ed49.jpg) | Splitter | stuck | 0 | 0 | 1900540 | 190073 | 2796x |  |
+| ![](misc/52030742df16.jpg) | Siegius | runs | 0 | 0 | 1595 | 956 | 3x |  |
+| ![](misc/984c0b3bb1dc.jpg) | Diner City | runs | 0 | 0 | 5334 | 3200 | 13x |  |
+| ![](misc/c50c2664e63c.jpg) | My new town | runs | 0 | 0 | 5966 | 3579 | 12x |  |
+| ![](misc/9611794635f5.jpg) | Office Slacking 14 | stuck | 0 | 0 | 2798881 | 279888 | 6598x | 1x ReferenceError: Error #1065: Variable stage is not defined. |
+| ![](misc/e2635f5956cf.jpg) | Sports Heads: Volleyball | runs | 0 | 0 | 284717 | 170829 | 559x |  |
+| ![](misc/1e6a1f20f458.jpg) | Ragdoll Cannon 2 | stuck | 0 | 0 | 313994 | 188396 | 616x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
 |  | Earn To Die Part 2 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/94aa85297278.jpg) | Super Tofu Boy | ok | 0 | 0 | 155750 | 93450 | 191x |  |
-| ![](misc/3cf44af420b2.jpg) | Spite Cannon | ok | 0 | 0 | 2319 | 1390 | 5x |  |
-| ![](misc/680862d83cfd.jpg) | Sugar, Sugar 2 | ok | 0 | 0 | 163270 | 97962 | 321x |  |
+| ![](misc/94aa85297278.jpg) | Super Tofu Boy | runs | 0 | 0 | 138140 | 82884 | 170x |  |
+| ![](misc/3cf44af420b2.jpg) | Spite Cannon | runs | 0 | 0 | 2945 | 1766 | 6x |  |
+| ![](misc/680862d83cfd.jpg) | Sugar, Sugar 2 | runs | 0 | 0 | 34556 | 20733 | 68x |  |
 |  | Run\_1 | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/a731801ecec3.jpg) | Ben 10 Alien Swarm: S... | ok | 0 | 0 | 149601 | 89760 | 147x |  |
-| ![](misc/bf247efbc2cd.jpg) | Hamtaro OC Maker (Flash) | ok | 0 | 0 | 1401 | 836 | 7x |  |
-| ![](misc/fb9011e8ea25.jpg) | A Small Car | ok | 0 | 0 | 1526680 | 152668 | 2901x |  |
-| ![](misc/4058993f3683.jpg) | Shop Empire Galaxy | ok | 0 | 0 | 36965 | 22178 | 91x |  |
-| ![](misc/7ebead24f840.jpg) | Winx club Flora dress up | ok | 0 | 0 | 2895510 | 289551 | 5690x |  |
-| ![](misc/c95ee725d5c0.jpg) | Dream Tower | ok | 0 | 0 | 348608 | 209164 | 686x |  |
-| ![](misc/8b6d038f1a37.jpg) | My Little Pony: Eques... | ok | 0 | 0 | 136846 | 82107 | 336x |  |
-| ![](misc/064d0cfb9c7c.jpg) | Super Stacker | ok | 0 | 0 | 2365540 | 236554 | 4638x |  |
-| ![](misc/4d8a9aa8be72.jpg) | Choo Choons! Toy Trai... | ok | 0 | 0 | 276692 | 166015 | 543x |  |
-| ![](misc/3592949c7e17.jpg) | Pyongyang Racer | ok | 0 | 0 | 2296281 | 229628 | 6773x |  |
-| ![](misc/541fd287381f.jpg) | Scratch 2.0 | ok | 0 | 0 | 2320659 | 232065 | 3423x |  |
-| ![](misc/eab59d367693.jpg) | VeggieTales: Tilt-a-Pea | ok | 0 | 0 | 632500 | 379500 | 1244x |  |
-| ![](misc/28358188ee66.jpg) | btd5 flash | ok | 0 | 0 | 30870 | 18522 | 61x |  |
-| ![](misc/38156f6a3231.jpg) | Halloween House Party | ok | 0 | 0 | 28568 | 17140 | 56x |  |
-| ![](misc/ccf631427ff6.jpg) | Freeway Fury | ok | 0 | 0 | 3181520 | 318152 | 6244x |  |
-| ![](misc/b1b080ad82fb.jpg) | kawairun | ok | 0 | 0 | 178902 | 107341 | 351x |  |
-| ![](misc/af8870b89960.jpg) | Snail Bob 1 | ok | 0 | 0 | 2841290 | 284129 | 4179x |  |
-| ![](misc/659e075137f9.jpg) | Cover Orange | ok | 0 | 0 | 4497 | 2685 | 7x |  |
+| ![](misc/a731801ecec3.jpg) | Ben 10 Alien Swarm: S... | runs | 0 | 0 | 151097 | 90657 | 148x |  |
+| ![](misc/bf247efbc2cd.jpg) | Hamtaro OC Maker (Flash) | runs | 0 | 0 | 1440 | 860 | 7x |  |
+| ![](misc/fb9011e8ea25.jpg) | A Small Car | stuck | 0 | 0 | 1388980 | 138898 | 2640x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/4058993f3683.jpg) | Shop Empire Galaxy | runs | 0 | 0 | 37635 | 22580 | 92x |  |
+| ![](misc/7ebead24f840.jpg) | Winx club Flora dress up | stuck | 0 | 0 | 2960520 | 296052 | 5819x | 1x TypeError: Error #1006: value is not a function. |
+| ![](misc/c95ee725d5c0.jpg) | Dream Tower | stuck | 0 | 0 | 384760 | 230856 | 756x |  |
+| ![](misc/8b6d038f1a37.jpg) | My Little Pony: Eques... | stuck | 0 | 0 | 125020 | 75012 | 307x |  |
+| ![](misc/064d0cfb9c7c.jpg) | Super Stacker | stuck | 0 | 0 | 2307702 | 230770 | 4529x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/4d8a9aa8be72.jpg) | Choo Choons! Toy Trai... | stuck | 0 | 0 | 261246 | 156747 | 513x |  |
+| ![](misc/3592949c7e17.jpg) | Pyongyang Racer | stuck | 0 | 0 | 1977737 | 197773 | 5824x | 1x ReferenceError: Error #1065: Variable FileReference is not defined. |
+| ![](misc/541fd287381f.jpg) | Scratch 2.0 | stuck | 0 | 0 | 1996700 | 199670 | 2940x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. (width) |
+| ![](misc/eab59d367693.jpg) | VeggieTales: Tilt-a-Pea | stuck | 0 | 0 | 577241 | 346344 | 1135x |  |
+| ![](misc/28358188ee66.jpg) | btd5 flash | runs | 0 | 0 | 323590 | 32649 | 635x |  |
+| ![](misc/38156f6a3231.jpg) | Halloween House Party | runs | 0 | 0 | 23723 | 14233 | 47x |  |
+| ![](misc/ccf631427ff6.jpg) | Freeway Fury | stuck | 0 | 0 | 2880722 | 288072 | 5653x | 1x TypeError: Error #1009: Cannot access a property or method of a null object reference. |
+| ![](misc/b1b080ad82fb.jpg) | kawairun | stuck | 0 | 0 | 163820 | 98292 | 322x | 2x TypeError: Error #1006: value is not a function. |
+| ![](misc/af8870b89960.jpg) | Snail Bob 1 | stuck | 0 | 0 | 367311 | 36742 | 540x | 3x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
+| ![](misc/659e075137f9.jpg) | Cover Orange | runs | 0 | 0 | 5060 | 3019 | 7x |  |
 |  | Correndo com a Mônica | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/2fcd133728dc.jpg) | Turma da Mônica e Ved... | ok | 0 | 0 | 144574 | 86744 | 284x |  |
+| ![](misc/2fcd133728dc.jpg) | Turma da Mônica e Ved... | stuck | 0 | 0 | 125830 | 75498 | 247x |  |
 |  | papa's pancakeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/a0d5e5140a92.jpg) | Blind Fooled | ok | 0 | 0 | 267598 | 160558 | 526x |  |
-| ![](misc/a9c418ca4aec.jpg) | Clover Dress Up | ok | 0 | 0 | 23373 | 14023 | 57x |  |
-| ![](misc/7d8cc2c0e8e6.jpg) | Scratch 2.0 | ok | 0 | 0 | 2661710 | 266171 | 6532x |  |
+| ![](misc/a0d5e5140a92.jpg) | Blind Fooled | runs | 0 | 0 | 17796 | 10677 | 35x |  |
+| ![](misc/a9c418ca4aec.jpg) | Clover Dress Up | runs | 0 | 0 | 19637 | 11781 | 48x |  |
+| ![](misc/7d8cc2c0e8e6.jpg) | Scratch 2.0 | stuck | 0 | 0 | 2834440 | 283444 | 6962x | 1x ReferenceError: Error #1065: Variable Matrix3D is not defined. |
 |  | papasburgeria | no&nbsp;load | 0 | 0 | 0 | 0 | 0x |  |
-| ![](misc/3b7778082938.jpg) | Megaton Punch | ok | 0 | 0 | 55394 | 33236 | 54x |  |
-| ![](misc/873e8ddd7e62.jpg) | SuperMechs | ok | 0 | 0 | 153160 | 91896 | 301x |  |
+| ![](misc/3b7778082938.jpg) | Megaton Punch | runs | 0 | 0 | 59362 | 35617 | 58x |  |
+| ![](misc/873e8ddd7e62.jpg) | SuperMechs | stuck | 0 | 0 | 147974 | 88784 | 291x | 1x ReferenceError: Error #1065: Variable LocalConnection is not defined. |
