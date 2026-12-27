@@ -5,10 +5,6 @@ A Flash player written in Lua.
 
 <br clear="left">
 
-    love . path/to/movie.swf
-    love . https://example.com/movie.swf
-    love .
-
 With no movie, open one with File > Open (Ctrl+O), or drop a file on the window. F1 hides the menu. The
 options are kept in `settings.json`, in the save directory.
 
@@ -20,6 +16,10 @@ What a movie keeps with `SharedObject` is written in `shared/`, in the save dire
 text: that includes a password, if you ask the movie to remember it.
 
 `EMU_TRACE=1` prints more about what is missing.
+
+    love . path/to/movie.swf
+    love . https://example.com/movie.swf
+    love .
 
 ## Plugins
 
