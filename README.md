@@ -4,6 +4,7 @@
 A Flash player written in Lua.
 
 <br clear="left">
+<br>
 
 With no movie, open one with File > Open (Ctrl+O), or drop a file on the window. F1 hides the menu. The
 options are kept in `settings.json`, in the save directory.
