@@ -6,7 +6,7 @@ An experimental Flash (AVM2) player written in Lua on top of LÖVE.
     love . https://example.com/movie.swf
     love .
 
-With no movie, it asks for one (File > Open, or drop a file on the window). F1 hides the menu. The
+With no movie, open one with File > Open (Ctrl+O), or drop a file on the window. F1 hides the menu. The
 options are kept in `settings.json`, in the save directory.
 
 It ships no SWF and no third-party assets. What is downloaded is kept in the LÖVE save directory,
@@ -18,6 +18,16 @@ text: that includes a password, if you ask the movie to remember it.
 
 `EMU_TRACE=1` prints more about what is missing.
 
+## Tests
+
+The [tests](tests/) folder boots many movies offscreen, clicks all over them and
+reports what the player did wrong. The last result is in
+[tests/README.md](tests/README.md).
+
+    python3 tests/scripts/generate.py
+
+The movies go in `tests/swfs`, which is not in the repository.
+
 ## Plugins
 
 A plugin is a folder with an `init.lua` in `plugins/`, in the save directory. The Plugins menu turns
@@ -27,30 +37,6 @@ Two come with the project, off by default:
 
 - **Packets** shows the messages between the movie and its server, and sends others.
 - **Inspect** shows the class, the place and the children of the object under the mouse.
-
-To write one:
-
-```lua
-plugin:on("packetIn", function(packet)  -- messages from the server; "packetOut" for the others
-    print(packet.text)               -- change packet.text, or return false to drop it
-end)
-
-plugin:on("draw", function()            -- over the movie
-    love.graphics.print("hi", 10, 10)
-end)
-
-plugin:on("keyDown", function(key)
-    if key == "f2" then
-        Net.send("%xt%zm%...%")      -- to the server. Net.receive sends it to the movie
-    end
-end)
-```
-
-`plugin:patch` replaces a method of the movie, `plugin:every` is a timer, and the `gui` event is
-where to use `Gui`. The events are listed in [api/hooks.lua](api/hooks.lua), and the rest is in
-[plugin.lua](api/plugin.lua), [net.lua](api/net.lua) and [game.lua](api/game.lua).
-
-Plugins are not sandboxed. They can read your files and see your password go by.
 
 ## License
 
