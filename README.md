@@ -1,8 +1,7 @@
 <img src="emu-ico.png" alt="emu-lua icon" width="128" align="left">
 
-### emu-lua
-
-<sub>An experimental Flash (AVM2) player written in Lua on top of LÖVE.</sub>
+**emu-lua**<br>
+An experimental Flash (AVM2) player written in Lua on top of LÖVE.
 
 <br clear="left">
 
