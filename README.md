@@ -2,8 +2,6 @@
 
 ## emu-lua
 
-A Flash player written in Lua.
-
 With no movie, open one with File > Open (Ctrl+O), or drop a file on the window. F1 hides the menu. The
 options are kept in `settings.json`, in the save directory.
 
