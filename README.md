@@ -19,10 +19,10 @@ text: that includes a password, if you ask the movie to remember it.
 
 It builds on Linux, Windows (in MSYS2) and macOS. [build.sh](build.sh) lists what each one needs.
 
-    ./build.sh                                        only builds, in native/bin
-    ./build.sh --run path/to/movie.swf                and opens a movie
+    ./build.sh
+    ./build.sh --run path/to/movie.swf
     ./build.sh --run https://example.com/movie.swf
-    ./build.sh --pack                                 a folder to give to somebody, in native/dist
+    ./build.sh --pack
 
 The last build for each system is in [Releases](https://github.com/elloramir/emu-lua/releases/latest).
 Windows and macOS are new, and little tested.
