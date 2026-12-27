@@ -22,7 +22,7 @@ static int show_window(Display *display, Window window);
 
 #ifdef __APPLE__
 // sokol_app asks for a card with acceleration. A virtual machine has none, and then macOS would
-// give an old OpenGL instead of the one it has in software: this puts a harmless wish in that place.
+// give an old OpenGL instead of the one it has in software: a harmless wish goes in that place.
 #import <AppKit/AppKit.h>
 #define NSOpenGLPFAAccelerated NSOpenGLPFAClosestPolicy
 #endif

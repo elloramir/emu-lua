@@ -1,5 +1,5 @@
-# Builds the player for the three systems at each push, opens it once in each, and leaves the
-# packages in the page of the run (Actions, the run, Artifacts).
+# Builds the player for the three systems at each push and opens it once in each. When all of them
+# work, the packages take the place of the ones in the release "latest".
 name: build
 
 on:
@@ -9,6 +9,11 @@ on:
 
 permissions:
   contents: read
+
+# a newer push makes the build of an older one useless
+concurrency:
+  group: build
+  cancel-in-progress: true
 
 jobs:
   linux:
@@ -66,3 +71,28 @@ jobs:
           name: emu-lua-windows
           path: native/dist/emu-lua
           if-no-files-found: error
+
+  release:
+    needs: [linux, mac, windows]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Put the packages in the release
+        run: |
+          mv emu-lua-windows emu-lua
+          zip -qr emu-lua-windows-x86_64.zip emu-lua
+          notes="The last build of main that works, from $GITHUB_SHA."
+          if gh release view latest > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true
+            gh release edit latest --notes "$notes"
+          else
+            gh release create latest --target "$GITHUB_SHA" --title "Latest build" --notes "$notes"
+          fi
+          gh release upload latest --clobber \
+            emu-lua-linux/*.tar.gz emu-lua-mac/*.tar.gz emu-lua-windows-x86_64.zip

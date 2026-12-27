@@ -24,8 +24,8 @@ It builds on Linux, Windows (in MSYS2) and macOS. [build.sh](build.sh) lists wha
     ./build.sh --run https://example.com/movie.swf
     ./build.sh --pack                                 a folder to give to somebody, in native/dist
 
-Each push to `main` also builds the three: the packages are in the Actions tab, in the Artifacts of the
-run. Windows and macOS are new, and little tested.
+The last build for each system is in [Releases](https://github.com/elloramir/emu-lua/releases/latest).
+Windows and macOS are new, and little tested.
 
 [tests](tests/) reads many SWF files and runs automated tests on them.
 
