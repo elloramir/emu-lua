@@ -18,10 +18,6 @@ text: that includes a password, if you ask the movie to remember it.
 
 `EMU_TRACE=1` prints more about what is missing.
 
-## Tests
-
-[tests](tests/) reads many SWF files and runs automated tests on them.
-
 ## Plugins
 
 A plugin is a folder with an `init.lua` in `plugins/`, in the save directory. The Plugins menu turns
@@ -31,6 +27,10 @@ Two come with the project, off by default:
 
 - **Packets** shows the messages between the movie and its server, and sends others.
 - **Inspect** shows the class, the place and the children of the object under the mouse.
+
+## Tests
+
+[tests](tests/) reads many SWF files and runs automated tests on them.
 
 ## License
 
