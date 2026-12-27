@@ -53,8 +53,11 @@ clicked all over, as one that does not leave its preloader; its problem is then
 the error it threw the most. "runs" means that it did get somewhere, not that
 the game plays or looks as it should."""
 
+# GitHub shrinks the pictures of a wide table: these spaces keep their column
+THUMB_COLUMN = "&nbsp;" * 50
+
 TABLE_HEAD = (
-    "| | Game | Status | Err | Miss "
+    "| " + THUMB_COLUMN + " | Game | Status | Err | Miss "
     "| Frames | Clicks | Speed | First problem |"
 )
 TABLE_RULE = "|---|---|---|--:|--:|--:|--:|--:|---|"

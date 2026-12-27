@@ -9,7 +9,7 @@ clicked all over, as one that does not leave its preloader; its problem is then
 the error it threw the most. "runs" means that it did get somewhere, not that
 the game plays or looks as it should.
 
-| | Game | Status | Err | Miss | Frames | Clicks | Speed | First problem |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Game | Status | Err | Miss | Frames | Clicks | Speed | First problem |
 |---|---|---|--:|--:|--:|--:|--:|---|
 | ![](misc/ff0b20898266.jpg) | Mutilate-a-Doll 2 | error | 1 | 0 | 1505457 | 150545 | 1480x | flash/display/bitmapdata.lua:120: attempt to index local 'from' (a nil value) |
 | ![](misc/26aad070c907.jpg) | Reimu's Donation Box ... | runs | 0 | 0 | 75186 | 45111 | 148x |  |
