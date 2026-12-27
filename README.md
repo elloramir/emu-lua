@@ -22,6 +22,7 @@ text: that includes a password, if you ask the movie to remember it.
 
 A plugin is a folder with an `init.lua` in `plugins/`, in the save directory. The Plugins menu turns
 them on and off, and F6 reloads them.
+How to use and write one is in [plugins/README.md](plugins/README.md).
 
 Two come with the project, off by default:
 
