@@ -32,6 +32,9 @@ REPO = os.path.dirname(TESTS)
 SWFS = os.path.join(TESTS, "swfs")
 MISC = os.path.join(TESTS, "misc")
 
+# a movie that showed fewer new symbols than this did not get anywhere
+NEW_SYMBOLS = 10
+
 # pixels, at most
 THUMB_SIZE = (220, 165)
 
@@ -45,9 +48,10 @@ SETTINGS = {
     "maxFps": 0,
 }
 
-INTRO = """Only problems of the player count, not the errors a movie throws by
-itself. "ok" means that none was seen, not that the game plays or looks as it
-should."""
+INTRO = """"stuck" is a movie that showed almost nothing new after being
+clicked all over, as one that does not leave its preloader; its problem is then
+the error it threw the most. "runs" means that it did get somewhere, not that
+the game plays or looks as it should."""
 
 TABLE_HEAD = (
     "| | Game | Status | Err | Miss "
@@ -212,6 +216,8 @@ def judge(state, code, unread, thumb):
 
     problem = next(iter(crashes + errors + missing), "")
     status = status_of(state, code, unread, errors, missing, crashes)
+    if status == "stuck" and not problem:
+        problem = thrown_of(state)
     if status == "no load":
         problem = unread or problem
     if status == "crash" and not problem:
@@ -226,6 +232,7 @@ def judge(state, code, unread, thumb):
         "frames": state.get("frames", 0),
         "clicks": state.get("clicks", 0),
         "speed": state.get("speed", 0),
+        "new": state.get("newSymbols", 0),
     }
 
 
@@ -240,9 +247,18 @@ def status_of(state, code, unread, errors, missing, crashes):
         return "crash"
     if errors:
         return "error"
+    if state.get("newSymbols", 0) < NEW_SYMBOLS:
+        return "stuck"
     if missing:
         return "missing"
-    return "ok"
+    return "runs"
+
+
+def thrown_of(state):
+    """The error the movie threw the most, with how many times."""
+    if not state.get("thrownCount"):
+        return ""
+    return "%dx %s" % (state["thrownCount"], state["thrown"])
 
 
 def write_readme(rows, total, seconds):
@@ -287,7 +303,7 @@ def row_of(title, result):
         str(result["frames"]),
         str(result["clicks"]),
         "%.0fx" % result["speed"],
-        cell(result["problem"], 40),
+        cell(result["problem"], 200),
     ]
     return "| " + " | ".join(columns) + " |"
 

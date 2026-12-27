@@ -3,8 +3,11 @@
 
 -- The plugin that tests/scripts/generate.py puts in a player.
 --
--- It lets the movie start and keeps a picture of it. Then it runs the movie
--- many times faster, while it clicks the nodes of the scene and presses keys.
+-- It lets the movie start, then runs it many times faster while it clicks the
+-- nodes of the scene and presses keys, and keeps a picture of where it ended.
+--
+-- A movie that is stuck shows nothing new however much it is clicked, so the
+-- symbols that first showed after the warmup are counted.
 --
 -- What the player did wrong goes to the file of TEST_OUT. The file is written
 -- as the run goes, so that a crash does not lose it. TEST_SECONDS is how long
@@ -20,6 +23,8 @@ local SHOT = "shot.png"
 local WARMUP      = 3
 local TICK_BUDGET = 0.05
 local SAVE_PERIOD = 1
+
+local TICKS_PER_LOOK = 100
 
 local TICKS_PER_CLICK = 2
 local TICKS_PER_NOISE = 10
@@ -59,6 +64,12 @@ local result = {
     clicks = 0,
     speed  = 0,
 
+    newSymbols = 0,
+
+    -- the error the movie threw the most times
+    thrown      = "",
+    thrownCount = 0,
+
     errors  = {},
     missing = {},
     crashes = {},
@@ -73,6 +84,12 @@ local seen = {
 
 local stage = nil
 
+-- symbol -> true, the ones that were on the stage
+local shown = {}
+
+-- error the movie threw -> times
+local throws = {}
+
 -- nodes of the last walk that were not clicked yet
 local queue = {}
 
@@ -83,15 +100,16 @@ local saveTime  = 0
 local virtualTime = 0
 local fastSince   = 0
 
-local isShotAsked = false
-local isShotTaken = false
+local isFast   = false
+local isEnding = false
 
 local onMovie, onUpdate
 local onFailure, onMissing, onCrash
 local ignore, accept
 
 local save, note, isOfPlayer
-local askPicture, keepPicture, fakeTime
+local startFast, finish, keepPicture, fakeTime
+local look, lookAt, countThrow
 local runFast, tick, guard, describe
 local clickNext, nextTarget, collect, centerOf
 local click, clickAnywhere, pressKey
@@ -109,10 +127,12 @@ end
 function onUpdate()
     local elapsed = realTime() - startTime
 
+    if isEnding then
+        return
+    end
+
     if elapsed > SECONDS then
-        result.done = true
-        save()
-        quit()
+        finish()
         return
     end
 
@@ -120,12 +140,12 @@ function onUpdate()
         return
     end
 
-    if isShotTaken then
+    if isFast then
         local fast = math.max(0.001, elapsed - WARMUP)
         runFast()
         result.speed = (virtualTime - fastSince) / fast
-    elseif elapsed > WARMUP and not isShotAsked then
-        askPicture()
+    elseif elapsed > WARMUP then
+        startFast()
     end
 
     if elapsed - saveTime > SAVE_PERIOD then
@@ -148,6 +168,8 @@ function onFailure(problem)
         note("errors", trace:match("[^\n]+"))
     elseif message:find("^VerifyError") then
         note("errors", message)
+    else
+        countThrow(message)
     end
 
     return reportFailure(problem)
@@ -208,20 +230,65 @@ function isOfPlayer(message)
     return false
 end
 
-function askPicture()
-    isShotAsked = true
-    love.graphics.captureScreenshot(keepPicture)
+function countThrow(message)
+    local times = (throws[message] or 0) + 1
+    throws[message] = times
+
+    if times > result.thrownCount then
+        result.thrown = message:sub(1, MAX_TEXT)
+        result.thrownCount = times
+    end
 end
 
 -- From here on, the timers and getTimer of the movie see the time of the frames
 -- that ran.
-function keepPicture(image)
-    image:encode("png", SHOT)
+function startFast()
+    look(stage, false)
 
-    isShotTaken = true
+    isFast = true
     virtualTime = realTime()
     fastSince = virtualTime
     love.timer.getTime = fakeTime
+end
+
+function finish()
+    isEnding = true
+
+    if stage then
+        look(stage, true)
+        love.graphics.captureScreenshot(keepPicture)
+    else
+        quit()
+    end
+end
+
+function keepPicture(image)
+    image:encode("png", SHOT)
+
+    result.done = true
+    save()
+    quit()
+end
+
+-- Marks the symbols under `node` as shown. With `isNew`, the ones that were not
+-- yet are counted.
+function look(node, isNew)
+    for _, child in ipairs(node.children or {}) do
+        lookAt(child, isNew)
+        look(child, isNew)
+    end
+end
+
+function lookAt(node, isNew)
+    local symbol = node.id
+    if not symbol or shown[symbol] then
+        return
+    end
+
+    shown[symbol] = true
+    if isNew then
+        result.newSymbols = result.newSymbols + 1
+    end
 end
 
 function fakeTime()
@@ -233,6 +300,10 @@ function runFast()
 
     repeat
         guard(tick)
+
+        if result.frames % TICKS_PER_LOOK == 0 then
+            look(stage, true)
+        end
 
         if result.frames % TICKS_PER_CLICK == 0 then
             guard(clickNext)
