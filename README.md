@@ -1,8 +1,10 @@
-<img src="emu-ico.png" alt="emu-lua icon" width="128">
+<img src="emu-ico.png" alt="emu-lua icon" width="128" align="left">
 
 ## emu-lua
 
 An experimental Flash (AVM2) player written in Lua on top of LÖVE.
+
+<br clear="left">
 
     love . path/to/movie.swf
     love . https://example.com/movie.swf
