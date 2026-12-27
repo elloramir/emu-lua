@@ -14,7 +14,7 @@ jobs:
   linux:
     runs-on: ubuntu-22.04 # an old one: what is built here runs on it and on the newer ones
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install the headers
         run: |
           sudo apt-get update
@@ -32,7 +32,7 @@ jobs:
   mac:
     runs-on: macos-latest # Apple Silicon
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: ./build.sh --pack
       - name: Open it
         run: tests/smoke/run.sh native/dist/emu-lua/emulua
@@ -48,7 +48,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
