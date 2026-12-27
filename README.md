@@ -29,10 +29,6 @@ Two come with the project, off by default:
 - **Packets** shows the messages between the movie and its server, and sends others.
 - **Inspect** shows the class, the place and the children of the object under the mouse.
 
-## Tests
-
-[tests](tests/) reads many SWF files and runs automated tests on them.
-
 ## Disclaimer
 
 This project was made with LLM support. If you are against that for any reason, it is only fair to
@@ -43,6 +39,10 @@ a reference for some of the Flash implementations, but not for rendering. The re
 earcut algorithm plus some memory optimizations that were worked out iteratively, not copied.
 
 It is still far from Ruffle's compatibility, but we are working on it :)
+
+## Tests
+
+[tests](tests/) reads many SWF files and runs automated tests on them.
 
 ## License
 
