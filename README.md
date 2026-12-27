@@ -18,6 +18,8 @@ text: that includes a password, if you ask the movie to remember it.
     love . https://example.com/movie.swf
     love .
 
+[tests](tests/) reads many SWF files and runs automated tests on them.
+
 ## Plugins
 
 A plugin is a folder with an `init.lua` in `plugins/`, in the save directory. The Plugins menu turns
@@ -36,13 +38,9 @@ tell you up front.
 
 It is not a direct copy of any other project. It uses the original Flash documentation, and Ruffle as
 a reference for some of the Flash implementations, but not for rendering. The rendering uses the
-earcut algorithm plus some memory optimizations that were worked out iteratively, not copied.
+[earcut](https://github.com/mapbox/earcut) algorithm plus some memory optimizations that were worked out iteratively, not copied.
 
-It is still far from Ruffle's compatibility, but we are working on it :)
-
-## Tests
-
-[tests](tests/) reads many SWF files and runs automated tests on them.
+It is still far from Ruffle's compatibility, but we are working on it.
 
 ## License
 
