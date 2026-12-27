@@ -1,7 +1,7 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- The one vertex every triangle is made of, 24 bytes:
+-- The one vertex every triangle is made of, 24 bytes, that native/emu_gpu.c knows too:
 --   x, y         place in the space of the shape (the matrix of the instance takes it to the stage)
 --   u, v         place in the paint: -1 to 1 for a gradient, pixels for a bitmap. With a color
 --                (paint 0): from x, y to the side of a stroke, zero for a fill
@@ -37,17 +37,9 @@ local MOST_NARROW = 65535 -- vertices: in some cards the last index of 16 bits m
 -- bytes
 Vertex.SIZE = ffi.sizeof("SceneVertex")
 
--- The same fields for love.graphics.newMesh, with the names the shader gives them.
-Vertex.FORMAT = {
-    { "VertexPosition", "float", 2 },
-    { "aPaintCoord",    "float", 2 },
-    { "aRef",           "unorm16", 2 },
-    { "VertexColor",    "byte",  4 },
-}
-
--- The vertices of `data` (a love Data) as a C array. It does not keep `data` alive.
+-- The vertices of `data` (a Block) as a C array. It does not keep `data` alive.
 function Vertex.cast(data)
-    return ffi.cast(POINTER, data:getFFIPointer())
+    return ffi.cast(POINTER, data.bytes)
 end
 
 -- Whether the indices of a list of so many vertices are uint32.
@@ -60,11 +52,15 @@ function Vertex.indexSize(isWide)
     return isWide and 4 or 2
 end
 
--- A love Data for the triangles of a shape: `count` vertices, and after them the indices, which are
+-- bytes of so many vertices and the indices after them
+function Vertex.dataSize(count, indexCount)
+    return count * Vertex.SIZE + indexCount * Vertex.indexSize(Vertex.isWide(count))
+end
+
+-- A Block for the triangles of a shape: `count` vertices, and after them the indices, which are
 -- those of `list`.
 function Vertex.newData(count, list)
-    local bytes = #list * Vertex.indexSize(Vertex.isWide(count))
-    local data = love.data.newByteData(count * Vertex.SIZE + bytes)
+    local data = Block.new(Vertex.dataSize(count, #list))
     local indices = Vertex.castIndices(data, count)
     for i = 1, #list do
         indices[i - 1] = list[i]
@@ -74,6 +70,6 @@ end
 
 -- The indices of one of those, as a C array.
 function Vertex.castIndices(data, count)
-    local bytes = ffi.cast("char*", data:getFFIPointer()) + count * Vertex.SIZE
+    local bytes = data.bytes + count * Vertex.SIZE
     return ffi.cast(Vertex.isWide(count) and WIDE_POINTER or INDEX_POINTER, bytes)
 end

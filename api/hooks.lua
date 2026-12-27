@@ -22,7 +22,7 @@ local NAMES = {
     "draw", -- nothing: to draw over the movie, in its coordinates
     "gui", -- nothing: for the windows of Gui, or to draw in the pixels of the window
 
-    "keyDown", "keyUp", -- the key, as LÖVE calls it. keyDown *
+    "keyDown", "keyUp", -- the key, by its name. keyDown *
     "text", -- what was typed *
     "mouseDown", "mouseUp", -- x and y in the movie, and the button. mouseDown *
     "mouseMove", -- x, y *
@@ -122,11 +122,11 @@ end
 -- the one before it did, or did not finish.
 function Hooks.paint(name)
     for _, hook in ipairs(lists[name]) do
-        local depth = love.graphics.getStackDepth()
-        love.graphics.push("all")
+        local depth = Draw.depth()
+        Draw.push()
         Hooks.run(hook)
-        while love.graphics.getStackDepth() > depth do
-            love.graphics.pop()
+        while Draw.depth() > depth do
+            Draw.pop()
         end
     end
 end

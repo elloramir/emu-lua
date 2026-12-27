@@ -163,7 +163,7 @@ function File:fonts()
     return self.fontTags
 end
 
--- A new love Image, for the caller to release. Nil when it is not a bitmap or can not be read.
+-- A new Texture, for the caller to release. Nil when it is not a bitmap or can not be read.
 function File:bitmap(id)
     local char = self.chars[id]
     if not char or char.kind ~= "bitmap" then

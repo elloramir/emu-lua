@@ -1,0 +1,7 @@
+// Copyright 2026 Elloramir.
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// What Windows reads in emulua.exe: its icon, and that its texts and paths are UTF-8.
+// https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page
+1 ICON "../emu.ico"
+1 24 "emulua.manifest"

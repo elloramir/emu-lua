@@ -232,14 +232,12 @@ function drawSource(request, density)
     density = density or 1
     -- the scissor is of the canvas: the matrix does not move it
     if clip then
-        love.graphics.setScissor(clip.x * density, clip.y * density,
+        Draw.setScissor(clip.x * density, clip.y * density,
             max(0, clip.width) * density, max(0, clip.height) * density)
     end
-    love.graphics.scale(density)
+    Draw.scale(density)
     if matrix then
-        love.graphics.applyTransform(love.math.newTransform():setMatrix(
-            matrix.a, matrix.c, 0, matrix.tx, matrix.b, matrix.d, 0, matrix.ty,
-            0, 0, 1, 0, 0, 0, 0, 1))
+        Draw.apply(matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty)
     end
 
     -- a display object
@@ -254,21 +252,19 @@ function drawSource(request, density)
     if not pixels or pixels.isDisposed then
         return
     end
-    love.graphics.setBlendMode("alpha", "premultiplied")
+    Draw.setBlend("alpha")
     local m = request.color
     if m then
-        love.graphics.setColor(m[1] * m[4], m[2] * m[4], m[3] * m[4], m[4])
+        Draw.setColor(m[1] * m[4], m[2] * m[4], m[3] * m[4], m[4])
     end
-    love.graphics.draw(pixels:texture())
+    Draw.texture(pixels:texture())
 end
 
 -- The same for copyPixels: the rectangle `rect` of a texture, at `point`.
 function drawPiece(request)
-    local pixels, rect, point = request.pixels, request.rect, request.point
-    local quad = love.graphics.newQuad(rect.x, rect.y, rect.width, rect.height, pixels.width,
-        pixels.height)
-    love.graphics.setBlendMode("alpha", "premultiplied")
-    love.graphics.draw(request.texture, quad, point.x, point.y)
+    local rect, point = request.rect, request.point
+    Draw.setBlend("alpha")
+    Draw.piece(request.texture, rect.x, rect.y, rect.width, rect.height, point.x, point.y)
 end
 
 -- For BitmapPixels:mapPixels. The pixels are premultiplied, and a script means its colors as they

@@ -58,7 +58,7 @@ function GeometryCache:makeAll(list)
     end
     for _, shape in ipairs(missing) do
         while self.byFile[shape.file][shape.id] == PENDING do
-            love.timer.sleep(WAIT)
+            System.sleep(WAIT)
             ComputePool:deliver()
         end
     end

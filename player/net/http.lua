@@ -2,17 +2,22 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- Every request a script makes. An address can be http(s), a local file, or relative to the SWF
--- that was opened (Http.base). The SWFs and the pictures fetched with a plain GET are kept in the
--- save directory.
+-- that was opened (Http.base). The SWFs and the pictures fetched with a plain GET are kept in
+-- data/cache/.
 Http = {}
 
-local CACHE = "cache/" -- in the save directory
+local CACHE = "cache/"
 local CACHE_AGE = 30 * 24 * 60 * 60 -- seconds: an older file is asked for again
 -- what is kept, by how the address ends
 local KEPT = { swf = true, jpg = true, jpeg = true, png = true, gif = true }
 -- What a browser with the player sends, as sites turn away the ones they do not know. The version is
 -- the one of Capabilities (flash/system/capabilities.lua).
-local USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+local USER_AGENT = "Mozilla/5.0 (%s; rv:140.0) Gecko/20100101 Firefox/140.0"
+local SYSTEMS = {
+    Linux = "X11; Linux x86_64",
+    Windows = "Windows NT 10.0; Win64; x64",
+    OSX = "Macintosh; Intel Mac OS X 10.15",
+}
 local FLASH_VERSION = "32,0,0,465"
 local OK, NOT_FOUND = 200, 404 -- of HTTP, for the local files too
 local NO_ANSWER = 0
@@ -83,16 +88,16 @@ end
 -- How many bytes are kept.
 function Http.cacheSize()
     local size = 0
-    for _, name in ipairs(love.filesystem.getDirectoryItems(CACHE)) do
-        local info = love.filesystem.getInfo(CACHE .. name, "file")
+    for _, name in ipairs(Files.list(CACHE)) do
+        local info = Files.info(CACHE .. name)
         size = size + (info and info.size or 0)
     end
     return size
 end
 
 function Http.clearCache()
-    for _, name in ipairs(love.filesystem.getDirectoryItems(CACHE)) do
-        love.filesystem.remove(CACHE .. name)
+    for _, name in ipairs(Files.list(CACHE)) do
+        Files.remove(CACHE .. name)
     end
 end
 
@@ -100,8 +105,9 @@ end
 function resolve(address)
     -- one that starts at the root of a disk is whole, and so is one with its protocol
     local isFromRoot = address:sub(1, 1) == "/"
+    local isFromDisk = address:find("^%a:[/\\]") ~= nil -- C:/ of Windows
     local hasProtocol = address:find("^%a[%w+.-]+:") ~= nil
-    if hasProtocol or (isFromRoot and not Http.isRemote(Http.base)) then
+    if hasProtocol or isFromDisk or (isFromRoot and not Http.isRemote(Http.base)) then
         return address
     end
 
@@ -126,7 +132,7 @@ end
 function addHeaders(options)
     local headers = options.headers or {}
     options.headers = headers
-    headers["User-Agent"] = USER_AGENT
+    headers["User-Agent"] = USER_AGENT:format(SYSTEMS[ffi.os] or SYSTEMS.Linux)
     headers["x-flash-version"] = FLASH_VERSION
     if Http.isRemote(Http.base) then
         headers["Referer"] = Http.base
@@ -150,18 +156,18 @@ function cachePathOf(url)
     if not KEPT[extension] then
         return nil
     end
-    local name = love.data.encode("string", "hex", love.data.hash("md5", url))
+    local name = Bytes.md5(url)
     return CACHE .. name .. "." .. extension
 end
 
 function isFresh(path)
-    local info = love.filesystem.getInfo(path, "file")
-    return info ~= nil and os.time() - (info.modtime or 0) < CACHE_AGE
+    local info = Files.info(path)
+    return info ~= nil and os.time() - (info.modified or 0) < CACHE_AGE
 end
 
 -- A job: the answer comes in the next update, and does not wait for a frame of the movie.
 function readCached(request)
-    return { code = OK, body = love.filesystem.read(request.path) or "" }
+    return { code = OK, body = Files.read(request.path) or "" }
 end
 
 function onLocalAnswer(found)
@@ -171,8 +177,8 @@ end
 function onResponse(response, request)
     response.code = response.code or 0
     if response.code == OK and request.path and response.body and Settings.cache then
-        love.filesystem.createDirectory(CACHE)
-        love.filesystem.write(request.path, response.body)
+        Files.makeFolder(CACHE)
+        Files.write(request.path, response.body)
     end
     answer(response, request)
 end

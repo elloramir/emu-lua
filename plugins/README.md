@@ -17,9 +17,11 @@ movie, and can change what it does.
 
 ## Using them
 
-The player looks for plugins here and in `plugins/` of its save directory, which
-on Linux is `~/.local/share/love/emu-lua/plugins/`. With the same name in both,
-the one of the save directory counts.
+Put the folder of the plugin in `data/plugins/`, beside the program. In this
+repository that is `native/bin/data/plugins/`, and what you put there stays when
+you build again; `./build.sh` copies to it the ones that are here.
+
+What a plugin keeps goes to its own folder.
 
 The Plugins menu turns each one on and off, opens the folder, and shows what
 they wrote. F6 reads their files again. A new plugin starts on. The two that
@@ -32,7 +34,7 @@ come with the project start off:
 
 ## Writing one
 
-Create `plugins/hello/init.lua` in the save directory:
+Create `data/plugins/hello/init.lua`:
 
 ```lua
 plugin.title = "Hello"
@@ -46,7 +48,7 @@ end
 -- over the movie, in its coordinates
 local function onDraw()
     if isOn then
-        love.graphics.print("hello", 10, 10)
+        Draw.text("hello", 10, 10)
     end
 end
 
@@ -71,7 +73,7 @@ timers, patches, listeners and items of the menu.
 | Member | What it is or does |
 |---|---|
 | `plugin.name` | the name of its folder |
-| `plugin.path` | its folder, for `love.filesystem` |
+| `plugin.path` | its folder, for `Files` |
 | `plugin.title` | what the menu shows, the name unless changed |
 | `plugin.data` | a table that is kept in `data.json` |
 | `plugin:save()` | writes `plugin.data` now; it is also written at the end |
@@ -121,7 +123,7 @@ not happen, and the hooks after that one are not told.
 
 | Event | `fn` gets | Can stop |
 |---|---|:-:|
-| `keyDown` | the key, as LÖVE names it | yes |
+| `keyDown` | the key: `a`, `return`, `left`, `f1`... | yes |
 | `keyUp` | the key | no |
 | `text` | what was typed | yes |
 | `mouseDown` | `x`, `y` in the movie, button | yes |
@@ -268,10 +270,20 @@ The options of `choice` are `{ { text, value }, ... }`. The colors of
 
 ## Other modules
 
-A plugin sees the globals of the program and all of LÖVE and LuaJIT.
+A plugin sees the globals of the program and all of LuaJIT. The ones that draw,
+read files and talk to the machine are in [platform](../platform/), and each file
+says how to use it.
 
 | Function | What it does |
 |---|---|
+| `Draw.setColor(r, g, b, a)` | the color of what is drawn next, from 0 to 1 |
+| `Draw.text(text, x, y)` | writes |
+| `Draw.rectangle(x, y, w, h)` | a full rectangle |
+| `Files.read(path)` | the text of a file, nil when there is none |
+| `Files.write(path, text)` | writes a file; paths go from `data/` |
+| `System.time()` | seconds, to measure with |
+| `Window.size()` | the width and the height, in pixels |
+| `Window.capture(fn)` | gives `fn` a picture of the window; `picture:toPng()` is its file |
 | `Json.decode(text)` | JSON to a table |
 | `Json.encode(value)` | a table to JSON |
 | `Plugins.get(name)` | another plugin that is running, or nil |

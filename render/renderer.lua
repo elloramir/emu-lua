@@ -9,7 +9,6 @@
 -- filters are made (prepareBatch), as that sets other canvases; then their commands are run.
 --
 -- The first is only done when something changed: between two ticks the shader moves what moves.
--- References: https://love2d.org/wiki/Mesh and https://love2d.org/wiki/love.graphics.stencil
 Renderer = Object:extend()
 
 local HALF_STROKE = 0.5 -- pixels: a stroke is one wide at the least, as in Flash
@@ -30,7 +29,7 @@ local NO_COLOR = {
 local shared
 
 -- What the last command left set, so the next one only sets what changes:
---   shader          the one that draws, false for the plain one of love.graphics
+--   shader          the one that draws, false for the plain one
 --   state, mode     of the pass of a blend (render/blend.lua)
 --   level           masks the stencil test asks for, 0 for no test
 --   atlas, paints   textures the shader reads
@@ -38,19 +37,13 @@ local shared
 --   color           color matrix of the batch: false for none, nil when it was never sent
 local bound = { state = "alpha", mode = Blend.OVER, level = 0 }
 
--- Used again by each batch, to make no garbage.
-local transform = love.math.newTransform()
-local columns, offsets = { {}, {}, {}, {} }, {}
-
-local maskDrawable -- what drawMask draws: love.graphics.stencil gives its callback nothing
-
 -- the size, in pixels, of the canvas or window being drawn to
 local targetWidth, targetHeight = 0, 0
 
 local measureTarget, isPrepared, listShapes, prepareNested, dropOldBatches
 local begin, useShader, useState, bindBatch, sendColor, runCommands
 local drawNested, drawFiltered, drawComposite, drawPicture, applyPlace, isOutside, screenBox
-local drawShapes, copyUnder, setLevel, setMask, drawMask
+local drawShapes, copyUnder, setLevel, setMask
 
 -- The one renderer of the program, made the first time it is asked for.
 function Renderer.shared()
@@ -64,7 +57,7 @@ function Renderer:new()
     self.shader = Shader.new()
     self.pictureShader = Shader.newPicture()
     self.compositeShader = Shader.newComposite()
-    self.shader:send("minHalfStroke", HALF_STROKE)
+    self.shader:set("minHalfStroke", HALF_STROKE)
 
     self.t = 1 -- of the draw that is running, see Renderer:draw
     self.prepared = {} -- what the last prepareBatch of a whole stage was for: see isPrepared
@@ -77,12 +70,12 @@ function Renderer:new()
     self.batches = {}
 end
 
--- Draws what is in `node` with the current transform of love.graphics, without the node's own. `t`
+-- Draws what is in `node` with the current transform, without the node's own. `t`
 -- is how far it is from the last tick to this one (0 to 1).
 function Renderer:draw(node, t)
     self.t = t or 1
     measureTarget()
-    local isOnScene = not love.graphics.getCanvas()
+    local isOnScene = not Draw.canvas()
     local hasNews = not isPrepared(self, node)
     if not Settings.smoothMotion then
         self.t = 1
@@ -123,7 +116,6 @@ function Renderer:drawWhole(node, color, scale)
 
     self:drawPrepared(batch, color)
     targetWidth, targetHeight = width, height
-    love.graphics.flushBatch() -- before its textures go away
     batch:release()
     self.t = t
 end
@@ -134,7 +126,7 @@ function Renderer:drawPrepared(batch, color)
     local width, height = measureTarget()
     begin(self)
     self:drawBatch(batch, color, 0)
-    love.graphics.pop()
+    Draw.pop()
     targetWidth, targetHeight = width, height
 end
 
@@ -193,7 +185,7 @@ end
 function prepareNested(renderer, command, color, scale)
     local isFiltered = command.op == "filtered"
     local node = command.node
-    love.graphics.push()
+    Draw.pushPlace()
     applyPlace(command.place, renderer.t)
     command.isSkipped = isOutside(node)
     if not command.isSkipped then
@@ -208,7 +200,7 @@ function prepareNested(renderer, command, color, scale)
             renderer:prepareBatch(renderer:batchFor(node), inner, scale)
         end
     end
-    love.graphics.pop()
+    Draw.popPlace()
 end
 
 -- Once a draw, at its end: frees the batches of what went away or has been out of sight, and the
@@ -245,12 +237,12 @@ end
 
 -- Pushes the state the commands start from, the same in `bound`.
 function begin(renderer)
-    love.graphics.push("all")
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.setBlendMode("alpha", "premultiplied")
-    love.graphics.setStencilTest()
-    love.graphics.setShader(renderer.shader)
-    renderer.shader:send("mode", Blend.OVER)
+    Draw.push()
+    Draw.setColor(1, 1, 1, 1)
+    Draw.setBlend("alpha")
+    Draw.setLevel()
+    Draw.setProgram(renderer.shader)
+    renderer.shader:set("mode", Blend.OVER)
     bound.shader = renderer.shader
     bound.state = "alpha"
     bound.mode = Blend.OVER
@@ -258,17 +250,17 @@ function begin(renderer)
     bound.atlas, bound.paints, bound.t, bound.color = nil, nil, nil, nil
 end
 
--- `shader` is false for the plain one of love.graphics.
+-- `shader` is false for the plain one.
 function useShader(shader)
     if shader ~= bound.shader then
-        love.graphics.setShader(shader or nil)
+        Draw.setProgram(shader or nil)
         bound.shader = shader
     end
 end
 
 function useState(state)
     if state ~= bound.state then
-        love.graphics.setBlendMode(state, "premultiplied")
+        Draw.setBlend(state)
         bound.state = state
     end
 end
@@ -281,16 +273,16 @@ function bindBatch(renderer, batch, color)
     paintTable:flush()
     local atlas, paints = renderer.atlas.texture, paintTable.texture
     if bound.atlas ~= atlas then
-        shader:send("atlas", atlas)
+        shader:setTexture("atlas", atlas)
         bound.atlas = atlas
     end
     if bound.paints ~= paints then
-        shader:send("paints", paints)
+        shader:setTexture("paints", paints)
         bound.paints = paints
     end
     batch.instances:bind(shader)
     if bound.t ~= renderer.t then
-        shader:send("mixT", renderer.t)
+        shader:set("mixT", renderer.t)
         bound.t = renderer.t
     end
     -- most batches have no color of their own
@@ -303,16 +295,13 @@ end
 -- As Shader takes a color matrix: the 4x4 part by columns, and the offsets apart.
 function sendColor(shader, color)
     color = color or NO_COLOR
-    for column = 1, 4 do
-        for row = 1, 4 do
-            columns[column][row] = color[(row - 1) * 5 + column]
+    local columns = shader.values.outerColor
+    for column = 0, 3 do
+        for row = 0, 3 do
+            columns[column * 4 + row] = color[row * 5 + column + 1]
         end
     end
-    for row = 1, 4 do
-        offsets[row] = color[row * 5]
-    end
-    shader:send("outerColor", "column", columns)
-    shader:send("outerOffset", offsets)
+    shader:set("outerOffset", color[5], color[10], color[15], color[20])
 end
 
 -- The commands are described in render/batch.lua. `base` is how many masks the batch is in: the
@@ -342,14 +331,12 @@ function runCommands(renderer, batch, color, base)
             -- the vertices count their instances from the one the block starts at
             if command.block ~= block then
                 block = command.block
-                shader:send("firstInstance", block.firstInstance)
+                shader:set("firstInstance", block.firstInstance)
             end
-            local drawable = block.drawable
-            drawable:setDrawRange(command.first + 1, command.count)
             if op == "draw" then
-                drawShapes(shader, drawable, command, base)
+                drawShapes(shader, command, base)
             else
-                setMask(drawable, op, command.level + base)
+                setMask(command, op, command.level + base)
             end
         end
     end
@@ -357,10 +344,10 @@ end
 
 function drawNested(renderer, command, color, base)
     local node = command.node
-    love.graphics.push()
+    Draw.pushPlace()
     applyPlace(command.place, renderer.t)
     if isOutside(node) then
-        love.graphics.pop()
+        Draw.popPlace()
         return
     end
     if command.isSkipped then
@@ -368,11 +355,11 @@ function drawNested(renderer, command, color, base)
     end
     local batch = renderer:batchFor(node)
     renderer:drawBatch(batch, Color.compose(command.color, color), command.level + base)
-    love.graphics.pop()
+    Draw.popPlace()
 end
 
 function drawFiltered(renderer, command, base)
-    love.graphics.push()
+    Draw.pushPlace()
     applyPlace(command.place, renderer.t)
     if command.isSkipped and not isOutside(command.node) then
         renderer.isBehind = true
@@ -380,20 +367,20 @@ function drawFiltered(renderer, command, base)
     local canvas, x, y, scale = FilterCache.pictureOf(command.node)
     if canvas then
         setLevel(command.level + base)
-        love.graphics.origin()
+        Draw.origin()
         drawComposite(renderer, canvas, x, y, scale, Blend.passesOfPicture(command.blend))
     end
-    love.graphics.pop()
+    Draw.popPlace()
 end
 
 -- Puts a picture with filters on what is drawn to, once for each pass of its blend.
 function drawComposite(renderer, canvas, x, y, scale, passes)
     local shader = renderer.compositeShader
     if passes[1].needsBackdrop then
-        local width, height = canvas:getDimensions()
+        local width, height = canvas:size()
         local copy = Backdrop.copy(x, y, x + width * scale, y + height * scale)
         if copy then
-            shader:send("backdrop", copy)
+            shader:setTexture("backdrop", copy)
         end
     end
     for _, pass in ipairs(passes) do
@@ -402,9 +389,9 @@ function drawComposite(renderer, canvas, x, y, scale, passes)
             useShader(false) -- as it is
         else
             useShader(shader)
-            shader:send("mode", pass.mode)
+            shader:set("mode", pass.mode)
         end
-        love.graphics.draw(canvas, x, y, 0, scale, scale)
+        Draw.texture(canvas, x, y, scale)
     end
 end
 
@@ -416,12 +403,12 @@ function drawPicture(renderer, command, color, base)
     setLevel(command.level + base)
     useState("alpha")
 
-    love.graphics.push()
+    Draw.pushPlace()
     applyPlace(command.place, renderer.t)
     useShader(renderer.pictureShader)
     sendColor(renderer.pictureShader, Color.compose(command.color, color))
-    love.graphics.draw(texture, 0, 0, 0, 1 / density)
-    love.graphics.pop()
+    Draw.texture(texture, 0, 0, 1 / density)
+    Draw.popPlace()
 end
 
 -- Goes to the coordinates of a command, on its way from the tick before to this one. As the shader
@@ -437,12 +424,7 @@ function applyPlace(place, t)
             a, b, c, d = Affine.mix(place[1], place[2], place[3], place[4], a, b, c, d, t)
         end
     end
-    transform:setMatrix(
-        a, c, 0, tx,
-        b, d, 0, ty,
-        0, 0, 1, 0,
-        0, 0, 0, 1)
-    love.graphics.applyTransform(transform)
+    Draw.apply(a, b, c, d, tx, ty)
 end
 
 -- Whether nothing of a node can be on what is being drawn to.
@@ -459,41 +441,36 @@ end
 -- Reads the size of what is being drawn to, and answers the one it had.
 function measureTarget()
     local width, height = targetWidth, targetHeight
-    local canvas = Backdrop.currentCanvas()
-    if canvas then
-        targetWidth, targetHeight = canvas:getDimensions()
-    else
-        targetWidth, targetHeight = love.graphics.getDimensions()
-    end
+    targetWidth, targetHeight = Draw.size()
     return width, height
 end
 
 -- A rectangle of the current coordinates -> the box around it in pixels of what is drawn to.
 function screenBox(x0, y0, x1, y1)
-    local ax, ay = love.graphics.transformPoint(x0, y0)
-    local bx, by = love.graphics.transformPoint(x1, y0)
-    local cx, cy = love.graphics.transformPoint(x1, y1)
-    local dx, dy = love.graphics.transformPoint(x0, y1)
+    local ax, ay = Draw.toPixels(x0, y0)
+    local bx, by = Draw.toPixels(x1, y0)
+    local cx, cy = Draw.toPixels(x1, y1)
+    local dx, dy = Draw.toPixels(x0, y1)
     return math.min(ax, bx, cx, dx), math.min(ay, by, cy, dy),
         math.max(ax, bx, cx, dx), math.max(ay, by, cy, dy)
 end
 
 -- Draws the triangles of a "draw" command, once for each pass of its blend.
-function drawShapes(shader, drawable, command, base)
+function drawShapes(shader, command, base)
     setLevel(command.level + base)
     for _, pass in ipairs(command.passes) do
         if pass.needsBackdrop then
             local copy = copyUnder(command.box)
             if copy then
-                shader:send("backdrop", copy)
+                shader:setTexture("backdrop", copy)
             end
         end
         useState(pass.state)
         if pass.mode ~= bound.mode then
-            shader:send("mode", pass.mode)
+            shader:set("mode", pass.mode)
             bound.mode = pass.mode
         end
-        love.graphics.draw(drawable)
+        Draw.mesh(command.block.drawable, command.first, command.count)
     end
 end
 
@@ -509,37 +486,27 @@ function setLevel(level)
     if level == bound.level then
         return
     end
-    if level > 0 then
-        love.graphics.setStencilTest("equal", level)
-    else
-        love.graphics.setStencilTest()
-    end
+    Draw.setLevel(level > 0 and level or nil)
     bound.level = level
 end
 
 -- The stencil counts the masks a pixel is in. The first one writes its number and is taken away by
 -- clearing, which is cheaper; the ones inside it add one and take it back.
-function setMask(drawable, op, level)
-    -- the mask is written whole, whatever the stencil has
-    love.graphics.setStencilTest()
-    bound.level = 0
-
-    -- add it, or take it away
-    maskDrawable = drawable
+function setMask(command, op, level)
     local isPush = op == "push"
     local isFirst = level <= 1
-    if isPush and isFirst then
-        love.graphics.stencil(drawMask, "replace", 1, true)
-    elseif isPush then
-        love.graphics.stencil(drawMask, "increment", 0, true)
-    elseif isFirst then
-        love.graphics.clear(false, true, false)
-    else
-        love.graphics.stencil(drawMask, "decrement", 0, true)
+    if isFirst and not isPush then
+        Draw.clearStencil()
+        return
     end
-    maskDrawable = nil
-end
 
-function drawMask()
-    love.graphics.draw(maskDrawable)
+    -- the mask is written whole, whatever the stencil has
+    if isFirst then
+        Draw.setMask("replace", 1)
+    else
+        Draw.setMask(isPush and "increment" or "decrement")
+    end
+    Draw.mesh(command.block.drawable, command.first, command.count)
+    Draw.setLevel()
+    bound.level = 0
 end

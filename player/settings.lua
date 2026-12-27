@@ -25,7 +25,7 @@ Settings = {
     plugins = { inspect = false, packets = false },
 }
 
-local PATH = "settings.json" -- in the save directory
+local PATH = "settings.json" -- in data/
 local MAX_RECENT = 8
 
 local names = {} -- of the fields that are kept
@@ -35,7 +35,7 @@ end
 
 -- Reads what was kept. One with another type than it should have is left as it is here.
 function Settings.load()
-    local text = love.filesystem.read(PATH)
+    local text = Files.read(PATH)
     if not text then
         return
     end
@@ -55,7 +55,7 @@ function Settings.save()
     for _, name in ipairs(names) do
         kept[name] = Settings[name]
     end
-    love.filesystem.write(PATH, Json.encode(kept))
+    Files.write(PATH, Json.encode(kept))
 end
 
 -- Puts an address in front of the recent ones.

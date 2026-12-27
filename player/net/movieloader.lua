@@ -80,8 +80,10 @@ function readPicture(bytes)
     if answer.error then
         return { error = "Loaded file is an unknown type." }
     end
-    local image = love.graphics.newImage(answer.image)
-    local pixels = BitmapPixels(image:getWidth(), image:getHeight(), true, 0)
+    local decoded = Pixels(answer.width, answer.height, answer.block)
+    local image = Texture(decoded)
+    decoded:release()
+    local pixels = BitmapPixels(image.width, image.height, true, 0)
     pixels.image = image
     local node = Bitmap()
     node:setPixels(pixels)

@@ -3,3 +3,10 @@
 *.swz
 ref/
 tests/swfs/
+native/bin/
+native/dist/
+# only what is named here goes with the project
+plugins/*
+!plugins/README.md
+!plugins/inspect/
+!plugins/packets/

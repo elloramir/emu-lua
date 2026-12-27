@@ -42,9 +42,9 @@ function onDraw()
         return
     end
     local box = object:getBounds(Game.stage())
-    love.graphics.setColor(COLOR)
-    love.graphics.rectangle("line", box.x, box.y, box.width, box.height)
-    love.graphics.print(describe(object), box.x, math.max(0, box.y - 16))
+    Draw.setColor(unpack(COLOR))
+    Draw.frame(box.x, box.y, box.width, box.height)
+    Draw.text(describe(object), box.x, math.max(0, box.y - 16))
 end
 
 function onGui()

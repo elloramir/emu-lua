@@ -2,11 +2,11 @@
 -- All rights reserved under the MIT license.
 
 -- Asynchronous HTTP requests, made by the threads of HttpPool ("http" task).
--- The adapters of this folder (curl, wininet, socket) are loaded by the threads, not here.
+-- The adapters of this folder (curl, wininet) are loaded by the threads, not here.
 -- They define FetchRequest(host, path, port, isSecure, method, headers, data)
 -- -> status, body, headers.
 -- It must raise an error when the server gives no answer: that is the only failure the worker sees
--- (jobs/tasks/http.lua). Only curl does it, see the FIXME in wininet.lua and in socket.lua.
+-- (jobs/tasks/http.lua).
 Fetch = {}
 
 local RETRIES = 2 -- after the first try
@@ -15,8 +15,7 @@ local submit, onResponse
 
 -- `options`, all optional: method, data and headers (a table).
 -- callback(response, context) runs on the main thread; response is { code, body, headers, error }.
--- `code` is 0, and `error` says why, when the server could not be reached; with an adapter that
--- does not raise the error, `code` is nil and there is no `error`.
+-- `code` is 0, and `error` says why, when the server could not be reached.
 function Fetch.call(url, options, callback, context)
     options = options or {}
     submit({

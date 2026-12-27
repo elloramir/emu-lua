@@ -10,6 +10,9 @@ local AGENT = "LuaJIT/WinINet Client"
 local INTERNET_OPEN_TYPE_DIRECT   = 1
 local INTERNET_SERVICE_HTTP       = 3
 local INTERNET_FLAG_SECURE        = 0x00800000 -- SSL/TLS
+local INTERNET_FLAG_NO_COOKIES    = 0x00080000 -- those of the person are not sent
+local INTERNET_FLAG_NO_CACHE_WRITE = 0x04000000
+local INTERNET_FLAG_RELOAD        = 0x80000000 -- from the server, and not from the cache
 local HTTP_QUERY_STATUS_CODE      = 19
 local HTTP_QUERY_RAW_HEADERS_CRLF = 22
 
@@ -22,7 +25,7 @@ local wininet = ffi.load("wininet")
 ffi.cdef[[
 typedef void* HINTERNET;
 typedef unsigned long DWORD;
-typedef DWORD DWORD_PTR;
+typedef uintptr_t DWORD_PTR;
 typedef const char* LPCSTR;
 typedef char* LPSTR;
 typedef void* LPVOID;
@@ -90,21 +93,18 @@ DWORD GetLastError();
 
 local openRequest, sendRequest, queryInfo, readBody, closeHandles
 
--- `headers` is text, one per line. When the request could not be made: nil, err.
--- FIXME: it has to raise the error (see libs/fetch/init.lua). The worker takes nil, err for an
--- answer without a code and with `err` as its body: after the retries the callback gets a nil code,
--- and httpError in network/api.lua fails when it joins it to a text.
+-- `headers` is text, one per line. Raises an error when the server can not be reached.
 function FetchRequest(host, path, port, isSecure, method, headers, data)
     -- open and send; an error leaves nothing open
     local handles, err = openRequest(host, path, port, isSecure, method or "GET")
     if not handles then
-        return nil, err, nil
+        error(err)
     end
 
     err = sendRequest(handles.request, headers or "", data or "")
     if err then
         closeHandles(handles)
-        return nil, err, nil
+        error(err)
     end
 
     -- read the answer
@@ -132,9 +132,10 @@ function openRequest(host, path, port, isSecure, method)
     end
 
     -- the request, over TLS when it is https
-    local flags = 0
+    local flags = bit.bor(INTERNET_FLAG_NO_COOKIES, INTERNET_FLAG_NO_CACHE_WRITE,
+        INTERNET_FLAG_RELOAD)
     if isSecure then
-        flags = INTERNET_FLAG_SECURE
+        flags = bit.bor(flags, INTERNET_FLAG_SECURE)
     end
     handles.request = wininet.HttpOpenRequestA(handles.connection, method, path,
         nil, nil, nil, flags, 0)

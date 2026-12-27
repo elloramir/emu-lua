@@ -64,10 +64,10 @@ end
 -- first byte.
 function methods.uncompress(this, algorithm)
     if algorithm == "lzma" then
-        throwUnreadable() -- LÖVE does not have it
+        throwUnreadable() -- there is no lzma in native/
     end
     local packed = rawget(this, "__buffer"):text()
-    local isRead, plain = pcall(love.data.decompress, "string", containerOf(algorithm), packed)
+    local isRead, plain = pcall(Bytes.decompressText, containerOf(algorithm), packed)
     if not isRead then
         throwUnreadable()
     end
@@ -77,7 +77,7 @@ end
 -- After it, the position is at the end.
 function methods.compress(this, algorithm)
     local plain = rawget(this, "__buffer"):text()
-    local packed = love.data.compress("string", containerOf(algorithm), plain)
+    local packed = Bytes.compressText(containerOf(algorithm), plain)
     local buffer = ByteBuffer(packed)
     buffer.position = #packed
     rawset(this, "__buffer", buffer)
@@ -91,7 +91,7 @@ function methods.deflate(this)
     methods.compress(this, "deflate")
 end
 
--- What LÖVE calls the format of an algorithm. It has no lzma: `compress` makes zlib of it.
+-- What platform/bytes.lua calls the format of an algorithm. It has no lzma: `compress` makes zlib of it.
 function containerOf(algorithm)
     return algorithm == "deflate" and "deflate" or "zlib"
 end

@@ -10,7 +10,7 @@
 --
 -- Making a pool starts nothing. A thread is created when a task comes, all the others are busy and
 -- there is still room for one, and it lives until JobPool.shutdownAll.
--- References: https://love2d.org/wiki/Thread and https://love2d.org/wiki/Channel
+-- The threads and the channels are those of platform/worker.lua and platform/channel.lua.
 JobPool = Object:extend()
 
 local WORKER_SCRIPT = "jobs/worker.lua"
@@ -27,8 +27,8 @@ function JobPool:new(options)
     self.maxThreads = options.maxThreads
     self.threads = {}
 
-    self.requests = love.thread.newChannel()
-    self.responses = love.thread.newChannel()
+    self.requests = Channel()
+    self.responses = Channel()
 
     self.lastId = 0
     self.pending = {} -- id -> { callback, context } of a task with no answer yet
@@ -93,15 +93,14 @@ function JobPool.shutdownAll()
 end
 
 function addThread(pool)
-    local thread = love.thread.newThread(WORKER_SCRIPT)
-    thread:start(pool.tasksModule, pool.requests, pool.responses)
+    local thread = Worker(WORKER_SCRIPT, pool.tasksModule, pool.requests, pool.responses)
     pool.threads[#pool.threads + 1] = thread
 end
 
 -- A task that fails answers with an error; a thread that died is a bug nothing recovers from.
 function checkThreads(pool)
     for _, thread in ipairs(pool.threads) do
-        local problem = thread:getError()
+        local problem = thread:error()
         if problem then
             error("worker thread: " .. problem)
         end

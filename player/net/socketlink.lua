@@ -3,10 +3,9 @@
 
 -- A TCP connection that never waits. The name of the host is resolved on a worker; the rest is
 -- looked at once a frame. What comes and goes passes by the plugins first (api/net.lua).
--- Reference: https://lunarmodules.github.io/luasocket/tcp.html
+-- The connection itself is of platform/tcp.lua.
 SocketLink = Object:extend()
 
-local READ_SIZE = 65536 -- bytes per frame
 local TIMEOUT = 20 -- seconds to connect
 
 local links = {} -- the ones in use, as keys
@@ -30,7 +29,7 @@ function SocketLink:new(host, port, owner)
     self.injected = {} -- messages of the plugins for who has the connection
     self.isBetweenMessages = true -- it got the last one whole
 
-    self.deadline = love.timer.getTime() + TIMEOUT
+    self.deadline = System.time() + TIMEOUT
     links[self] = true
     HostPool:submit("resolve", { host = host }, onResolved, self)
 end
@@ -80,26 +79,15 @@ function onResolved(answer, link)
         return
     end
     link.address = answer.address
-    link.socket = socket.tcp()
-    link.socket:settimeout(0)
-    link.socket:setoption("tcp-nodelay", true)
-    link.socket:connect(link.address, link.port) -- it answers "timeout": it goes on by itself
+    link.socket = Tcp(link.address, link.port) -- it goes on by itself
 end
 
--- A socket gets writable when the attempt ends, well or not. Connecting again tells which.
 function finishOpening(link)
-    local _, writable = socket.select(nil, { link.socket }, 0)
-    if not writable[link.socket] then
-        if love.timer.getTime() > link.deadline then
-            opened(link, "timeout")
-        end
-        return
-    end
-    local ok, err = link.socket:connect(link.address, link.port)
-    if ok or err == "already connected" then
-        opened(link, nil)
-    else
-        opened(link, tostring(err))
+    local state, problem = link.socket:state()
+    if state ~= "connecting" then
+        opened(link, problem)
+    elseif System.time() > link.deadline then
+        opened(link, "timeout")
     end
 end
 
@@ -117,21 +105,20 @@ end
 -- Sends what the system takes, and hands over what came.
 function exchange(link)
     if #link.outbox > 0 then
-        local sent, err, partial = link.socket:send(link.outbox)
-        if err and err ~= "timeout" then
+        local sent = link.socket:send(link.outbox)
+        if not sent then
             dropped(link)
             return
         end
-        link.outbox = link.outbox:sub((sent or partial) + 1)
+        link.outbox = link.outbox:sub(sent + 1)
     end
 
-    local data, err, partial = link.socket:receive(READ_SIZE)
-    data = data or partial
+    local data = link.socket:receive()
     if data and #data > 0 then
         handOver(link, Net.filter(link, "In", data))
     end
     handOver(link, Net.takeInjected(link))
-    if err == "closed" and not link.isClosed then -- who got the data can have closed it
+    if not data and not link.isClosed then -- who got the data can have closed it
         dropped(link)
     end
 end

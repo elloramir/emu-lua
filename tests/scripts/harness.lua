@@ -16,7 +16,7 @@
 local OUT     = os.getenv("TEST_OUT")
 local SECONDS = tonumber(os.getenv("TEST_SECONDS"))
 
--- in the save directory
+-- in data/
 local SHOT = "shot.png"
 
 -- seconds
@@ -48,10 +48,11 @@ local PLAYER_FOLDERS = {
     "math/",
     "libs/",
     "jobs/",
+    "platform/",
 }
 
-local realTime      = love.timer.getTime
-local quit          = love.event.quit
+local realTime      = System.time
+local quit          = System.quit
 local reportFailure = Report.failure
 local reportMissing = Report.missing
 
@@ -182,6 +183,7 @@ end
 
 function onCrash(problem)
     note("crashes", problem)
+    quit()
 end
 
 -- In place of what would let a movie reach out of the test.
@@ -248,7 +250,7 @@ function startFast()
     isFast = true
     virtualTime = realTime()
     fastSince = virtualTime
-    love.timer.getTime = fakeTime
+    System.time = fakeTime
 end
 
 function finish()
@@ -256,14 +258,14 @@ function finish()
 
     if stage then
         look(stage, true)
-        love.graphics.captureScreenshot(keepPicture)
+        Window.capture(keepPicture)
     else
         quit()
     end
 end
 
-function keepPicture(image)
-    image:encode("png", SHOT)
+function keepPicture(pixels)
+    Files.write(SHOT, pixels:toPng())
 
     result.done = true
     save()
@@ -431,11 +433,11 @@ end
 Report.failure = onFailure
 Report.missing = onMissing
 
-love.errorhandler            = onCrash
-love.event.quit              = ignore
-love.system.openURL          = accept
-love.system.setClipboardText = ignore
-love.window.setFullscreen    = accept
+Main.fail            = onCrash
+System.quit          = ignore
+System.openUrl       = accept
+System.setClipboard  = ignore
+Window.setFullscreen = accept
 
 plugin:on("movie", onMovie)
 plugin:on("update", onUpdate)

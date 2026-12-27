@@ -11,5 +11,6 @@ require("api.net")
 require("api.game")
 
 -- the folders. The window that turns them on and off is player/ui/pluginmenu.lua
+require("api.legacy")
 require("api.plugin")
 require("api.plugins")

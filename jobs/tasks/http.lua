@@ -2,23 +2,20 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the threads of HttpPool do: one request at a time each (see jobs/worker.lua).
-ffi = require("ffi")
-
 local ADAPTERS = { Windows = "libs.fetch.wininet", Linux = "libs.fetch.curl" }
-local FALLBACK_ADAPTER = "libs.fetch.socket"
+local FALLBACK_ADAPTER = "libs.fetch.curl"
 
 local HTTP_PORT, HTTPS_PORT = 80, 443
 
 local parseUrl, formatHeaders
 
 -- { url, options = { method, headers, data } } -> { code, body, headers }
--- When FetchRequest raises an error, code is 0 and `error` has it. An adapter that returns nil, err
--- instead is not noticed: code is nil (see the FIXME in libs/fetch/wininet.lua).
+-- When FetchRequest raises an error, code is 0 and `error` has it.
 function Tasks.http(task)
     -- loaded here, and not at the top, for a system that has no libcurl: here the failure is the
     -- answer of the request, and there the thread would die, which ends the program (see
     -- checkThreads in jobs/jobpool.lua)
-    require(ADAPTERS[love.system.getOS()] or FALLBACK_ADAPTER)
+    require(ADAPTERS[ffi.os] or FALLBACK_ADAPTER)
 
     local host, path, port, isSecure = parseUrl(task.url)
     local options = task.options or {}

@@ -1,12 +1,12 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- The plugins there are: every folder of plugins/ with an init.lua, in the save directory of the
--- user or in this one, that brings some. With the same name, the one of the user counts.
+-- The plugins there are: every folder with an init.lua in plugins/, that is in data/, beside the
+-- program. What a plugin keeps goes to its own folder.
 -- Settings.plugins has the ones that are on and off; a new one is on.
 --
 -- A plugin is a program: it can do all that this one can, with the files of the user too.
--- Reference: https://love2d.org/wiki/love.filesystem
+-- Its files are read as those of platform/files.lua.
 Plugins = {}
 
 Plugins.FOLDER = "plugins/"
@@ -21,7 +21,6 @@ local start, stop, listAgain, isBefore
 
 -- Starts the ones that are on.
 function Plugins.load()
-    love.filesystem.createDirectory(Plugins.FOLDER)
     for _, name in ipairs(Plugins.names()) do
         if Plugins.isOn(name) then
             start(name)
@@ -54,8 +53,8 @@ end
 -- The names of all there are, on or off.
 function Plugins.names()
     local names = {}
-    for _, name in ipairs(love.filesystem.getDirectoryItems(Plugins.FOLDER)) do
-        if love.filesystem.getInfo(Plugins.FOLDER .. name .. "/init.lua", "file") then
+    for _, name in ipairs(Files.list(Plugins.FOLDER)) do
+        if Files.info(Plugins.FOLDER .. name .. "/init.lua") then
             names[#names + 1] = name
         end
     end
@@ -98,9 +97,10 @@ function Plugins.log(text)
     end
 end
 
--- Shows the folder of the user in the file manager.
+-- Shows the folder of the plugins in the file manager.
 function Plugins.openFolder()
-    love.system.openURL("file://" .. love.filesystem.getSaveDirectory() .. "/" .. Plugins.FOLDER)
+    local folder = Files.folder():gsub("^(%a:)", "/%1") -- file:///C:/... on Windows
+    System.openUrl("file://" .. folder .. "/" .. Plugins.FOLDER)
 end
 
 function start(name)

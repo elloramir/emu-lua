@@ -1,7 +1,7 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- A block of the triangles of a Batch, in a LÖVE Mesh (`drawable`, nil while there was nothing to
+-- A block of the triangles of a Batch, in a MeshBuffer (`drawable`, nil while there was nothing to
 -- upload). What is kept here is the list of the geometries in it: the triangles are put together in
 -- memory that all the blocks share, only to be uploaded.
 --
@@ -71,7 +71,7 @@ function Mesh:upload()
         return
     end
 
-    -- a LÖVE Mesh can not grow
+    -- a MeshBuffer can not grow
     local isTooBig = self.capacity > MIN_CAPACITY and self.capacity > self.vertexCount * TOO_BIG
     if self.vertexCount > self.capacity or isTooBig then
         makeDrawable(self)
@@ -98,7 +98,7 @@ function makeDrawable(mesh)
         mesh.drawable:release()
     end
     mesh.capacity = math.max(MIN_CAPACITY, math.ceil(mesh.vertexCount * SLACK))
-    mesh.drawable = love.graphics.newMesh(Vertex.FORMAT, mesh.capacity, "triangles", "dynamic")
+    mesh.drawable = MeshBuffer(mesh.capacity, Vertex.SIZE)
     mesh.changedFrom, mesh.changedGeometry = 0, 1
 end
 
@@ -121,17 +121,16 @@ function uploadVertices(mesh)
         end
         base = base + count
     end
-    mesh.drawable:setVertices(love.data.newDataView(vertexScratch.data, 0, bytes), from + 1)
+    mesh.drawable:writeVertices(vertices, bytes, from * Vertex.SIZE)
     trim(vertexScratch)
 end
 
--- All of them: the map of a LÖVE Mesh can only be set whole. Those of a geometry count from its own
--- first vertex.
+-- All of them. Those of a geometry count from its own first vertex.
 function uploadIndices(mesh)
     local isWide = Vertex.isWide(mesh.vertexCount)
     local bytes = mesh.indexCount * Vertex.indexSize(isWide)
     local indices = ffi.cast(isWide and "uint32_t*" or "uint16_t*",
-        reserve(indexScratch, bytes):getFFIPointer())
+        reserve(indexScratch, bytes).bytes)
     local base, vertexBase = 0, 0
     for i = 1, mesh.geometryCount do
         local geometry = mesh.geometries[i]
@@ -142,8 +141,7 @@ function uploadIndices(mesh)
         base = base + geometry.indexCount
         vertexBase = vertexBase + geometry.count
     end
-    local view = love.data.newDataView(indexScratch.data, 0, bytes)
-    mesh.drawable:setVertexMap(view, isWide and "uint32" or "uint16")
+    mesh.drawable:writeIndices(indices, bytes, isWide)
     trim(indexScratch)
 end
 
@@ -154,7 +152,7 @@ function reserve(scratch, bytes)
             scratch.data:release()
         end
         scratch.bytes = math.max(MIN_SCRATCH, bytes)
-        scratch.data = love.data.newByteData(scratch.bytes)
+        scratch.data = Block.new(scratch.bytes)
     end
     return scratch.data
 end

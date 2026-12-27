@@ -10,7 +10,7 @@ local FORMAT = "zlib" -- a quarter of the bytes, and 0.1 ms to read a shape agai
 local parse, writeVertices
 
 -- `task` is what File:shapeTag gives: the `bytes` of the tag, its `type`, the ratio of a `morph`
--- and the `fonts` of a text. The answer goes through a channel, so the triangles are love Data:
+-- and the `fonts` of a text. The answer goes through a channel, so the triangles are Blocks:
 --   data                the vertices and the indices, see Vertex.newData; nil when it draws nothing
 --   packed              the same compressed, for a Geometry to keep. Not from `pack`
 --   count, indexCount   how many of each
@@ -18,7 +18,7 @@ local parse, writeVertices
 function GeometryBuilder.build(task)
     local answer = GeometryBuilder.pack(Tessellator.shape(parse(task)))
     if answer.data then
-        answer.packed = love.data.compress("data", FORMAT, answer.data)
+        answer.packed = Bytes.compress(FORMAT, answer.data)
     end
     return answer
 end

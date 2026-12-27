@@ -5,7 +5,7 @@
 -- between frames, in the order they are due.
 Clock = {}
 
-local start = love.timer.getTime()
+local start = System.time()
 -- number -> { number, due, period, fn, context }: `due` and `period` are milliseconds, `period` nil
 -- for only once
 local entries = {}
@@ -15,7 +15,7 @@ local isSooner
 
 -- Milliseconds since the player started.
 function Clock.now()
-    return math.floor((love.timer.getTime() - start) * 1000)
+    return math.floor((System.time() - start) * 1000)
 end
 
 -- Calls fn(context) after `delay` milliseconds, and again each time it passes when `isRepeated`.

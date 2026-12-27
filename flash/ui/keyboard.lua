@@ -1,8 +1,8 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- flash.ui.Keyboard: the keys by their codes, the ones KeyboardEvent.keyCode has. From a key of
--- LÖVE to its code, see player/input/keycodes.lua.
+-- flash.ui.Keyboard: the keys by their codes, the ones KeyboardEvent.keyCode has. From the
+-- name of a key to its code, see player/input/keycodes.lua.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/ui/Keyboard.html
 local statics = {
     BACKSPACE = 8, TAB = 9, ENTER = 13, SHIFT = 16, CONTROL = 17, ALTERNATE = 18, CAPS_LOCK = 20,
@@ -30,12 +30,9 @@ function statics.isAccessible()
     return true
 end
 
+-- Nothing asks the desktop for it.
 function staticGetters.capsLock()
-    -- LÖVE 11 can not tell
-    if not love.keyboard.isModifierActive then
-        return false
-    end
-    return love.keyboard.isModifierActive("capslock")
+    return false
 end
 
 function staticGetters.numLock()

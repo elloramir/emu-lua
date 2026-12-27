@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- From the mouse and keys of the window to the events of the movie. main.lua calls it with what
--- LÖVE says, in the pixels of the window; it asks the others of player/input/ what each thing
+-- the window says, in the pixels of the window; it asks the others of player/input/ what each thing
 -- means and says it to the scripts, in the order of the player. The right button is not read.
 Input = {}
 
@@ -89,7 +89,7 @@ function Input.wheel(stage, amount)
     Pointer.fire(node, "mouseWheel", amount * WHEEL_DELTA)
 end
 
--- `type` is "keyDown" or "keyUp", and `key` is as LÖVE names it.
+-- `type` is "keyDown" or "keyUp", and `key` is its name.
 function Input.key(stage, type, key)
     tellKey(Focus.current or stage, type, key)
     if type ~= "keyDown" then
@@ -108,7 +108,7 @@ function Input.key(stage, type, key)
     end
 end
 
--- Text that was typed: LÖVE gives it apart from the keys, with the accents already in place.
+-- Text that was typed: the window gives it apart from the keys, with the accents already in place.
 function Input.text(text)
     local node = Focus.current
     if not TextEditing.isInput(node) then

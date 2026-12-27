@@ -75,11 +75,11 @@ function Game.draw()
     end
     local stage = Player.stage
     local scale, left, top = stage:fit()
-    love.graphics.push("all")
-    love.graphics.setScissor(left, top, math.ceil(stage.stageWidth * scale),
+    Draw.push()
+    Draw.setScissor(left, top, math.ceil(stage.stageWidth * scale),
         math.ceil(stage.stageHeight * scale))
-    love.graphics.translate(left, top)
-    love.graphics.scale(scale)
+    Draw.translate(left, top)
+    Draw.scale(scale)
     Hooks.paint("draw")
-    love.graphics.pop()
+    Draw.pop()
 end

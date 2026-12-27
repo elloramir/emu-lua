@@ -1,9 +1,9 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- What is being heard now, over love.audio (https://love2d.org/wiki/Source). Each sound that plays
+-- What is being heard now, over platform/audio.lua. Each sound that plays
 -- is a SoundChannel, which keeps here:
---   __source      the Source of LÖVE, nil when it is not playing
+--   __source      the voice, nil when it is not playing
 --   __start       where to start, in seconds
 --   __loops       how many times it still starts again
 --   __position    where it stopped, in milliseconds
@@ -21,15 +21,12 @@ local playing = {} -- channel -> true
 
 local finish
 
--- Starts a channel. `data` is a SoundData.
+-- Starts a channel. `data` is what Audio answers for its samples.
 function Media.play(channel, data)
-    if not love.audio then
-        return
-    end
-    local source = love.audio.newSource(data)
+    local source = Audio.newVoice(data)
     rawset(channel, "__source", source)
     local from = rawget(channel, "__start")
-    if from > 0 and from < source:getDuration() then
+    if from > 0 and from < data:duration() then
         source:seek(from)
     end
     playing[channel] = true
@@ -41,7 +38,6 @@ function Media.stop(channel)
     local source = rawget(channel, "__source")
     if source then
         rawset(channel, "__position", rawget(channel, "__position") or source:tell() * 1000)
-        source:stop()
         source:release()
         rawset(channel, "__source", nil)
     end
@@ -101,7 +97,7 @@ function Media.update()
 end
 
 function finish(channel)
-    rawset(channel, "__position", rawget(channel, "__source"):getDuration() * 1000)
+    rawset(channel, "__position", rawget(channel, "__source").sound:duration() * 1000)
     Media.stop(channel)
     Events.fire(channel, "Event", "soundComplete")
 end

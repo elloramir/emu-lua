@@ -5,25 +5,26 @@
 -- them is compressed: `open` gives them, and they are let go of when nobody asked for a second.
 --   count, indexCount   vertices and indices: see render/vertex.lua
 --   usedAt              the last turn it was opened, see Geometry.nextTurn
--- Reference: https://love2d.org/wiki/love.data.compress
 Geometry = Object:extend()
 
 -- For what is made here, that the main thread compresses. The workers have a better one, that
 -- takes them longer: see render/geometrybuilder.lua.
 local QUICK_FORMAT = "lz4"
+local FORMAT = "zlib" -- the one of the workers
 
 local turn = 0
 local opened = {} -- the ones that have their triangles at hand
 
-local close, setPaints
+local unpacked, close, setPaints
 
--- `packed` is a love CompressedData with the vertices and then the indices, and `data` the same as
+-- `packed` is a Block, compressed, with the vertices and then the indices, and `data` the same as
 -- it was: one of the two can be nil. `paints`, when it is not nil, is the number that the paints of
 -- the vertices have in the atlas: { [0] = 0, 12, 40 }.
 function Geometry:new(count, indexCount, packed, data, paints)
     self.count = count
     self.indexCount = indexCount
     self.packed = packed
+    self.format = FORMAT
     self.paints = paints
     self.data = nil
     self.vertices, self.indices = nil, nil
@@ -37,7 +38,7 @@ end
 function Geometry:open()
     self.usedAt = turn
     if not self.data then
-        self:hold(love.data.decompress("data", self.packed))
+        self:hold(unpacked(self))
     end
     return self.vertices, self.indices
 end
@@ -68,9 +69,15 @@ function Geometry.nextTurn()
     turn = turn + 1
 end
 
+function unpacked(geometry)
+    local size = Vertex.dataSize(geometry.count, geometry.indexCount)
+    return Bytes.decompress(geometry.format, geometry.packed, size)
+end
+
 function close(geometry)
     if not geometry.packed then
-        geometry.packed = love.data.compress("data", QUICK_FORMAT, geometry.data)
+        geometry.packed = Bytes.compress(QUICK_FORMAT, geometry.data)
+        geometry.format = QUICK_FORMAT
         geometry.paints = nil -- the ones of the atlas are written in it
     end
     geometry.data:release()

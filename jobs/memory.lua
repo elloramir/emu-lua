@@ -36,12 +36,12 @@ function Memory.start()
     collectgarbage("setpause", PAUSE)
     collectgarbage("setstepmul", STEP)
     isGlibc = ffi.os == "Linux" and pcall(setLibrary)
-    lastTrim = love.timer.getTime()
+    lastTrim = System.time()
 end
 
 -- Once a frame.
 function Memory.update()
-    local now = love.timer.getTime()
+    local now = System.time()
     if isGlibc and now - lastTrim > TRIM_SECONDS then
         lastTrim = now
         ffi.C.malloc_trim(0)

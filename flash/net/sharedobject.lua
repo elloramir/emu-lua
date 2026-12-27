@@ -3,14 +3,14 @@
 
 -- flash.net.SharedObject: what scripts keep between runs, by name. It is written when a script
 -- flushes it and when the program ends, as plain text: what a movie keeps there, a password it was
--- asked to remember included, can be read by who reads the save directory.
+-- asked to remember included, can be read by who reads the folder.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/net/SharedObject.html
 SharedObject = {}
 
 local rawget, rawset = rawget, rawset
 local NULL = AVMValues.NULL
 
-local FOLDER = "shared/" -- in the save directory, one JSON file for each
+local FOLDER = "shared/" -- in data/, one JSON file for each
 
 local opened = {} -- name -> object: who asks for a name again gets the same one
 
@@ -66,7 +66,7 @@ end
 
 -- An empty object when nothing was kept, or when what was kept can not be read.
 function read(name)
-    local kept = love.filesystem.read(pathOf(name))
+    local kept = Files.read(pathOf(name))
     local ok, data = pcall(AVMJson.parse, kept or "{}")
     if not ok or not data or data == NULL then
         return AVMClass.construct(AVMNatives.Object)
@@ -84,9 +84,9 @@ function write(object)
 
     -- a script that only looked at one leaves no file behind
     local path = pathOf(name)
-    if text ~= "{}" or love.filesystem.getInfo(path) then
-        love.filesystem.createDirectory(FOLDER)
-        love.filesystem.write(path, text)
+    if text ~= "{}" or Files.info(path) then
+        Files.makeFolder(FOLDER)
+        Files.write(path, text)
     end
 end
 

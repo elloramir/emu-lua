@@ -3,7 +3,7 @@
 
 -- The images stored in a swf: JPEG ones (DefineBitsJPEG2, 3 and 4, the last two with an alpha
 -- channel apart) and lossless ones (DefineBitsLossless and 2: a zlib-compressed palette or true
--- color, the second with alpha). They become love Images, so this only runs on the main thread.
+-- color, the second with alpha). They become Textures, so this only runs on the main thread.
 -- Reference: SWF File Format Specification 19, chapter 8, "Bitmaps"
 -- (https://open-flash.github.io/mirrors/swf-spec-19.pdf)
 SwfBitmap = {}
@@ -24,7 +24,7 @@ local EXTRA_MARKERS = "\255\217\255\216"
 local decodeLossless, decodePalette, decodeRgb15, decodeRgb32, writePixel, paddedTo4
 local decodeJpeg, writeAlpha, decompress
 
--- A new love Image from the bytes of a tag, for the caller to release. Nil when it can not be read.
+-- A new Texture from the bytes of a tag, for the caller to release. Nil when it can not be read.
 function SwfBitmap.load(bytes, tagType)
     local image
     if tagType == DEFINE_LOSSLESS or tagType == DEFINE_LOSSLESS2 then
@@ -36,8 +36,8 @@ function SwfBitmap.load(bytes, tagType)
         return nil
     end
 
-    local texture = love.graphics.newImage(image)
-    texture:setFilter("linear", "linear")
+    local texture = Texture(image)
+    image:release()
     return texture
 end
 
@@ -61,8 +61,8 @@ function decodeLossless(bytes, hasAlpha)
     end
 
     -- decode the pixels straight into the memory of the image
-    local image = love.image.newImageData(width, height)
-    local out = ffi.cast("uint8_t*", image:getFFIPointer())
+    local image = Pixels(width, height)
+    local out = image.bytes
     local isDecoded = false
     if format == PALETTE then
         isDecoded = decodePalette(raw, out, width, height, paletteSize, hasAlpha)
@@ -181,7 +181,7 @@ function decodeJpeg(bytes, tagType)
     if jpeg:sub(1, #EXTRA_MARKERS) == EXTRA_MARKERS then
         jpeg = jpeg:sub(#EXTRA_MARKERS + 1)
     end
-    local ok, image = pcall(love.image.newImageData, love.data.newByteData(jpeg))
+    local ok, image = pcall(Pixels.decode, jpeg)
     if not ok then
         return nil
     end
@@ -195,12 +195,12 @@ end
 -- One byte of alpha for each pixel. An image whose alpha can not be read stays opaque.
 function writeAlpha(image, compressed)
     local alpha = decompress(compressed)
-    local count = image:getWidth() * image:getHeight()
+    local count = image.width * image.height
     if not alpha or #alpha < count then
         return
     end
 
-    local pixels = ffi.cast("uint8_t*", image:getFFIPointer())
+    local pixels = image.bytes
     for i = 0, count - 1 do
         pixels[i * 4 + 3] = alpha:byte(i + 1)
     end
@@ -208,7 +208,7 @@ end
 
 -- Nil when `bytes` are damaged.
 function decompress(bytes)
-    local ok, raw = pcall(love.data.decompress, "string", "zlib", bytes)
+    local ok, raw = pcall(Bytes.decompressText, "zlib", bytes)
     if not ok then
         return nil
     end

@@ -64,7 +64,7 @@ function packetList()
         written = Net.printable(shown[pressed].text)
     end
     if Gui.button("Copy") and selected then
-        love.system.setClipboardText(shown[selected].text)
+        System.setClipboard(shown[selected].text)
     end
     if Gui.button("Clear") then
         packets = {}

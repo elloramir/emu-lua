@@ -1,7 +1,7 @@
 -- Copyright 2025 Elloramir.
 -- All rights reserved under the MIT license.
 
--- Fetch adapter over libcurl (Linux). Blocks its worker thread until the answer comes.
+-- Fetch adapter over libcurl (Linux and macOS). Blocks its worker thread until the answer comes.
 -- Needs the global `ffi`. Reference: https://curl.se/libcurl/c/
 
 local BUFFER_SIZE = 524288 -- bytes

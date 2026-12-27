@@ -8,11 +8,11 @@ local statics = { supportsCursor = true, supportsNativeCursor = false }
 local staticGetters, staticSetters = {}, {}
 
 function statics.hide()
-    love.mouse.setVisible(false)
+    Window.showCursor(false)
 end
 
 function statics.show()
-    love.mouse.setVisible(true)
+    Window.showCursor(true)
 end
 
 function staticGetters.cursor()

@@ -21,7 +21,7 @@ function Inflate.body(bytes)
 
     local body = bytes:sub(HEADER_SIZE + 1)
     if signature == ZLIB then
-        return love.data.decompress("string", "zlib", body)
+        return Bytes.decompressText("zlib", body)
     end
     return body
 end

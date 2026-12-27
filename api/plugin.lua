@@ -84,7 +84,7 @@ end
 -- Keeps plugin.data in the folder of the plugin. It is also kept when the plugin ends.
 function Plugin:save()
     local path = self.path .. "/" .. DATA
-    if next(self.data) == nil and not love.filesystem.getInfo(path) then
+    if next(self.data) == nil and not Files.info(path) then
         return
     end
     local ok, text = pcall(Json.encode, self.data)
@@ -92,8 +92,8 @@ function Plugin:save()
         self:fail("plugin.data could not be kept: " .. text)
         return
     end
-    love.filesystem.createDirectory(self.path)
-    love.filesystem.write(path, text)
+    Files.makeFolder(self.path)
+    Files.write(path, text)
 end
 
 -- A line in the window of the plugins, and in the terminal. `print` does the same.
@@ -111,7 +111,7 @@ end
 
 -- For plugins.lua: runs the timers that are due.
 function Plugin:update()
-    local now = love.timer.getTime()
+    local now = System.time()
     for _, timer in ipairs(self.timers) do -- one that is started meanwhile is not due yet
         if now >= timer.at then
             runTimer(timer, now)
@@ -143,7 +143,7 @@ end
 function addTimer(plugin, seconds, fn, period)
     local timer = {
         hook = Hooks.new(fn, plugin),
-        at = love.timer.getTime() + seconds,
+        at = System.time() + seconds,
         period = period,
     }
     table.insert(plugin.timers, timer)
@@ -164,6 +164,7 @@ end
 function environmentOf(plugin)
     local environment = {
         plugin = plugin,
+        love = Legacy.love,
         print = printOf(plugin),
         require = requireOf(plugin),
     }
@@ -183,7 +184,7 @@ end
 -- "parts.list" is parts/list.lua of the plugin, or else a module of the program.
 function requireOf(plugin)
     return function(name)
-        if not love.filesystem.getInfo(pathOf(plugin, name)) then
+        if not Files.info(pathOf(plugin, name)) then
             return require(name)
         end
         if plugin.modules[name] == nil then
@@ -200,7 +201,7 @@ function callbackOf(hook)
 end
 
 function runFile(plugin, name)
-    local chunk, problem = love.filesystem.load(pathOf(plugin, name))
+    local chunk, problem = Files.load(pathOf(plugin, name))
     if not chunk then
         error(problem, 0)
     end
@@ -213,7 +214,7 @@ end
 
 -- An empty table when nothing was kept, or when what was kept can not be read.
 function readData(path)
-    local text = love.filesystem.read(path .. "/" .. DATA)
+    local text = Files.read(path .. "/" .. DATA)
     local ok, data = pcall(Json.decode, text or "{}")
     return ok and type(data) == "table" and data or {}
 end

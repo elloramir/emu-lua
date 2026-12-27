@@ -27,7 +27,7 @@ function PaintTable:new()
     self:add(PaintTable.SOLID, 1, 1, 1, 0, 0, 0, 0)
 end
 
--- `layer` counts from 1, as LÖVE does. Returns the number of the paint.
+-- `layer` counts from 1. Returns the number of the paint.
 function PaintTable:add(kind, layer, w, h, u0, v0, du, dv)
     local paint = self.count
     self.count = paint + 1
@@ -46,7 +46,7 @@ end
 -- Sends the new paints to the GPU. Before drawing.
 function PaintTable:flush()
     if self.isDirty then
-        self.texture:replacePixels(self.image.data)
+        self.image:write(self.texture, self.count * TEXELS)
         self.isDirty = false
     end
 end

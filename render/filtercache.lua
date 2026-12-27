@@ -28,7 +28,7 @@ local COLOR_SIZE = 20     -- numbers of a color matrix that say what it does
 local entries = setmetatable({}, { __mode = "k" })
 local frame = 0
 
-local isSame, isInPlace, keepColor, render, drawContent, currentTransform
+local isSame, isInPlace, keepColor, render, drawContent
 
 -- Whether any filter of the node needs a picture of it.
 function FilterCache.wants(node)
@@ -61,7 +61,7 @@ function FilterCache.newFrame()
 end
 
 -- Makes the picture of `node` if the one it has does not serve, with the transform of the node as
--- the current one of love.graphics. `color` is the color matrix of all that is in it, and `scale`
+-- the current one. `color` is the color matrix of all that is in it, and `scale`
 -- how many pixels one of the stage is.
 function FilterCache.prepare(renderer, node, color, scale)
     local entry = entries[node]
@@ -84,7 +84,7 @@ function FilterCache.prepare(renderer, node, color, scale)
 
     -- what stands still has its picture made for the part of a pixel it is at; what moves keeps
     -- the one it has, or it would be made again every frame
-    local a, b, c, d, tx, ty = currentTransform()
+    local a, b, c, d, tx, ty = Draw.place()
     local isStill = entry.tx == tx and entry.ty == ty
     entry.tx, entry.ty = tx, ty
     local fx, fy = tx - math.floor(tx), ty - math.floor(ty)
@@ -110,7 +110,7 @@ function FilterCache.pictureOf(node)
     end
 
     -- on whole pixels, as it was drawn
-    local tx, ty = love.graphics.transformPoint(0, 0)
+    local tx, ty = Draw.toPixels(0, 0)
     local x = math.floor(tx - entry.fx + 0.5) + entry.left
     local y = math.floor(ty - entry.fy + 0.5) + entry.top
     return entry.canvas, x, y, 1 / entry.shrink
@@ -174,33 +174,14 @@ end
 
 -- Draws what is in the node on `canvas`, without the filters.
 function drawContent(renderer, entry, batch, color, canvas)
-    love.graphics.push("all")
-    love.graphics.reset()
-    love.graphics.setCanvas({ canvas, stencil = true })
-    Backdrop.forgetFramebuffer(canvas)
-    love.graphics.clear(0, 0, 0, 0)
+    Draw.push()
+    Draw.reset()
+    Draw.setCanvas(canvas, true)
+    Draw.clear(0, 0, 0, 0)
 
-    love.graphics.scale(entry.shrink)
-    love.graphics.translate(entry.fx - entry.left, entry.fy - entry.top)
-    local transform = love.math.newTransform()
-    transform:setMatrix(
-        entry.a, entry.c, 0, 0,
-        entry.b, entry.d, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1)
-    love.graphics.applyTransform(transform)
+    Draw.scale(entry.shrink)
+    Draw.translate(entry.fx - entry.left, entry.fy - entry.top)
+    Draw.apply(entry.a, entry.b, entry.c, entry.d, 0, 0)
     renderer:drawPrepared(batch, color)
-
-    -- the samples are resolved when the canvas is left, and the pop would set the scissor of the
-    -- stage before that, which would cut what is resolved
-    love.graphics.setCanvas()
-    love.graphics.pop()
-end
-
--- The current transform of love.graphics, as six numbers.
-function currentTransform()
-    local ox, oy = love.graphics.transformPoint(0, 0)
-    local ax, ay = love.graphics.transformPoint(1, 0)
-    local bx, by = love.graphics.transformPoint(0, 1)
-    return ax - ox, ay - oy, bx - ox, by - oy, ox, oy
+    Draw.pop()
 end

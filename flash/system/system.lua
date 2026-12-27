@@ -18,11 +18,11 @@ function statics.disposeXML()
 end
 
 function statics.setClipboard(_, text)
-    love.system.setClipboardText(text)
+    System.setClipboard(text)
 end
 
 function statics.exit()
-    love.event.quit()
+    System.quit()
 end
 
 -- In bytes. What the pictures take on the GPU is not in it.

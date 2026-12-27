@@ -5,14 +5,16 @@
 -- one on the left and the one on the right are the same for the scripts.
 Modifiers = {}
 
+local IS_MAC = ffi.os == "OSX" -- where Command is what control is for the others
+
 function Modifiers.isShift()
-    return love.keyboard.isDown("lshift", "rshift")
+    return Window.isDown("lshift", "rshift")
 end
 
 -- Adds to `fields`, those of a KeyboardEvent or a MouseEvent, which ones are held. Answers it.
 function Modifiers.addTo(fields)
     fields.shiftKey = Modifiers.isShift()
-    fields.ctrlKey = love.keyboard.isDown("lctrl", "rctrl")
-    fields.altKey = love.keyboard.isDown("lalt", "ralt")
+    fields.ctrlKey = Window.isDown("lctrl", "rctrl") or (IS_MAC and Window.isDown("lgui", "rgui"))
+    fields.altKey = Window.isDown("lalt", "ralt")
     return fields
 end

@@ -20,7 +20,6 @@ local over = nil -- the node under the pointer
 local rolled = {} -- the nodes the pointer is in: `over` and all above it, as a list and as a set
 local dragged = nil -- { node, dx, dy, bounds }
 
-local cursors = {} -- name of LÖVE -> Cursor
 local shownCursor = nil -- its name
 
 local pick, pickChild, isReached, roll, buttonStateOver, mouseFields, cursorOver, isClickable
@@ -91,10 +90,9 @@ end
 -- Shows the cursor for `node`.
 function Pointer.showCursor(node)
     local name = cursorOver(node)
-    if name ~= shownCursor and love.mouse.isCursorSupported() then
+    if name ~= shownCursor then
         shownCursor = name
-        cursors[name] = cursors[name] or love.mouse.getSystemCursor(name)
-        love.mouse.setCursor(cursors[name])
+        Window.setCursor(name)
     end
 end
 
@@ -233,7 +231,7 @@ function mouseFields(node, delta)
     })
 end
 
--- The name LÖVE has for the cursor over `node`. What a script chose comes first; "auto" and "arrow"
+-- The name Window has for the cursor over `node`. What a script chose comes first; "auto" and "arrow"
 -- are the usual ones.
 function cursorOver(node)
     if Pointer.cursor == "hand" or Pointer.cursor == "button" then

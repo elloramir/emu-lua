@@ -9,7 +9,7 @@ local onSent
 function Bridge.navigateToURL(_, request)
     local url = request.url
     if url:find("^https?://") then
-        love.system.openURL(url)
+        System.openUrl(url)
     end
 end
 

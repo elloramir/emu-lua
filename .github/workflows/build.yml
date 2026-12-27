@@ -1,0 +1,68 @@
+# Builds the player for the three systems at each push, opens it once in each, and leaves the
+# packages in the page of the run (Actions, the run, Artifacts).
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04 # an old one: what is built here runs on it and on the newer ones
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxi-dev libxcursor-dev libegl-dev libgl-dev \
+            libpulse-dev xvfb
+      - run: ./build.sh --pack
+      - name: Open it
+        run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a tests/smoke/run.sh native/dist/emu-lua/emulua
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emu-lua-linux
+          path: native/dist/*.tar.gz
+          if-no-files-found: error
+
+  mac:
+    runs-on: macos-latest # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh --pack
+      - name: Open it
+        run: tests/smoke/run.sh native/dist/emu-lua/emulua
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emu-lua-mac
+          path: native/dist/*.tar.gz # it keeps emulua as a program, which a zip here does not
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: make git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-mesa
+      - run: ./build.sh --pack
+      - name: Open it
+        # the machine has no card: Mesa draws with the processor. It is not in the package.
+        run: |
+          cp -r native/dist/emu-lua native/dist/smoke
+          cp /ucrt64/bin/*.dll native/dist/smoke
+          GALLIUM_DRIVER=llvmpipe tests/smoke/run.sh native/dist/smoke/emulua.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emu-lua-windows
+          path: native/dist/emu-lua
+          if-no-files-found: error

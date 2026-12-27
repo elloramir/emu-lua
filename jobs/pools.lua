@@ -8,7 +8,7 @@ local MAX_COMPUTE_THREADS = 7
 local MAX_DOWNLOADS = 6 -- at the same time
 
 -- leave one core to the main thread
-local spareCores = love.system.getProcessorCount() - 1
+local spareCores = System.coreCount() - 1
 
 -- Reads files and makes shapes: many tasks, most of them small.
 ComputePool = JobPool({

@@ -9,8 +9,10 @@ what the player did wrong.
                                       [--limit N] [name ...]
 
 A name runs only the files that contain it, and then README.md is left as it
-is. Thumbnails go to tests/misc. Each run has its own empty save directory, so
-the one of the user is not read.
+is. Thumbnails go to tests/misc. Each run has its own copy of the player, so
+what the user has in it is not read.
+
+The player is the one of native/bin: build it first, with ./build.sh.
 
 Without network: https://man7.org/linux/man-pages/man1/unshare.1.html
 """
@@ -28,9 +30,12 @@ from PIL import Image
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.dirname(SCRIPTS)
-REPO = os.path.dirname(TESTS)
+BIN = os.path.join(os.path.dirname(TESTS), "native", "bin")
 SWFS = os.path.join(TESTS, "swfs")
 MISC = os.path.join(TESTS, "misc")
+
+# of data/, what is of the user and not of the player
+OF_USER = ("cache", "shared", "plugins", "settings.json")
 
 # a movie that showed fewer new symbols than this did not get anywhere
 NEW_SYMBOLS = 10
@@ -114,24 +119,26 @@ def is_named(game, names):
 
 def run(name, seconds):
     with tempfile.TemporaryDirectory() as home:
-        save = prepare_save(home)
+        data = prepare_player(home)
         code = play(home, name, seconds)
         state = read_state(os.path.join(home, "result.json"))
         unread = read_unread(os.path.join(home, "output.txt"))
-        thumb = make_thumbnail(os.path.join(save, "shot.png"), name)
+        thumb = make_thumbnail(os.path.join(data, "shot.png"), name)
     return judge(state, code, unread, thumb)
 
 
-def prepare_save(home):
-    """The save directory of a player with only the harness in it."""
-    save = os.path.join(home, "love", "emu-lua")
-    plugin = os.path.join(save, "plugins", "harness")
+def prepare_player(home):
+    """A copy of the player with only the harness in it. Answers its data/."""
+    player = os.path.join(home, "player")
+    shutil.copytree(BIN, player, ignore=shutil.ignore_patterns(*OF_USER))
+    data = os.path.join(player, "data")
+    plugin = os.path.join(data, "plugins", "harness")
     os.makedirs(plugin)
     harness = os.path.join(SCRIPTS, "harness.lua")
     shutil.copy(harness, os.path.join(plugin, "init.lua"))
-    with open(os.path.join(save, "settings.json"), "w") as file:
+    with open(os.path.join(data, "settings.json"), "w") as file:
         json.dump(SETTINGS, file)
-    return save
+    return data
 
 
 def play(home, name, seconds):
@@ -140,7 +147,7 @@ def play(home, name, seconds):
     command = [
         "unshare", "-rn",
         "stdbuf", "-oL",
-        "love", REPO, os.path.join(SWFS, name),
+        os.path.join(home, "player", "emulua"), os.path.join(SWFS, name),
     ]
 
     with open(os.path.join(home, "output.txt"), "wb") as output:
@@ -161,9 +168,7 @@ def play(home, name, seconds):
 def environment(home, seconds):
     env = dict(os.environ)
     env.update(
-        XDG_DATA_HOME=home,
-        SDL_VIDEODRIVER="offscreen",
-        ALSOFT_DRIVERS="null",
+        EMU_HEADLESS="1",
         TEST_OUT=os.path.join(home, "result.json"),
         TEST_SECONDS=str(seconds),
     )

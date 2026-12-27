@@ -9,6 +9,8 @@ FloatImage = Object:extend()
 
 FloatImage.WIDTH = 1024 -- texels
 
+local TEXEL_SIZE = 16 -- bytes
+
 function FloatImage:new()
     self.rows = 0
     self.data = nil
@@ -25,19 +27,23 @@ function FloatImage:reserve(texels)
 
     -- at least double, so adding one by one does not copy it every time
     rows = math.max(rows, self.rows * 2)
-    local data = love.image.newImageData(FloatImage.WIDTH, rows, "rgba32f")
+    local data = Block.new(rows * FloatImage.WIDTH * TEXEL_SIZE)
     if self.data then
-        ffi.copy(data:getFFIPointer(), self.data:getFFIPointer(), self.data:getSize())
+        ffi.copy(data.bytes, self.data.bytes, self.data.size)
+        self.data:release()
     end
     self.data = data
     self.rows = rows
-    self.floats = ffi.cast("float*", data:getFFIPointer())
+    self.floats = ffi.cast("float*", data.bytes)
     return true
 end
 
--- A texture with what is there now. Send later changes with texture:replacePixels(image.data).
+-- A texture with what is there now.
 function FloatImage:newTexture()
-    local texture = love.graphics.newImage(self.data)
-    texture:setFilter("nearest", "nearest")
-    return texture
+    return Texture.ofFloats(FloatImage.WIDTH, self.rows, self.floats)
+end
+
+-- Sends to one of those the first `texels`, that changed since then.
+function FloatImage:write(texture, texels)
+    texture:write(self.floats, math.ceil(texels / FloatImage.WIDTH))
 end

@@ -79,12 +79,12 @@ end
 
 -- The keys of the menu. Answers whether it was one.
 function AppMenu.keyPressed(key)
-    local isControl = love.keyboard.isDown("lctrl", "rctrl", "lgui", "rgui")
+    local isControl = Window.isDown("lctrl", "rctrl", "lgui", "rgui")
     if key == "f1" then
         Settings.showsBar = not Settings.showsBar
         Settings.save()
     elseif key == "f11" then
-        love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+        Window.setFullscreen(not Window.isFullscreen())
     elseif key == "o" and isControl then
         AppMenu.askAddress()
     elseif key == "f5" and current then
@@ -112,7 +112,7 @@ function fileMenu()
         Settings.save()
     end
     if Gui.menuItem("Quit") then
-        love.event.quit()
+        System.quit()
     end
     Gui.endMenu()
 end
@@ -129,8 +129,8 @@ function viewMenu()
         Settings.showsFps = not Settings.showsFps
         Settings.save()
     end
-    if Gui.menuItem("Full screen", "F11", love.window.getFullscreen()) then
-        love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+    if Gui.menuItem("Full screen", "F11", Window.isFullscreen()) then
+        Window.setFullscreen(not Window.isFullscreen())
     end
     Gui.endMenu()
 end
@@ -185,7 +185,7 @@ function optionsWindow()
     Settings.vsync, isNew = Gui.checkbox("Vertical sync (at most the rate of the monitor)",
         Settings.vsync)
     if isNew then
-        love.window.setVSync(Settings.vsync and 1 or 0)
+        Window.setVsync(Settings.vsync)
     end
     hasChanged = hasChanged or isNew
     Settings.maxFps, isNew = Gui.choice("Frame limit", FPS_LIMITS, Settings.maxFps)
@@ -229,9 +229,9 @@ function redrawAll()
 end
 
 function countFrame()
-    local now = love.timer.getTime()
+    local now = System.time()
     fps.frames = fps.frames + 1
-    fps.longest = math.max(fps.longest, love.timer.getDelta())
+    fps.longest = math.max(fps.longest, Window.frameTime)
     if now - fps.since < FPS_PERIOD then
         return
     end

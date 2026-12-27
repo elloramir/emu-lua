@@ -32,24 +32,24 @@ local BLUR_CODE = [[
 uniform vec2 direction; // one step, in texture coordinates
 uniform float radius;   // steps to each side
 
-vec4 effect(vec4 unused, Image picture, vec2 place, vec2 unusedScreen) {
-    vec4 sum = Texel(picture, place);
+void main() {
+    vec4 sum = texture(picture, vPlace);
     float weight = 1.0;
     for (int i = 1; i <= 32; i++) { // MAX_TAPS
         float w = clamp(radius - float(i - 1), 0.0, 1.0); // the last one counts in part
         if (w <= 0.0) {
             break;
         }
-        sum += (Texel(picture, place + direction * float(i))
-              + Texel(picture, place - direction * float(i))) * w;
+        sum += (texture(picture, vPlace + direction * float(i))
+              + texture(picture, vPlace - direction * float(i))) * w;
         weight += 2.0 * w;
     }
-    return sum / weight;
+    outColor = sum / weight;
 }
 ]]
 
 local GLOW_CODE = [[
-uniform Image soft;    // the object, blurred
+uniform sampler2D soft;   // the object, blurred
 uniform vec4 tint;     // straight color of the glow
 uniform float strength;
 uniform vec2 offset;   // where a shadow falls, in texture coordinates
@@ -57,9 +57,9 @@ uniform float inner;    // the glow is inside the object, and not around it
 uniform float knockout; // the object is cut out of what is seen
 uniform float hidden;   // only the glow
 
-vec4 effect(vec4 unused, Image picture, vec2 place, vec2 unusedScreen) {
-    vec4 object = Texel(picture, place);
-    float alpha = Texel(soft, place - offset).a;
+vec4 glowing() {
+    vec4 object = texture(picture, vPlace);
+    float alpha = texture(soft, vPlace - offset).a;
     if (inner > 0.5) {
         alpha = 1.0 - alpha;
     }
@@ -84,7 +84,17 @@ vec4 effect(vec4 unused, Image picture, vec2 place, vec2 unusedScreen) {
     }
     return object + glow * (1.0 - object.a);
 }
+
+void main() {
+    outColor = glowing();
+}
 ]]
+
+local BLUR_UNIFORMS = { { "direction", 2 }, { "radius", 1 } }
+local GLOW_UNIFORMS = {
+    { "tint", 4 }, { "strength", 1 }, { "offset", 2 }, { "inner", 1 }, { "knockout", 1 },
+    { "hidden", 1 },
+}
 
 local blurShader, glowShader
 
@@ -147,9 +157,9 @@ function FilterPass.rounded(size)
 end
 
 -- A canvas of that size, empty or not. Give it back with FilterPass.give.
-function FilterPass.take(width, height, msaa)
-    msaa = msaa or 0
-    local shelf = shelfOf(width, height, msaa)
+function FilterPass.take(width, height, samples)
+    samples = samples or 0
+    local shelf = shelfOf(width, height, samples)
     local count = #shelf
     if count > 0 then
         local canvas = shelf[count]
@@ -158,14 +168,11 @@ function FilterPass.take(width, height, msaa)
         return canvas
     end
     shelf.least = 0
-    local canvas = love.graphics.newCanvas(width, height, { msaa = msaa, dpiscale = 1 })
-    canvas:setFilter("linear", "linear")
-    return canvas
+    return Canvas(width, height, { samples = samples })
 end
 
 function FilterPass.give(canvas)
-    local width, height = canvas:getDimensions()
-    local shelf = shelfOf(width, height, canvas:getMSAA())
+    local shelf = shelfOf(canvas.width, canvas.height, canvas.samples)
     shelf[#shelf + 1] = canvas
 end
 
@@ -182,8 +189,8 @@ function FilterPass.trim()
     end
 end
 
-function shelfOf(width, height, msaa)
-    local key = (width * MAX_SIDE + height) * MAX_SIDE + msaa
+function shelfOf(width, height, samples)
+    local key = (width * MAX_SIDE + height) * MAX_SIDE + samples
     local shelf = shelves[key]
     if not shelf then
         shelf = { least = 0 }
@@ -211,13 +218,15 @@ end
 -- the result, which can be `source` itself; the others, `source` included, are given back.
 function FilterPass.apply(source, filters, scale)
     if not blurShader then
-        blurShader = love.graphics.newShader(BLUR_CODE)
-        glowShader = love.graphics.newShader(GLOW_CODE)
+        blurShader = Program({ pixel = BLUR_CODE, uniforms = BLUR_UNIFORMS })
+        glowShader = Program({
+            pixel = GLOW_CODE, uniforms = GLOW_UNIFORMS, textures = { { "soft" } },
+        })
     end
 
-    love.graphics.push("all")
-    love.graphics.reset()
-    love.graphics.setBlendMode("replace", "premultiplied")
+    Draw.push()
+    Draw.reset()
+    Draw.setBlend("replace")
     local picture = source
     for i = 1, #filters do
         local soft = softOf(filters[i])
@@ -227,7 +236,7 @@ function FilterPass.apply(source, filters, scale)
             picture = glowing(picture, soft, scale)
         end
     end
-    love.graphics.pop()
+    Draw.pop()
     return picture
 end
 
@@ -258,17 +267,17 @@ end
 -- A canvas with the glow or the shadow of `picture`, and the picture itself when it is to be seen.
 -- `picture` is given back.
 function glowing(picture, soft, scale)
-    local width, height = picture:getDimensions()
+    local width, height = picture:size()
     local aura = blurred(picture, soft, scale, false)
     local angle, far = soft.angle or 0, (soft.distance or 0) * scale
     local color = soft.color
-    glowShader:send("soft", aura)
-    glowShader:send("tint", { color[1], color[2], color[3], color[4] })
-    glowShader:send("strength", soft.strength)
-    glowShader:send("offset", { math.cos(angle) * far / width, math.sin(angle) * far / height })
-    glowShader:send("inner", soft.inner and 1 or 0)
-    glowShader:send("knockout", soft.knockout and 1 or 0)
-    glowShader:send("hidden", soft.hideObject and 1 or 0)
+    glowShader:setTexture("soft", aura)
+    glowShader:set("tint", color[1], color[2], color[3], color[4])
+    glowShader:set("strength", soft.strength)
+    glowShader:set("offset", math.cos(angle) * far / width, math.sin(angle) * far / height)
+    glowShader:set("inner", soft.inner and 1 or 0)
+    glowShader:set("knockout", soft.knockout and 1 or 0)
+    glowShader:set("hidden", soft.hideObject and 1 or 0)
     local result = drawnWith(glowShader, picture)
     FilterPass.give(picture)
     if aura ~= picture then
@@ -301,20 +310,20 @@ end
 
 -- The blur in one direction, `dx`, `dy` (a pixel that way), by `radius` pixels to each side.
 function blurredAlong(picture, radius, dx, dy)
-    local width, height = picture:getDimensions()
+    local width, height = picture:size()
     local step = math.max(1, radius / MAX_TAPS)
-    blurShader:send("radius", radius / step)
-    blurShader:send("direction", { step * dx / width, step * dy / height })
+    blurShader:set("radius", radius / step)
+    blurShader:set("direction", step * dx / width, step * dy / height)
     return drawnWith(blurShader, picture)
 end
 
 -- `picture` drawn with a shader on a canvas of its size.
 function drawnWith(shader, picture)
-    local width, height = picture:getDimensions()
+    local width, height = picture:size()
     local result = FilterPass.take(width, height)
-    love.graphics.setCanvas(result)
-    love.graphics.setShader(shader)
-    love.graphics.draw(picture)
-    love.graphics.setCanvas()
+    Draw.setCanvas(result)
+    Draw.setProgram(shader)
+    Draw.texture(picture)
+    Draw.setCanvas()
     return result
 end

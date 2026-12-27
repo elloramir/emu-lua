@@ -13,7 +13,7 @@ local rawget = rawget
 
 local NULL = AVMValues.NULL
 
--- What it has before the movie says its own: the size of the window (conf.lua) and the frame rate
+-- What it has before the movie says its own: the size of the window (main.lua) and the frame rate
 -- that Flash gives to a new file.
 local WIDTH, HEIGHT, FRAME_RATE = 960, 550, 24
 
@@ -32,7 +32,7 @@ end
 
 -- Scale, left and top that make it as big as fits in the window, centered.
 function Stage:fit()
-    local width, height = love.graphics.getDimensions()
+    local width, height = Window.size()
     height = math.max(1, height - Stage.marginTop)
     local scale = math.min(width / self.stageWidth, height / self.stageHeight)
     local left = math.floor((width - self.stageWidth * scale) / 2)
@@ -50,16 +50,16 @@ end
 function Stage:draw(t)
     local scale, left, top = self:fit()
     local r, g, b = unpack(self.color)
-    love.graphics.push("all")
-    love.graphics.setScissor(left, top, math.ceil(self.stageWidth * scale),
+    Draw.push()
+    Draw.setScissor(left, top, math.ceil(self.stageWidth * scale),
         math.ceil(self.stageHeight * scale))
-    love.graphics.clear(r, g, b, 1)
-    love.graphics.translate(left, top)
-    love.graphics.scale(scale)
+    Draw.clear(r, g, b, 1)
+    Draw.translate(left, top)
+    Draw.scale(scale)
     local renderer = Renderer.shared()
     renderer.stageScale = scale
     renderer:draw(self, t)
-    love.graphics.pop()
+    Draw.pop()
 end
 
 -- What the scripts see.
@@ -69,11 +69,11 @@ local methods, getters, setters = {}, {}, {}
 local newNode
 
 function getters.displayState()
-    return love.window.getFullscreen() and "fullScreenInteractive" or "normal"
+    return Window.isFullscreen() and "fullScreenInteractive" or "normal"
 end
 
 function setters.displayState(_, value)
-    love.window.setFullscreen(value ~= "normal", "desktop")
+    Window.setFullscreen(value ~= "normal")
 end
 
 -- The size of the movie, whatever that of the window is.
@@ -92,12 +92,12 @@ function setters.stageHeight()
 end
 
 function getters.fullScreenWidth()
-    local width = love.window.getDesktopDimensions()
+    local width = Window.desktopSize()
     return width
 end
 
 function getters.fullScreenHeight()
-    local _, height = love.window.getDesktopDimensions()
+    local _, height = Window.desktopSize()
     return height
 end
 

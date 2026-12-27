@@ -4,7 +4,7 @@
 -- DefineShape, DefineShape2, 3 and 4 -> the shape that math/tessellator.lua makes
 -- triangles of (its fields are in ShapeBuilder:finish). The morph shapes are
 -- in swf/morph.lua.
--- Nothing here touches love.graphics: it runs on the worker threads.
+-- Nothing here draws: it runs on the worker threads.
 -- Reference: SWF File Format Specification 19, chapter 6, "Shape tags"
 -- (https://open-flash.github.io/mirrors/swf-spec-19.pdf)
 SwfShape = {}

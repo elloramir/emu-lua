@@ -163,7 +163,7 @@ end
 
 -- Milliseconds since 1970 now.
 function now()
-    return floor(socket.gettime() * 1000)
+    return floor(System.wallTime() * 1000)
 end
 
 -- The parts that a script gave as arguments. The ones it left out are 0, and the day is 1.

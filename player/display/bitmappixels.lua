@@ -14,7 +14,7 @@ local MAX_SAMPLED = 2048 -- a bigger canvas has no antialiasing of its own
 local MAX_SIDE = 4096 -- of a canvas with more pixels than the script asked for
 local MAX_SPARE = 2 -- the density kept for a window that can still grow
 
-local windowDensity, paint, fillAll, drawImage, setTarget, leaveTarget, colorOf, codeOf
+local windowDensity, paint, fillAll, drawImage, setTarget, colorOf, codeOf
 
 function BitmapPixels:new(width, height, isTransparent, color)
     self.width = math.max(1, math.floor(width))
@@ -36,7 +36,7 @@ function BitmapPixels.ofFile(file, id)
     if pixels == nil then
         local image = file:bitmap(id)
         if image then
-            pixels = BitmapPixels(image:getWidth(), image:getHeight(), true, 0)
+            pixels = BitmapPixels(image.width, image.height, true, 0)
             pixels.image = image
         end
         file.pictures[id] = pixels or false
@@ -89,8 +89,8 @@ function BitmapPixels:flatten()
     if sharp then
         self:upload()
         setTarget(self.canvas)
-        love.graphics.draw(sharp, 0, 0, 0, 1 / density)
-        leaveTarget()
+        Draw.texture(sharp, 0, 0, 1 / density)
+        Draw.pop()
         sharp:release()
     end
 end
@@ -105,8 +105,7 @@ function BitmapPixels:upload()
         local width = math.ceil(self.width * self.density)
         local height = math.ceil(self.height * self.density)
         local isSmall = width <= MAX_SAMPLED and height <= MAX_SAMPLED
-        self.canvas = love.graphics.newCanvas(width, height,
-            { msaa = isSmall and Backdrop.samples() or 0, dpiscale = 1 })
+        self.canvas = Canvas(width, height, { samples = isSmall and Backdrop.samples() or 0 })
         paint(self, fillAll, self)
         if self.image then
             paint(self, drawImage, self.image)
@@ -114,7 +113,7 @@ function BitmapPixels:upload()
     end
     if self.isDataNewer then
         self.isDataNewer = false
-        local image = love.graphics.newImage(self.data)
+        local image = Texture(self.data)
         paint(self, BitmapPixels.replaceWith, image)
         image:release()
     end
@@ -131,13 +130,16 @@ end
 
 -- The canvas changed: the copy in memory is no longer true.
 function BitmapPixels:touch()
-    self.data = nil
+    if self.data then
+        self.data:release()
+        self.data = nil
+    end
 end
 
 -- For BitmapPixels:draw: another texture, with premultiplied colors, in the place of all there is.
 function BitmapPixels.replaceWith(texture)
-    love.graphics.setBlendMode("replace", "premultiplied")
-    love.graphics.draw(texture)
+    Draw.setBlend("replace")
+    Draw.texture(texture)
 end
 
 function BitmapPixels:fill(x, y, width, height, color)
@@ -145,9 +147,9 @@ function BitmapPixels:fill(x, y, width, height, color)
     self:upload()
     setTarget(self.canvas)
     local r, g, b, a = colorOf(color, self.isTransparent)
-    love.graphics.setColor(r * a, g * a, b * a, a)
-    love.graphics.rectangle("fill", x, y, width, height)
-    leaveTarget()
+    Draw.setColor(r * a, g * a, b * a, a)
+    Draw.rectangle(x, y, width, height)
+    Draw.pop()
     self:touch()
 end
 
@@ -157,10 +159,10 @@ function BitmapPixels:scroll(x, y)
     local copy = FilterPass.take(self.width, self.height)
     local texture = self:texture()
     setTarget(copy)
-    love.graphics.draw(texture)
-    love.graphics.setCanvas(self.canvas)
-    love.graphics.draw(copy, x, y)
-    leaveTarget()
+    Draw.texture(texture)
+    Draw.setCanvas(self.canvas)
+    Draw.texture(copy, x, y)
+    Draw.pop()
     FilterPass.give(copy)
     self:touch()
 end
@@ -170,18 +172,17 @@ end
 function BitmapPixels:filter(source, x, y, width, height, toX, toY, filter)
     -- the rectangle, with room around it
     local padX, padY = FilterPass.reach({ filter }, 1)
-    local quad = love.graphics.newQuad(x, y, width, height, source.width, source.height)
     local from = source:texture()
     local picture = FilterPass.take(math.ceil(width) + 2 * padX, math.ceil(height) + 2 * padY)
     setTarget(picture)
-    love.graphics.clear(0, 0, 0, 0)
+    Draw.clear(0, 0, 0, 0)
     if filter.matrix then
         local renderer = Renderer.shared()
-        love.graphics.setShader(renderer.pictureShader)
+        Draw.setProgram(renderer.pictureShader)
         renderer:sendColor(Color.ofFilter(filter.matrix))
     end
-    love.graphics.draw(from, quad, padX, padY)
-    leaveTarget()
+    Draw.piece(from, x, y, width, height, padX, padY)
+    Draw.pop()
 
     picture = FilterPass.apply(picture, { filter }, 1)
 
@@ -189,16 +190,16 @@ function BitmapPixels:filter(source, x, y, width, height, toX, toY, filter)
     self:flatten()
     self:upload()
     setTarget(self.canvas)
-    love.graphics.draw(picture, toX - padX, toY - padY)
-    leaveTarget()
+    Draw.texture(picture, toX - padX, toY - padY)
+    Draw.pop()
     FilterPass.give(picture)
     self:touch()
 end
 
--- The pixels in memory (a love ImageData with premultiplied colors).
+-- The pixels in memory (with premultiplied colors).
 function BitmapPixels:read()
     if not self.data then
-        self.data = self:texture():newImageData()
+        self.data = self:texture():read()
     end
     return self.data
 end
@@ -209,7 +210,7 @@ function BitmapPixels:get(x, y)
     if self.isDisposed or x < 0 or y < 0 or x >= self.width or y >= self.height then
         return 0
     end
-    return codeOf(self:read():getPixel(x, y))
+    return codeOf(self:read():get(x, y))
 end
 
 -- `color` is 0xAARRGGBB, or 0xRRGGBB without `hasAlpha`.
@@ -219,14 +220,14 @@ function BitmapPixels:set(x, y, color, hasAlpha)
         return
     end
     local r, g, b, a = colorOf(color, hasAlpha and self.isTransparent)
-    self:read():setPixel(x, y, r * a, g * a, b * a, a)
+    self:read():set(x, y, r * a, g * a, b * a, a)
     self.isDataNewer = true
 end
 
 -- Changes every pixel of a rectangle in memory with fn(x, y, r, g, b, a), which gets and answers
--- premultiplied colors. See https://love2d.org/wiki/ImageData:mapPixel
+-- premultiplied colors.
 function BitmapPixels:mapPixels(fn, x, y, width, height)
-    self:read():mapPixel(fn, x, y, width, height)
+    self:read():map(fn, x, y, width, height)
     self.isDataNewer = true
 end
 
@@ -235,7 +236,7 @@ function BitmapPixels:dispose()
         self.canvas:release()
         self.canvas = nil
     end
-    self.data = nil
+    self:touch()
     self.isDisposed = true
 end
 
@@ -243,46 +244,37 @@ end
 -- the picture was made.
 function windowDensity()
     local stage = Player.stage
-    local width, height = love.window.getDesktopDimensions()
+    local width, height = Window.desktopSize()
     local spare = math.min(width / stage.stageWidth, height / stage.stageHeight, MAX_SPARE)
     return math.max(1, spare, (stage:fit()))
 end
 
 function paint(pixels, fn, context, density)
-    love.graphics.push("all")
-    love.graphics.reset()
-    love.graphics.setCanvas({ pixels.canvas, stencil = true })
-    Backdrop.forgetFramebuffer(pixels.canvas)
+    Draw.push()
+    Draw.reset()
+    Draw.setCanvas(pixels.canvas, true)
     fn(context, density)
-    love.graphics.flushBatch()
-    leaveTarget()
+    Draw.pop()
 end
 
 -- What the canvas starts with.
 function fillAll(pixels)
     local r, g, b, a = colorOf(pixels.color, pixels.isTransparent)
-    love.graphics.clear(r * a, g * a, b * a, a, true)
+    Draw.clear(r * a, g * a, b * a, a)
 end
 
 -- The picture of a file, whose colors are not premultiplied.
 function drawImage(image)
-    love.graphics.setBlendMode("replace", "alphamultiply")
-    love.graphics.draw(image)
+    Draw.setBlend("replace", true)
+    Draw.texture(image)
 end
 
--- Starts drawing over the pixels of `canvas`, whatever was being drawn, until leaveTarget.
+-- Starts drawing over the pixels of `canvas`, whatever was being drawn, until Draw.pop.
 function setTarget(canvas)
-    love.graphics.push("all")
-    love.graphics.reset()
-    love.graphics.setBlendMode("replace", "premultiplied")
-    love.graphics.setCanvas(canvas)
-end
-
--- The canvas is left before the pop: the samples are resolved then, and the pop would set a scissor
--- before that, which would cut what is resolved.
-function leaveTarget()
-    love.graphics.setCanvas()
-    love.graphics.pop()
+    Draw.push()
+    Draw.reset()
+    Draw.setBlend("replace")
+    Draw.setCanvas(canvas)
 end
 
 -- 0xAARRGGBB -> red, green, blue and alpha from 0 to 1, alpha always 1 without `hasAlpha`.

@@ -5,12 +5,17 @@
 -- the requests and pushes back its answer: what the function of its kind returned, with the id of
 -- the task, or an `error`.
 -- A thread has its own Lua state: it loads the module with the tasks of its pool, and that module
--- what the tasks need. No love.graphics here: it only works on the main thread.
--- Reference: https://love2d.org/wiki/Thread:start
+-- what the tasks need. Nothing that draws: the card is only of the main thread.
 local tasksModule, requests, responses = ...
 
--- love.filesystem and love.data are already there
-require("love.system")
+require("libs.classic")
+require("platform.native")
+require("platform.utf8")
+require("platform.block")
+require("platform.bytes")
+require("platform.channel")
+
+requests, responses = Channel(requests), Channel(responses)
 
 -- What a task leaves behind is let go of at its end, once it is more than this: a thread that has
 -- nothing to do would keep it, and there are many of them.
@@ -24,7 +29,7 @@ local serve, answerTo
 
 function serve()
     while true do
-        local task = requests:demand()
+        local task = requests:wait()
         if task == "quit" then
             requests:push("quit") -- for the next thread
             return

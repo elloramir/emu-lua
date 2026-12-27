@@ -1,8 +1,8 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- How each blend mode of Flash is drawn: a list of passes, each one draw with a blend state of
--- love.graphics and a `mode` of the shaders, which says what color they give to that state.
+-- How each blend mode of Flash is drawn: a list of passes, each one draw with a blend of
+-- platform/draw.lua and a `mode` of the shaders, which says what color they give to it.
 --
 -- Most need one pass. Hard light needs two, and the blends that no state can do read what is under
 -- the shape from a copy of it (render/backdrop.lua).
@@ -32,7 +32,7 @@ const float DIFFERENCE = 5.0;
 const float INVERT = 6.0;
 
 uniform float mode;
-uniform Image backdrop; // as big as the canvas that is drawn to
+uniform sampler2D backdrop; // as big as the canvas that is drawn to
 
 // Premultiplied to straight alpha.
 vec4 straight(vec4 c) {
@@ -56,7 +56,7 @@ vec3 mixed(vec3 over, vec3 under) {
 // What a straight alpha color gives to the blend state of the pass.
 vec4 blended(vec4 c) {
     if (mode >= OVERLAY) {
-        vec4 under = straight(Texel(backdrop, love_PixelCoord.xy / love_ScreenSize.xy));
+        vec4 under = straight(texelFetch(backdrop, ivec2(gl_FragCoord.xy), 0));
         // where nothing is under, the shape keeps its own color
         return vec4(mix(c.rgb, mixed(c.rgb, under.rgb), under.a) * c.a, c.a);
     }

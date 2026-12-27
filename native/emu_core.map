@@ -1,0 +1,2 @@
+/* What emucore.so shows of itself: see emu_core.h. */
+{ global: emu_*; local: *; };

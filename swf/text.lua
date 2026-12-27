@@ -3,7 +3,7 @@
 
 -- DefineText and DefineText2 -> a shape like the ones of swf/shape.lua: the glyphs of the embedded
 -- fonts, placed and sized as the text says, in one solid fill for each color. A static text then
--- goes through the tessellation workers like any shape. Nothing here touches love.graphics.
+-- goes through the tessellation workers like any shape. Nothing here draws.
 -- Reference: SWF File Format Specification 19, chapter 10, "Static text tags"
 -- (https://open-flash.github.io/mirrors/swf-spec-19.pdf)
 SwfText = {}

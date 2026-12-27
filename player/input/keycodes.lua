@@ -1,7 +1,7 @@
 -- Copyright 2026 Elloramir.
 -- SPDX-License-Identifier: AGPL-3.0-only
 
--- From a key as LÖVE names it (https://love2d.org/wiki/KeyConstant) to the numbers a KeyboardEvent
+-- From the name of a key (KEY_NAMES, in native/emu_window.c) to the numbers a KeyboardEvent
 -- has. The numbers are in flash/ui/keyboard.lua, by the names that scripts know them by.
 KeyCodes = {}
 

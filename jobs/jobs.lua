@@ -71,7 +71,7 @@ end
 -- Code that can run in a job or out of one calls this freely. The coroutine is checked because a
 -- job can run coroutines of its own, and yielding one of those would not give the frame back.
 function Jobs.pause()
-    if not current or love.timer.getTime() < current.deadline then
+    if not current or System.time() < current.deadline then
         return
     end
     if coroutine.running() == current.co then
@@ -82,7 +82,7 @@ end
 function Jobs.update()
     -- answers first, so the jobs they wake up run in this same frame
     JobPool.deliverAll()
-    resumeAll(love.timer.getTime() + JOBS_BUDGET)
+    resumeAll(System.time() + JOBS_BUDGET)
 end
 
 function JobCall.__call(job, ...)
@@ -94,7 +94,7 @@ end
 -- Resumes each job once, in order, until `deadline`.
 function resumeAll(deadline)
     local i = 1
-    while jobs[i] and love.timer.getTime() < deadline do
+    while jobs[i] and System.time() < deadline do
         local isStillThere = resumeAt(i, deadline)
         if isStillThere then
             i = i + 1

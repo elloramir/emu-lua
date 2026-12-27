@@ -63,10 +63,10 @@ local areaAt, fill, frame, write, fit, isOver, takeRow, press, isShortcut, editT
 local scrollList, listLine, menuSize, paint
 
 function Gui.beginFrame()
-    font = font or love.graphics.newFont(13)
-    love.graphics.push("all")
-    love.graphics.reset()
-    love.graphics.setFont(font)
+    font = font or Typeface(13)
+    Draw.push()
+    Draw.reset()
+    Draw.setFont(font)
     lastAreas, areas = areas, {}
     hovered = areaAt(mouse.x, mouse.y)
     if mouse.isPressed then
@@ -84,7 +84,7 @@ function Gui.endFrame()
     end
     mouse.isPressed, mouse.isReleased = false, false
     keys, typed, wheel = {}, "", 0
-    love.graphics.pop()
+    Draw.pop()
 end
 
 -- The events of the window. They answer whether the event was for the interface, and so is not for
@@ -131,7 +131,7 @@ end
 
 -- The bar on top of the window. Ends with Gui.endBar.
 function Gui.beginBar()
-    local width = love.graphics.getWidth()
+    local width = (Window.size())
     areas[#areas + 1] = { id = "bar", x = 0, y = 0, width = width, height = Gui.BAR_HEIGHT }
     fill(BAR, 0, 0, width, Gui.BAR_HEIGHT)
     place = { id = "bar", x = PADDING, y = 0, width = width, isRow = true }
@@ -143,13 +143,13 @@ end
 
 -- Text at the right end of the bar.
 function Gui.barStatus(text)
-    write(FAINT, text, place.width - font:getWidth(text) - PADDING, 0, Gui.BAR_HEIGHT)
+    write(FAINT, text, place.width - font:width(text) - PADDING, 0, Gui.BAR_HEIGHT)
 end
 
 -- A menu of the bar. When it answers true its items come next, and then Gui.endMenu. `items` are
 -- the texts it will have: they say how wide it is before it is drawn.
 function Gui.beginMenu(name, items)
-    local width = font:getWidth(name) + 2 * PADDING
+    local width = font:width(name) + 2 * PADDING
     local x = place.x
     place.x = x + width
     local isHere = isOver("bar", x, 0, width, Gui.BAR_HEIGHT)
@@ -192,7 +192,7 @@ function Gui.menuItem(text, shortcut, isMarked)
     end
     write(TEXT, text, x + PADDING + 16, y, ROW)
     if shortcut then
-        write(FAINT, shortcut, x + width - font:getWidth(shortcut) - PADDING, y, ROW)
+        write(FAINT, shortcut, x + width - font:width(shortcut) - PADDING, y, ROW)
     end
     if isHere and mouse.isReleased then
         openMenu = nil
@@ -205,7 +205,7 @@ end
 -- `left` is where it shows the first time, the middle when nil. `theme` gives colors of its own,
 -- { window, title, frame, over, button, down, mark }, each { r, g, b, a }.
 function Gui.beginWindow(title, width, left, theme)
-    local screenWidth, screenHeight = love.graphics.getDimensions()
+    local screenWidth, screenHeight = Window.size()
     local window = windows[title]
     if not window then
         local x = left or math.floor((screenWidth - width) / 2)
@@ -280,8 +280,8 @@ function Gui.swatches(text, colors, value)
         local red, green = math.floor(color / 0x10000), math.floor(color / 0x100) % 0x100
         fill({ red / 255, green / 255, color % 0x100 / 255, 1 }, cellX, y, cell - 2, ROW)
         if value == color then
-            love.graphics.setColor(TEXT)
-            love.graphics.rectangle("line", cellX + 1.5, y + 1.5, cell - 5, ROW - 3)
+            Draw.setColor(unpack(TEXT))
+            Draw.frame(cellX + 1.5, y + 1.5, cell - 5, ROW - 3)
         end
     end
     return value, hasChanged
@@ -295,7 +295,7 @@ end
 -- A line with the name of the group of widgets under it.
 function Gui.separator(text)
     local x, y, width = takeRow()
-    local textWidth = font:getWidth(text)
+    local textWidth = font:width(text)
     write(MARK, text, x, y, ROW)
     fill(BORDER, x + textWidth + PADDING, y + ROW / 2, width - textWidth - PADDING, 1)
 end
@@ -313,7 +313,7 @@ function Gui.button(text, width)
     end
     fill(color, x, y, width, ROW)
     local shown = fit(text, width - 2 * INDENT)
-    write(TEXT, shown, x + math.floor((width - font:getWidth(shown)) / 2), y, ROW)
+    write(TEXT, shown, x + math.floor((width - font:width(shown)) / 2), y, ROW)
     return isUsed
 end
 
@@ -351,7 +351,7 @@ function Gui.choice(text, options, value)
             color = BUTTON_DOWN
         end
         fill(color, cellX, y, cell - 2, ROW)
-        local left = math.floor((cell - 2 - font:getWidth(option[1])) / 2)
+        local left = math.floor((cell - 2 - font:width(option[1])) / 2)
         write(TEXT, option[1], cellX + left, y, ROW)
     end
     return value, hasChanged
@@ -371,10 +371,10 @@ function Gui.textInputLine(id, text, hint)
     end
 
     fill(isFocused and FRAME_OVER or FRAME, x, y, width, ROW)
-    local textWidth = font:getWidth(text)
+    local textWidth = font:width(text)
     -- the end is what is seen of a long one
     local textX = x + INDENT - math.max(0, textWidth - width + 3 * INDENT)
-    love.graphics.setScissor(x, y, width, ROW)
+    Draw.setScissor(x, y, width, ROW)
     if isFocused and isAllSelected then
         fill(SELECTION, textX, y + 2, textWidth, ROW - 4)
     end
@@ -383,10 +383,10 @@ function Gui.textInputLine(id, text, hint)
     else
         write(TEXT, text, textX, y, ROW)
     end
-    if isFocused and love.timer.getTime() % (2 * BLINK) < BLINK then
+    if isFocused and System.time() % (2 * BLINK) < BLINK then
         fill(TEXT, textX + textWidth + 1, y + 3, 1, ROW - 6)
     end
-    love.graphics.setScissor()
+    Draw.setScissor()
     return text, isEntered
 end
 
@@ -435,7 +435,7 @@ end
 
 -- Text in a box over a corner of the picture, at x, y.
 function Gui.overlay(text, x, y)
-    fill(WINDOW, x, y, font:getWidth(text) + 2 * INDENT, ROW)
+    fill(WINDOW, x, y, font:width(text) + 2 * INDENT, ROW)
     write(TEXT, text, x + INDENT, y, ROW)
 end
 
@@ -453,25 +453,25 @@ function areaAt(x, y)
 end
 
 function fill(color, x, y, width, height)
-    love.graphics.setColor(color)
-    love.graphics.rectangle("fill", x, y, width, height)
+    Draw.setColor(unpack(color))
+    Draw.rectangle(x, y, width, height)
 end
 
 function frame(x, y, width, height)
-    love.graphics.setColor(BORDER)
-    love.graphics.rectangle("line", x + 0.5, y + 0.5, width - 1, height - 1)
+    Draw.setColor(unpack(BORDER))
+    Draw.frame(x + 0.5, y + 0.5, width - 1, height - 1)
 end
 
 -- In the middle of a row of that height.
 function write(color, text, x, y, height)
-    love.graphics.setColor(color)
-    love.graphics.print(text, math.floor(x), y + math.floor((height - font:getHeight()) / 2))
+    Draw.setColor(unpack(color))
+    Draw.text(text, math.floor(x), y + math.floor((height - font:height()) / 2))
 end
 
 -- The text with its middle cut out until it is at most `width` wide: of an address, the site and
 -- the name of the file are what tells it from others.
 function fit(text, width)
-    if font:getWidth(text) <= width then
+    if font:width(text) <= width then
         return text
     end
 
@@ -483,7 +483,7 @@ function fit(text, width)
         local tail = math.floor(count / 2)
         local head = text:sub(1, utf8.offset(text, count - tail + 1) - 1)
         local tried = head .. CUT .. text:sub(tail > 0 and utf8.offset(text, -tail) or #text + 1)
-        if font:getWidth(tried) <= width then
+        if font:width(tried) <= width then
             low, shown = count, tried
         else
             high = count - 1
@@ -535,7 +535,7 @@ function press(name, x, y, width)
 end
 
 function isShortcut()
-    return love.keyboard.isDown("lctrl", "rctrl", "lgui", "rgui")
+    return Window.isDown("lctrl", "rctrl", "lgui", "rgui")
 end
 
 -- The text after what was typed, and whether enter was pressed. The caret is always at the end.
@@ -549,9 +549,9 @@ function editText(text)
         elseif key == "a" and isShortcut() then
             isAllSelected = true
         elseif key == "c" and isShortcut() then
-            love.system.setClipboardText(text)
+            System.setClipboard(text)
         elseif key == "v" and isShortcut() then
-            local pasted = love.system.getClipboardText():gsub("%c", "")
+            local pasted = System.clipboard():gsub("%c", "")
             text = isAllSelected and pasted or text .. pasted
             isAllSelected = false
         elseif key == "backspace" then
@@ -595,7 +595,7 @@ end
 function menuSize(items)
     local width = 0
     for _, text in ipairs(items) do
-        width = math.max(width, font:getWidth(text))
+        width = math.max(width, font:width(text))
     end
     return width + 2 * PADDING + 90, #items * ROW + 2 * GAP
 end

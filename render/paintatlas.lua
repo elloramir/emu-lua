@@ -36,10 +36,9 @@ function PaintAtlas:gradient(kind, stops)
     -- draw it on the atlas
     local ramp = newRamp(stops)
     local layer, x, y = allocate(self, RAMP_WIDTH, RAMP_HEIGHT)
-    beginLayer(self.texture, layer, "premultiplied")
-    love.graphics.draw(ramp, x, y)
-    love.graphics.pop()
-    love.graphics.flushBatch() -- before the image goes away
+    beginLayer(self.texture, layer, false)
+    Draw.texture(ramp, x, y)
+    Draw.pop()
     ramp:release()
 
     -- from the middle of the first texel to the middle of the last, on the middle row
@@ -75,14 +74,16 @@ function PaintAtlas:bitmap(file, id, repeating)
 end
 
 function newRamp(stops)
-    local data = love.image.newImageData(RAMP_WIDTH, RAMP_HEIGHT)
+    local data = Pixels(RAMP_WIDTH, RAMP_HEIGHT)
     for i = 0, RAMP_WIDTH - 1 do
         local r, g, b, a = colorAt(stops, i / (RAMP_WIDTH - 1))
         for row = 0, RAMP_HEIGHT - 1 do
-            data:setPixel(i, row, r * a, g * a, b * a, a)
+            data:set(i, row, r * a, g * a, b * a, a)
         end
     end
-    return love.graphics.newImage(data)
+    local ramp = Texture(data)
+    data:release()
+    return ramp
 end
 
 -- The color of a gradient at `t` (0 to 1). `stops` is { ratio, r, g, b, a, ratio, ... }.
@@ -113,29 +114,29 @@ function colorAt(stops, t)
     return stops[last + 2], stops[last + 3], stops[last + 4], stops[last + 5]
 end
 
--- Starts drawing over the pixels of a layer, whatever state was set. End with love.graphics.pop().
-function beginLayer(texture, layer, alphaMode)
-    love.graphics.push("all")
-    love.graphics.setCanvas({ { texture, layer = layer } })
-    love.graphics.origin()
-    love.graphics.setScissor()
-    love.graphics.setBlendMode("replace", alphaMode)
-    love.graphics.setColor(1, 1, 1, 1)
+-- Starts drawing over the pixels of a layer, whatever state was set. End with Draw.pop(). See
+-- Draw.setBlend for `isStraight`.
+function beginLayer(texture, layer, isStraight)
+    Draw.push()
+    Draw.setLayer(texture, layer)
+    Draw.origin()
+    Draw.setScissor()
+    Draw.setBlend("replace", isStraight)
+    Draw.setColor(1, 1, 1, 1)
 end
 
 function addBitmap(atlas, image, repeating)
     -- shrink what is bigger than a layer
-    local w, h = image:getDimensions()
+    local w, h = image:size()
     local room = PAGE - 2 * BORDER
     local fit = math.min(1, room / w, room / h)
     local drawnW = math.max(1, math.floor(w * fit))
     local drawnH = math.max(1, math.floor(h * fit))
 
     local layer, x, y = allocate(atlas, drawnW + 2 * BORDER, drawnH + 2 * BORDER)
-    beginLayer(atlas.texture, layer, "alphamultiply")
+    beginLayer(atlas.texture, layer, true)
     drawWithBorder(image, x + BORDER, y + BORDER, drawnW / w, drawnH / h)
-    love.graphics.pop()
-    love.graphics.flushBatch() -- before the caller releases the image
+    Draw.pop()
 
     -- from the middle of the first texel to the middle of the last
     local kind = repeating and PaintTable.REPEATING or PaintTable.BITMAP
@@ -147,11 +148,11 @@ end
 -- The border repeats the pixels of the edge, so filtering there does not reach a neighbor: the
 -- image is drawn once moved to each side and then in its place.
 function drawWithBorder(image, x, y, scaleX, scaleY)
-    love.graphics.draw(image, x - BORDER, y, 0, scaleX, scaleY)
-    love.graphics.draw(image, x + BORDER, y, 0, scaleX, scaleY)
-    love.graphics.draw(image, x, y - BORDER, 0, scaleX, scaleY)
-    love.graphics.draw(image, x, y + BORDER, 0, scaleX, scaleY)
-    love.graphics.draw(image, x, y, 0, scaleX, scaleY)
+    Draw.texture(image, x - BORDER, y, scaleX, scaleY)
+    Draw.texture(image, x + BORDER, y, scaleX, scaleY)
+    Draw.texture(image, x, y - BORDER, scaleX, scaleY)
+    Draw.texture(image, x, y + BORDER, scaleX, scaleY)
+    Draw.texture(image, x, y, scaleX, scaleY)
 end
 
 -- A free spot of w by h texels: its layer (from 1) and its corner.
@@ -172,18 +173,9 @@ end
 -- Adds a layer. The depth of a texture can not change: the layers are copied to a new one.
 function grow(atlas)
     local layers = atlas.layers + 1
-    local options = { type = "array", dpiscale = 1 }
-    local texture = love.graphics.newCanvas(PAGE, PAGE, layers, options)
-    texture:setFilter("linear", "linear")
-
-    -- copy the old layers, and leave the new one clear
-    for layer = 1, layers do
-        beginLayer(texture, layer, "premultiplied")
-        love.graphics.clear(0, 0, 0, 0)
-        if layer <= atlas.layers then
-            love.graphics.drawLayer(atlas.texture, layer, 0, 0)
-        end
-        love.graphics.pop()
+    local texture = Canvas(PAGE, PAGE, { layers = layers })
+    for layer = 1, atlas.layers do
+        texture:copyLayer(atlas.texture, layer)
     end
 
     -- take the place of the old texture

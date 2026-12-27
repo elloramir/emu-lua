@@ -97,9 +97,9 @@ function TextEditing.insert(node, text)
 end
 
 -- What the keys that are not typed do to a field: moving, selecting, erasing, the clipboard. `key`
--- is as LÖVE names it.
+-- is its name.
 function TextEditing.pressKey(node, key)
-    local isControl = love.keyboard.isDown("lctrl", "rctrl", "lgui", "rgui")
+    local isControl = Window.isDown("lctrl", "rctrl", "lgui", "rgui")
     if isControl and key == "a" then
         TextEditing.selectAll(node)
         return
@@ -107,7 +107,7 @@ function TextEditing.pressKey(node, key)
         copySelection(node, key == "x")
         return
     elseif isControl and key == "v" and node.isInput then
-        TextEditing.insert(node, love.system.getClipboardText())
+        TextEditing.insert(node, System.clipboard())
         return
     elseif (key == "backspace" or key == "delete") and node.isInput then
         erase(node, key == "backspace")
@@ -175,7 +175,7 @@ function copySelection(node, isCut)
     if first == last or node.isPassword then
         return
     end
-    love.system.setClipboardText(node:text(first, last - 1))
+    System.setClipboard(node:text(first, last - 1))
     if isCut and node.isInput then
         replace(node, first, last, {})
     end

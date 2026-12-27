@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- flash.media.Sound: a sound of a SWF, for a class that is linked to one, or an mp3 that a script
--- loads. What it plays is a SoundData of LÖVE (https://love2d.org/wiki/SoundData): `__data` for
+-- loads. What it plays are samples of platform/audio.lua: `__data` for
 -- what was loaded. While it loads, `__request` is the request and `__waiting` the channels that
 -- were asked to play too soon.
 -- https://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/flash/media/Sound.html
@@ -22,7 +22,7 @@ local init, onResponse, playWaiting, dataOf, dataOfSymbol, decode, soundDataOf
 -- In milliseconds.
 function getters.length(this)
     local data = dataOf(this)
-    return data and data:getDuration() * 1000 or 0
+    return data and data:duration() * 1000 or 0
 end
 
 function methods.load(this, request)
@@ -106,9 +106,9 @@ function dataOfSymbol(file, id)
     return kept[id]
 end
 
--- The SoundData of what SwfSound.read gives ({ mp3 } or { pcm, bits, channels, rate }), or false.
+-- The samples (platform/audio.lua) of what SwfSound.read gives ({ mp3 } or { pcm, bits, channels, rate }), or false.
 function soundDataOf(sound)
-    if not sound or not love.sound then
+    if not sound then
         return false
     end
     local isDecoded, data = pcall(decode, sound)
@@ -117,13 +117,9 @@ end
 
 function decode(sound)
     if sound.mp3 then
-        return love.sound.newSoundData(love.filesystem.newFileData(sound.mp3, "sound.mp3"))
+        return Audio.decodeMp3(sound.mp3)
     end
-    local size = sound.bits / 8 * sound.channels -- bytes that one sample of all channels takes
-    local count = math.floor(#sound.pcm / size)
-    local data = love.sound.newSoundData(count, sound.rate, sound.bits, sound.channels)
-    ffi.copy(data:getFFIPointer(), sound.pcm, count * size)
-    return data
+    return Audio.fromSamples(sound.pcm, sound.rate, sound.bits, sound.channels)
 end
 
 function init(this, request, context)

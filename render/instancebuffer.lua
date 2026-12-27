@@ -14,7 +14,6 @@ InstanceBuffer = Object:extend()
 
 local TEXELS = 9 -- INSTANCE_TEXELS of render/shader.lua
 local FLOATS = TEXELS * 4
-local BYTES = FLOATS * 4
 
 -- The most that go in the uniform: an OpenGL 3 card may have no room for more than 256 vectors.
 InstanceBuffer.FEW = 24
@@ -83,7 +82,7 @@ function InstanceBuffer:upload()
     self.turn = 3 - self.turn
     local texture = self.textures[self.turn]
     if texture then
-        texture:replacePixels(self.image.data)
+        self.image:write(texture, self.count * TEXELS)
     else
         texture = self.image:newTexture()
         self.textures[self.turn] = texture
@@ -91,14 +90,14 @@ function InstanceBuffer:upload()
     self.texture = texture
 end
 
--- Gives the instances to `shader`, for the next draws.
-function InstanceBuffer:bind(shader)
+-- Gives the instances to `program`, for the next draws.
+function InstanceBuffer:bind(program)
     local isFew = self.count <= InstanceBuffer.FEW
-    shader:send("isFew", isFew)
+    program:set("isFew", isFew and 1 or 0)
     if isFew then
-        shader:send("fewInstances", self.image.data, 0, self.count * BYTES)
+        program:setMany("fewInstances", self.image.floats, self.count * TEXELS)
     else
-        shader:send("instances", self.texture)
+        program:setTexture("instances", self.texture)
     end
 end
 

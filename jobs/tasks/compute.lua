@@ -2,10 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 
 -- What the threads of ComputePool do: files and shapes (see jobs/worker.lua).
-ffi = require("ffi")
-
-require("love.image")
-require("libs.classic")
+require("platform.pixels")
 require("swf.inflate")
 require("swf.reader")
 require("swf.shaperecords")
@@ -26,14 +23,15 @@ function Tasks.shape(task)
     return GeometryBuilder.build(task)
 end
 
--- { bytes } of a file of a picture -> { image }: its pixels, a love ImageData
+-- { bytes } of a file of a picture -> { block, width, height }: those of its Pixels
 function Tasks.decode(task)
-    return { image = love.image.newImageData(love.data.newByteData(task.bytes)) }
+    local pixels = Pixels.decode(task.bytes)
+    return { block = pixels.block, width = pixels.width, height = pixels.height }
 end
 
 -- { bytes } of a SWF -> { body, key }: its uncompressed body, and a key that identifies the file
 function Tasks.inflate(task)
     local body = Inflate.body(task.bytes)
-    local key = love.data.encode("string", "hex", love.data.hash("md5", task.bytes))
+    local key = Bytes.md5(task.bytes)
     return { body = body, key = key }
 end
